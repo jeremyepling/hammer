@@ -1,5 +1,7 @@
 # Hammer development
 
+When this checkout is part of Jeremy's local Minecraft workspace, also read `C:\code\minecraft\AGENTS.md` for shared worktree, testing and publishing rules.
+
 Use Java 25 and the checked-in Gradle wrapper. Stonecutter builds 26.1 and 26.3 from one checkout with 26.1 as the VCS version. The four target directories under `versions/` pin Minecraft and loader dependencies. Use `src/main` for shared logic and `src/fabric` or `src/neoforge` for loader adapters. Keep gameplay, recipes, progression, controls and player interfaces shared across both targets. Use Stonecutter version conditions for Minecraft API changes and loader conditions for small loader-specific hooks. Use `hammer` for Hammer registry and resource IDs. NeoForge requires only Minecraft and NeoForge. Fabric requires Minecraft, Fabric Loader, and Fabric API.
 
 Test the behavior affected by each edit. JUnit, headless GameTests and the scripted quarry or action-wheel client can overlap independent work in other worktrees. The scripted client sends input inside Minecraft. Reserve the desktop only for steps that use real input or focus.
