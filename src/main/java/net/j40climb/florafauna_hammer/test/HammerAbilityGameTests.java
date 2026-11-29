@@ -50,6 +50,7 @@ final class HammerAbilityGameTests {
         HammerGameTests.registerTest(tests, "hammer_fresh_and_configured_loot", HammerAbilityGameTests::checkConfigurations);
         HammerGameTests.registerTest(tests, "hammer_block_action_dispatch", HammerAbilityGameTests::checkBlockActions);
         HammerGameTests.registerTest(tests, "hammer_throw_single_item_and_reload", HammerAbilityGameTests::checkThrow);
+        HammerGameTests.registerTest(tests, "hammer_throw_creative_quick_return", HammerAbilityGameTests::creativeQuickReturn);
         HammerGameTests.registerTest(tests, "hammer_throw_straight_flight", HammerAbilityGameTests::straightFlight);
         var mine = Identifier.fromNamespaceAndPath(HammerMod.MOD_ID, "test_hammer_mine");
         HammerGameTests.registerStructureTest(tests, "hammer_throw_impact_protected", mine, 100, h -> checkThrowImpact(h, true));
@@ -349,6 +350,44 @@ final class HammerAbilityGameTests {
             helper.assertTrue(reachedTarget && observedReturn && projectile.isRemoved()
                             && ItemStack.matches(expected, player.getMainHandItem()),
                     "Hammer must reach the target, fly back, and be caught");
+        } finally {
+            level.setBlockAndUpdate(target, previousBlock);
+        }
+        helper.succeed();
+    }
+
+    private static void creativeQuickReturn(GameTestHelper helper) {
+        var player = player(helper);
+        player.setGameMode(GameType.CREATIVE);
+        player.setPos(player.position().add(0, 12, 0));
+        player.setXRot(0);
+        player.setYRot(0);
+        var expected = namedRecoveryHammer("Creative quick throw");
+        player.setItemInHand(InteractionHand.MAIN_HAND, expected.copy());
+        var level = helper.getLevel();
+        var target = BlockPos.containing(player.getEyePosition()).south(9);
+        var previousBlock = level.getBlockState(target);
+        level.setBlockAndUpdate(target, Blocks.STONE.defaultBlockState());
+        try {
+            helper.assertTrue(TestPlatform.clickAir(player, InteractionHand.MAIN_HAND), "Creative Throw was not accepted");
+            ChargedThrowPayload.key(player, ChargedThrowPayload.RELEASE);
+            var projectiles = level.getEntities(HammerRegistry.THROWN_ITEM.get(), entity -> entity.getOwner() == player);
+            helper.assertTrue(projectiles.size() == 1 && ItemStack.matches(expected, projectiles.getFirst().getThrownItem()),
+                    "Creative quick release did not launch exactly one unchanged named Hammer");
+            var projectile = projectiles.getFirst();
+            for (int tick = 0; tick < 40 && !projectile.isRemoved(); tick++) {
+                helper.assertTrue(player.getMainHandItem().isEmpty() && player.getInventory().countItem(expected.getItem()) == 0,
+                        "Creative retained a Hammer while the original was in flight");
+                projectile.tick();
+            }
+            helper.assertTrue(projectile.isRemoved()
+                            && level.getEntities(HammerRegistry.THROWN_ITEM.get(), entity -> entity.getOwner() == player).isEmpty()
+                            && player.getInventory().countItem(expected.getItem()) == 1
+                            && ItemStack.matches(expected, player.getMainHandItem()),
+                    "Creative catch must return exactly one unchanged named Hammer and remove the projectile");
+            helper.assertTrue(level.getBlockState(target).is(Blocks.STONE)
+                            && recoveryDrops(helper, player.getBoundingBox().inflate(12), expected).isEmpty(),
+                    "Creative quick throw broke the backstop or dropped another Hammer");
         } finally {
             level.setBlockAndUpdate(target, previousBlock);
         }

@@ -83,9 +83,9 @@ public class ThrownItemEntity extends AbstractArrow {
         this.entityData.set(DATA_AUTO_RETURN, abilityData.autoReturn());
         this.entityData.set(DATA_RETURN_SPEED, abilityData.returnSpeed());
 
-        // Vanilla persists the pickup policy, including creative throws that never consumed an item.
-        boolean miningHammer = abilityData.breakBlocks() && thrownItem.is(HammerRegistry.HAMMER.get());
-        this.pickup = !miningHammer && shooter instanceof Player player && player.hasInfiniteMaterials()
+        // The Hammer leaves the player's hand even in Creative. Other tools can use the vanilla copy policy.
+        this.pickup = !thrownItem.is(HammerRegistry.HAMMER.get())
+                && shooter instanceof Player player && player.hasInfiniteMaterials()
                 ? Pickup.CREATIVE_ONLY : Pickup.ALLOWED;
     }
 

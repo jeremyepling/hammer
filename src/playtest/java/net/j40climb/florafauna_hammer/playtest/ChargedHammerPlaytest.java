@@ -5,6 +5,7 @@ import net.j40climb.florafauna_hammer.common.item.abilities.data.HammerAction;
 import net.j40climb.florafauna_hammer.common.item.abilities.networking.ChargedThrowPayload;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerItem;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
+import net.j40climb.florafauna_hammer.common.item.projectile.ThrownItemEntity;
 import net.j40climb.florafauna_hammer.setup.ClientSetup;
 import net.j40climb.florafauna_hammer.setup.HammerKey;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
@@ -12,6 +13,8 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -118,6 +121,57 @@ final class ChargedHammerPlaytest {
                 mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get())
                         && mc.player.getInventory().countItem(HammerRegistry.HAMMER.get()) == 1
                         && mc.level.isEmptyBlock(ore) && mc.level.isEmptyBlock(ore.east()));
+        creativeQuickThrow(t);
+    }
+
+    private static void creativeQuickThrow(Playtest t) {
+        var expected = new ItemStack[1];
+        var start = RIGHT_CLICK_ORE.north(4);
+        var backstop = start.south(29);
+        t.server("Prepare a long flight lane and equip a named Forged Hammer in Creative", p -> {
+            var level = p.level();
+            for (var pos : BlockPos.betweenClosed(start.offset(-1, -2, -1), backstop.offset(1, 2, 0))) {
+                var block = pos.getY() == start.getY() - 2 || pos.getZ() == backstop.getZ()
+                        ? Blocks.SMOOTH_STONE : Blocks.AIR;
+                level.setBlockAndUpdate(pos, block.defaultBlockState());
+            }
+            p.setGameMode(GameType.CREATIVE);
+            p.getInventory().clearContent();
+            expected[0] = HammerStage.FORGED.createStack();
+            expected[0].set(HammerRegistry.HAMMER_ACTION.get(), HammerAction.THROW);
+            expected[0].set(DataComponents.CUSTOM_NAME, Component.literal("Creative quick throw"));
+            p.setItemInHand(InteractionHand.MAIN_HAND, expected[0].copy());
+            p.teleportTo(level, start.getX() + 0.5, start.getY() - 1, start.getZ() + 0.5, Set.of(), 0f, 0f, true);
+        });
+        t.awaitClient("Stand grounded in Creative with the named Throw Hammer selected", mc ->
+                mc.player.onGround() && mc.player.hasInfiniteMaterials()
+                        && ItemStack.matches(expected[0], mc.player.getMainHandItem()));
+        t.client("Press the mapped Use button in Creative", mc -> press(mc.options.keyUse));
+        t.client("Release Use on the next client tick", mc -> mc.options.keyUse.setDown(false));
+        t.awaitServer("Observe the named projectile and empty server inventory", p -> {
+            var projectiles = p.level().getEntities(HammerRegistry.THROWN_ITEM.get(), e -> e.getOwner() == p);
+            if (projectiles.isEmpty()) return false;
+            Playtest.require(projectiles.size() == 1 && ItemStack.matches(expected[0], projectiles.getFirst().getThrownItem())
+                            && p.getMainHandItem().isEmpty() && p.getInventory().countItem(expected[0].getItem()) == 0,
+                    "Creative did not transfer the named Hammer from the inventory to one projectile");
+            return true;
+        });
+        t.awaitClient("See the named projectile with an empty hand and hotbar slot", mc -> {
+            var projectiles = mc.level.getEntitiesOfClass(ThrownItemEntity.class, mc.player.getBoundingBox().inflate(32),
+                    e -> ItemStack.matches(expected[0], e.getThrownItem()));
+            if (projectiles.isEmpty() || projectiles.getFirst().distanceToSqr(mc.player) < 4) return false;
+            return mc.player.getMainHandItem().isEmpty() && mc.player.getInventory().countItem(expected[0].getItem()) == 0;
+        });
+        t.screenshot("throw-input-creative-in-flight");
+        t.awaitClient("Catch exactly one named Hammer and see the projectile disappear", mc ->
+                ItemStack.matches(expected[0], mc.player.getMainHandItem())
+                        && mc.player.getInventory().countItem(expected[0].getItem()) == 1
+                        && mc.level.getEntitiesOfClass(ThrownItemEntity.class, mc.player.getBoundingBox().inflate(32),
+                        e -> ItemStack.matches(expected[0], e.getThrownItem())).isEmpty());
+        t.awaitServer("Confirm one unchanged named Hammer, no projectile, and an intact backstop", p ->
+                ItemStack.matches(expected[0], p.getMainHandItem()) && p.getInventory().countItem(expected[0].getItem()) == 1
+                        && p.level().getEntities(HammerRegistry.THROWN_ITEM.get(), e -> e.getOwner() == p).isEmpty()
+                        && p.level().getBlockState(backstop).is(Blocks.SMOOTH_STONE));
     }
 
     private static boolean stillHolding(ServerPlayer p, int ticks) {
