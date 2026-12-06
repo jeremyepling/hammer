@@ -66,7 +66,11 @@ public record ChargedThrowPayload(int action) implements CustomPacketPayload {
         long age = player.level().getGameTime() - hold.start;
         if (age > 0 && age % 4 == 0) HammerCorePayload.send(player, hold.hand, HammerCorePayload.Cue.CHARGE);
         if (age == HOLD_TICKS) {
+            //? if >=26.1 {
             player.sendOverlayMessage(Component.translatable("ability.hammer.ore_strike.ready"));
+            //?} else {
+            /*player.displayClientMessage(Component.translatable("ability.hammer.ore_strike.ready"), true);
+            *///?}
             HammerCorePayload.send(player, hold.hand, HammerCorePayload.Cue.READY);
         }
     }

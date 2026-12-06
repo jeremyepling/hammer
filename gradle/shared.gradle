@@ -1,7 +1,7 @@
 group = 'net.j40climb.florafauna_hammer'
 version = mod_version
 base.archivesName = "${mod_id}-${minecraft_version}-${loader}"
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(minecraft_version == '1.21.1' ? 21 : 25)
 repositories { mavenCentral() }
 
 def loaderSources = sourceSets.create(loader)
@@ -11,7 +11,39 @@ stonecutter.constants.put('neoforge', loader == 'neoforge')
 sourceSets.main.java.source(loaderSources.java)
 sourceSets.main.resources.source(loaderSources.resources)
 
+def legacy = minecraft_version == '1.21.1'
+// Compatible patches can reuse version-specific classes and assets.
+def sourceGame = findProperty('shared_target_version') ?: minecraft_version
+ext.loaderTarget = rootProject.file("versions/${sourceGame}-${loader}/target/main")
+def versionTarget = rootProject.file("versions/${sourceGame}/target/main")
+def targetRoots = [loaderTarget, versionTarget]
+def overridden = { details, String kind ->
+    if (!legacy || details.directory) return false
+    def candidates = targetRoots.collect { new File(it, "${kind}/${details.path}") }
+    def winner = candidates.find { it.isFile() }
+    winner != null && winner.canonicalFile != details.file.canonicalFile
+}
+sourceSets.main.java.exclude { overridden(it, 'java') }
+if (legacy) {
+    tasks.named('compileJava', JavaCompile) {
+        exclude { detail ->
+            def path = detail.file.path.replace(File.separatorChar, '/' as char)
+            def generated = path.indexOf('/build/generated/stonecutter/')
+            if (generated < 0) return false
+            def relative = path.substring(path.indexOf('/java/', generated) + 6)
+            targetRoots.any { new File(it, "java/${relative}").isFile() }
+        }
+    }
+}
+
 tasks.named('processResources') {
+    eachFile { detail ->
+        if (overridden(detail, 'resources')) detail.exclude()
+    }
+    if (legacy) {
+        filesMatching('**/*.mixins.json') { filter { it.replace('JAVA_25', 'JAVA_21') } }
+        filesMatching('fabric.mod.json') { filter { it.replace('>=25', '>=21') } }
+    }
     def ingredientFields = [
             loader: loader,
             typeKey: loader == 'fabric' ? 'fabric:type' : 'neoforge:ingredient_type',
@@ -23,12 +55,9 @@ tasks.named('processResources') {
     }
 }
 
-// Compatible patches can reuse version-specific classes and assets.
-def sourceGame = findProperty('shared_target_version') ?: minecraft_version
-ext.loaderTarget = rootProject.file("versions/${sourceGame}-${loader}/target/main")
 sourceSets.main.java.srcDir new File(loaderTarget, 'java')
-sourceSets.main.java.srcDir rootProject.file("versions/${sourceGame}/target/main/java")
-sourceSets.main.resources.srcDir rootProject.file("versions/${sourceGame}/target/main/resources")
+sourceSets.main.java.srcDir new File(versionTarget, 'java')
+sourceSets.main.resources.srcDir new File(versionTarget, 'resources')
 sourceSets.main.resources.srcDir new File(loaderTarget, 'resources')
 sourceSets.create('playtest') {
     java.srcDir 'target/playtest/java'
@@ -43,6 +72,7 @@ sourceSets.test {
     runtimeClasspath += sourceSets.main.runtimeClasspath
 }
 dependencies {
+    if (legacy) compileOnly 'org.jspecify:jspecify:1.0.0'
     testImplementation 'org.junit.jupiter:junit-jupiter:6.1.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
@@ -51,3 +81,51 @@ tasks.named('jar') { from rootProject.file('LICENSE.txt') }
 tasks.named('test') { useJUnitPlatform() }
 tasks.named('check') { dependsOn 'compilePlaytestJava' }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+apply from: rootProject.file('gradle/client-version-compat.gradle')
+
+stonecutter.replacements.string {
+    direction = minecraft_version != '1.21.1'
+    replace('.items', '.getNonEquipmentItems()')
+    replace('inventory.selected', 'inventory.getSelectedSlot()')
+    replace('ClickType', 'ContainerInput')
+    replace('ChunkPos::new', 'ChunkPos::containing')
+    replace('new ChunkPos(', 'ChunkPos.containing(')
+    replace('chunk.x', 'chunk.x()')
+    replace('chunk.z', 'chunk.z()')
+    replace('canInteractWithBlock(', 'isWithinBlockInteractionRange(')
+    replace('throw new net.minecraft.gametest.framework.GameTestAssertException(', 'throw helper.assertionException(')
+    replace('CollisionContext.of(player)', 'CollisionContext.placementContext(player)')
+    replace('level.getMinBuildHeight()', 'level.getMinY()')
+    replace('level.getMaxBuildHeight() - 1', 'level.getMaxY()')
+    replace('player.level().getMaxBuildHeight() - 1', 'player.level().getMaxY()')
+    replace('p.serverLevel().getEntities(', 'p.level().getEntities(')
+    replace('ServerLevel level = player.serverLevel();', 'ServerLevel level = player.level();')
+    replace('ServerLevel serverLevel = player.serverLevel();', 'ServerLevel serverLevel = player.level();')
+    replace('var level = owner.serverLevel();', 'var level = owner.level();')
+    replace('FMLLoader.getDist()', 'FMLLoader.getCurrent().getDist()')
+    replace('startRiding(pig, true)', 'startRiding(pig, true, false)')
+    replace('hammer, p.level(), p, p.getInventory().selected, true', 'hammer, p.level(), p, EquipmentSlot.MAINHAND')
+    replace('hammer, p.level(), p, -1, false', 'hammer, p.level(), p, null')
+    replace('net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents', 'net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents')
+    replace('ItemGroupEvents.modifyEntriesEvent', 'CreativeModeTabEvents.modifyOutputEvent')
+    replace('PayloadTypeRegistry.playS2C()', 'PayloadTypeRegistry.clientboundPlay()')
+    replace('PayloadTypeRegistry.playC2S()', 'PayloadTypeRegistry.serverboundPlay()')
+    replace('ServerTickEvents.END_WORLD_TICK', 'ServerTickEvents.END_LEVEL_TICK')
+    replace('.getInventory().selected = 0', '.getInventory().setSelectedSlot(0)')
+    replace('.getInventory().selected = 1', '.getInventory().setSelectedSlot(1)')
+    replace('net.minecraft.world.entity.monster.Husk', 'net.minecraft.world.entity.monster.zombie.Husk')
+    replace('net.minecraft.client.ParticleStatus', 'net.minecraft.server.level.ParticleStatus')
+    replace('mc.getToasts()', 'mc.getToastManager()')
+    replace('window.getWindow()', 'window.handle()')
+    replace('mc.resizeDisplay()', 'mc.resizeGui()')
+    replace('verifyFlight(player.serverLevel()', 'verifyFlight(player.level()')
+    replace('verifyFlight(p.serverLevel()', 'verifyFlight(p.level()')
+    replace('ResourceLocation', 'Identifier')
+    replace('key.location()', 'key.identifier()')
+    replace('dimension().location()', 'dimension().identifier()')
+    replace('.getInventory().selected', '.getInventory().getSelectedSlot()')
+    replace('net.minecraft.world.entity.projectile.AbstractArrow', 'net.minecraft.world.entity.projectile.arrow.AbstractArrow')
+    replace('net.minecraft.Util', 'net.minecraft.util.Util')
+
+}

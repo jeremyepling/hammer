@@ -23,8 +23,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+//? if >=26.1 {
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+//?} else {
+/*import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+*///?}
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -200,7 +206,11 @@ public class ThrownItemEntity extends AbstractArrow {
             if (accepted <= 0) break;
             stack.shrink(accepted);
             if (player instanceof ServerPlayer serverPlayer) {
+                //? if >=26.1 {
                 serverPlayer.connection.send(inventory.createInventoryUpdatePacket(slot));
+                //?} else {
+                /*serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(-2, 0, slot, inventory.getItem(slot)));
+                *///?}
             }
         }
     }
@@ -252,7 +262,11 @@ public class ThrownItemEntity extends AbstractArrow {
 
         this.dealtDamage = true;
 
+        //? if >=26.1 {
         if (damage > 0 && target.hurtOrSimulate(damageSource, damage)) {
+        //?} else {
+        /*if (damage > 0 && target.hurt(damageSource, damage)) {
+        *///?}
             if (target instanceof LivingEntity livingTarget) {
                 this.doKnockback(livingTarget, damageSource);
                 this.doPostHurtEffects(livingTarget);
@@ -283,6 +297,10 @@ public class ThrownItemEntity extends AbstractArrow {
             returning = true;
             dealtDamage = true;
             setNoPhysics(true);
+            //? if <26.1 {
+            /*setPos(result.getLocation());
+            setDeltaMovement(Vec3.ZERO);
+            *///?}
             return;
         }
         if (breakBlocks && level() instanceof ServerLevel level && getOwner() instanceof ServerPlayer owner) {
@@ -308,7 +326,13 @@ public class ThrownItemEntity extends AbstractArrow {
         super.onHitBlock(result);
         // Vanilla backs embedded arrows off each axis independently. Start the
         // return at the actual hit point, including for diagonal throws.
-        if (autoReturn) setPos(result.getLocation());
+        if (autoReturn) {
+            setPos(result.getLocation());
+            //? if <26.1 {
+            /*// 1.21.1 AbstractArrow integrates velocity again after its impact callback.
+            setDeltaMovement(Vec3.ZERO);
+            *///?}
+        }
         this.playSound(getDefaultHitGroundSoundEvent(), 1.0f, 1.2f / (this.random.nextFloat() * 0.2f + 0.9f));
     }
 
@@ -344,6 +368,7 @@ public class ThrownItemEntity extends AbstractArrow {
     }
 
     @Override
+    //? if >=26.1 {
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         minedDrops.clear();
@@ -367,13 +392,50 @@ public class ThrownItemEntity extends AbstractArrow {
         this.entityData.set(DATA_AUTO_RETURN, input.getBooleanOr("AutoReturn", true));
         this.entityData.set(DATA_RETURN_SPEED, input.getFloatOr("ReturnSpeed", 1.0f));
     }
+    //?} else {
+    /*public void readAdditionalSaveData(CompoundTag input) {
+        super.readAdditionalSaveData(input);
+        minedDrops.clear();
+        for (Tag savedDrop : input.getList("MinedDrops", Tag.TAG_COMPOUND)) {
+            ItemStack.parse(registryAccess(), savedDrop).ifPresent(minedDrops::add);
+        }
+        toolDelivered = input.getBoolean("ToolDelivered");
+        if (toolDelivered) entityData.set(DATA_ITEM, ItemStack.EMPTY);
+        oreStrike = input.getBoolean("OreStrike");
+        this.dealtDamage = input.getBoolean("DealtDamage");
+        this.returning = input.getBoolean("Returning");
+
+        // Read start position
+        double startX = input.contains("StartX") ? input.getDouble("StartX") : this.getX();
+        double startY = input.contains("StartY") ? input.getDouble("StartY") : this.getY();
+        double startZ = input.contains("StartZ") ? input.getDouble("StartZ") : this.getZ();
+        this.startPos = new Vec3(startX, startY, startZ);
+
+        // Read ability data
+        this.entityData.set(DATA_DAMAGE, input.contains("AbilityDamage") ? input.getFloat("AbilityDamage") : 8.0f);
+        this.entityData.set(DATA_MAX_RANGE, input.contains("MaxRange") ? input.getFloat("MaxRange") : 32.0f);
+        this.entityData.set(DATA_BREAK_BLOCKS, input.getBoolean("BreakBlocks"));
+        this.entityData.set(DATA_AUTO_RETURN, input.contains("AutoReturn") ? input.getBoolean("AutoReturn") : true);
+        this.entityData.set(DATA_RETURN_SPEED, input.contains("ReturnSpeed") ? input.getFloat("ReturnSpeed") : 1.0f);
+    }
+    *///?}
 
     @Override
+    //? if >=26.1 {
     protected void addAdditionalSaveData(ValueOutput output) {
+    //?} else {
+    /*public void addAdditionalSaveData(CompoundTag output) {
+    *///?}
         super.addAdditionalSaveData(output);
         if (!minedDrops.isEmpty()) {
+            //? if >=26.1 {
             var drops = output.list("MinedDrops", ItemStack.CODEC);
             minedDrops.forEach(drops::add);
+            //?} else {
+            /*var drops = new ListTag();
+            minedDrops.forEach(stack -> drops.add(stack.save(registryAccess())));
+            output.put("MinedDrops", drops);
+            *///?}
         }
         output.putBoolean("ToolDelivered", toolDelivered);
         output.putBoolean("OreStrike", oreStrike);

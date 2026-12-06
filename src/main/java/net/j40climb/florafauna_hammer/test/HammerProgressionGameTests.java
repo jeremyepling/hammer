@@ -55,7 +55,7 @@ final class HammerProgressionGameTests {
         var p = HammerMiningGameTests.player(h, MiningShape.SINGLE);
         p.setGameMode(GameType.SURVIVAL);
         for (HammerStage stage : HammerStage.values()) {
-            var hammer = stage.createStack();
+            var hammer = stage.createStack(h.getLevel().registryAccess());
             p.setItemInHand(HAND, hammer);
             var allowed = EnumSet.allOf(MiningShape.class);
             if (stage == HammerStage.FORGED) allowed.removeAll(EnumSet.of(
@@ -99,11 +99,11 @@ final class HammerProgressionGameTests {
     }
 
     private static void chargeMeter(GameTestHelper h) {
-        var forged = HammerStage.FORGED.createStack();
+        var forged = HammerStage.FORGED.createStack(h.getLevel().registryAccess());
         h.assertTrue(!forged.getItem().isBarVisible(forged) && forged.getItem().getBarWidth(forged) == 0,
                 "The Forged Hammer has no charge meter");
         for (var stage : EnumSet.of(HammerStage.RESONANT, HammerStage.TEMPEST)) {
-            var hammer = stage.createStack();
+            var hammer = stage.createStack(h.getLevel().registryAccess());
             var item = hammer.getItem();
             h.assertTrue(item.isBarVisible(hammer) && item.getBarWidth(hammer) == 13,
                     "A fully charged Hammer must show all 13 pixels");
@@ -123,7 +123,7 @@ final class HammerProgressionGameTests {
     private static void forgedThrow(GameTestHelper h) {
         var p = HammerMiningGameTests.player(h, MiningShape.SINGLE);
         p.setGameMode(GameType.SURVIVAL);
-        p.setItemInHand(HAND, HammerStage.FORGED.createStack());
+        p.setItemInHand(HAND, HammerStage.FORGED.createStack(h.getLevel().registryAccess()));
         var ore = h.absolutePos(new BlockPos(0, 3, 0));
         p.level().setBlockAndUpdate(ore, Blocks.DIAMOND_ORE.defaultBlockState());
         p.setPos(Vec3.atCenterOf(ore.north(4)));

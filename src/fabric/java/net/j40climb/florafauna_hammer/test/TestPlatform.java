@@ -80,7 +80,11 @@ final class TestPlatform {
     }
 
     static boolean clickAir(ServerPlayer player, InteractionHand hand) {
+        //? if >=26.1 {
         return UseItemCallback.EVENT.invoker().interact(player, player.level(), hand).consumesAction();
+        //?} else {
+        /*return UseItemCallback.EVENT.invoker().interact(player, player.level(), hand).getResult().consumesAction();
+        *///?}
     }
 
     static float destroySpeed(ServerPlayer player, BlockState state, BlockPos pos) {

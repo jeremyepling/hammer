@@ -31,7 +31,11 @@ class PlatformRegistration {
 
     static Supplier<Item> item(String path, Function<Item.Properties, Item> factory) {
         var key = ResourceKey.create(Registries.ITEM, id(path));
+        //? if >=26.1 {
         Item item = Registry.register(BuiltInRegistries.ITEM, key, factory.apply(new Item.Properties().setId(key)));
+        //?} else {
+        /*Item item = Registry.register(BuiltInRegistries.ITEM, key, factory.apply(new Item.Properties()));
+        *///?}
         return () -> item;
     }
 

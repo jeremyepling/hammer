@@ -7,7 +7,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+//? if >=26.1 {
 import net.minecraft.world.entity.EntitySpawnReason;
+//?}
 //? if <26.3 {
 import net.minecraft.world.entity.EntityType;
 //?} else {
@@ -26,7 +28,9 @@ final class HammerLightning {
     static void spawnLightningBolt(ServerPlayer player, InteractionHand hand, BlockPos targetPos) {
         ServerLevel serverLevel = player.level();
         if (!HammerAction.LIGHTNING.availableOn(player.getItemInHand(hand)) || !serverLevel.hasChunkAt(targetPos)) return;
-        //? if <26.3 {
+        //? if <26.1 {
+        /*LightningBolt lightningBolt = EntityType.LIGHTNING_BOLT.create(serverLevel);
+        *///?} else if <26.3 {
         LightningBolt lightningBolt = EntityType.LIGHTNING_BOLT.create(serverLevel, EntitySpawnReason.TRIGGERED);
         //?} else {
         /*LightningBolt lightningBolt = EntityTypes.LIGHTNING_BOLT.create(serverLevel, EntitySpawnReason.TRIGGERED);

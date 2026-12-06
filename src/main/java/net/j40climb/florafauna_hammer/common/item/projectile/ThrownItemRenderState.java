@@ -1,3 +1,4 @@
+//? if >=26.1 {
 package net.j40climb.florafauna_hammer.common.item.projectile;
 
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -12,3 +13,4 @@ public class ThrownItemRenderState extends EntityRenderState {
     public float yRot;
     public final ItemStackRenderState item = new ItemStackRenderState();
 }
+//?}

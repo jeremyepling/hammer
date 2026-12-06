@@ -93,8 +93,13 @@ public class KeyInputEvents {
 
     // Observe physical edges before another input can arrive in the same tick. Tick polling also
     // supports injected key mappings and fires deadlines while the keyboard is idle.
+    //? if >=26.1 {
     public static void onControlKey(net.minecraft.client.input.KeyEvent event, int action) {
         if (HammerKey.CYCLE_MINING_MODE.mapping().matches(event)) controlEdge(action);
+    //?} else {
+    /*public static void onControlKey(int key, int scancode, int action) {
+        if (HammerKey.CYCLE_MINING_MODE.mapping().matches(key, scancode)) controlEdge(action);
+    *///?}
     }
 
     public static void onControlMouse(int button, int action) {

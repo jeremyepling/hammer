@@ -11,7 +11,11 @@ import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import java.util.List;
 import java.util.function.BiConsumer;
 
+//? if >=26.1 {
 @EventBusSubscriber(modid = HammerMod.MOD_ID, value = Dist.CLIENT)
+//?} else {
+/*@EventBusSubscriber(modid = HammerMod.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+*///?}
 public final class HammerDebugInfo {
     @SubscribeEvent
     public static void offerDiagnostics(InterModEnqueueEvent event) {

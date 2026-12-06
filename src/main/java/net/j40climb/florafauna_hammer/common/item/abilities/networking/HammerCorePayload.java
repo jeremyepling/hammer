@@ -17,7 +17,11 @@ public record HammerCorePayload(int playerId, InteractionHand hand, Cue cue) imp
     private static final StreamCodec<FriendlyByteBuf, Cue> CUE_CODEC =
             StreamCodec.of((buf, cue) -> buf.writeEnum(cue), buf -> buf.readEnum(Cue.class));
     public static final StreamCodec<FriendlyByteBuf, HammerCorePayload> STREAM_CODEC = StreamCodec.composite(
+            //? if >=26.1 {
             ByteBufCodecs.VAR_INT, HammerCorePayload::playerId, InteractionHand.STREAM_CODEC, HammerCorePayload::hand,
+            //?} else {
+            /*ByteBufCodecs.VAR_INT, HammerCorePayload::playerId, StreamCodec.<FriendlyByteBuf, InteractionHand>of((buf, hand) -> buf.writeEnum(hand), buf -> buf.readEnum(InteractionHand.class)), HammerCorePayload::hand,
+            *///?}
             CUE_CODEC, HammerCorePayload::cue, HammerCorePayload::new);
 
     public static void send(ServerPlayer player, InteractionHand hand, Cue cue) {

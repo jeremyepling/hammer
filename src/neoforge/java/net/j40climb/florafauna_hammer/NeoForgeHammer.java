@@ -43,7 +43,11 @@ public final class NeoForgeHammer {
 
     private static void creativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            //? if >=26.1 {
             for (HammerStage stage : HammerStage.values()) event.accept(stage.createStack());
+            //?} else {
+            /*for (HammerStage stage : HammerStage.values()) event.accept(stage.createStack(event.getParameters().holders()));
+            *///?}
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(HammerRegistry.RESONANCE_CORE.get());
             event.accept(HammerRegistry.TEMPEST_CORE.get());
@@ -55,7 +59,14 @@ public final class NeoForgeHammer {
         HammerPackets.register(new HammerPackets.Registrar() {
             @Override
             public <T extends CustomPacketPayload> void clientbound(Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {
+                //? if >=26.1 {
                 registrar.playToClient(type, codec);
+                //?} else {
+                /*registrar.playToClient(type, codec, (payload, context) -> {
+                    if (payload instanceof HammerCorePayload cue) ClientSetup.receive(cue);
+                    else if (payload instanceof SeismicScanPayload scan) ClientSetup.receive(scan);
+                });
+                *///?}
             }
 
             @Override

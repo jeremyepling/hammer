@@ -54,19 +54,31 @@ public final class SeismicScanner {
         long now = player.level().getServer().overworld().getGameTime();
         UUID id = player.getUUID();
         if (pending.contains(id) || cooldowns.getOrDefault(id, 0L) > now) {
+            //? if >=26.1 {
             player.sendOverlayMessage(Component.translatable("message.hammer.scan.cooldown"));
+            //?} else {
+            /*player.displayClientMessage(Component.translatable("message.hammer.scan.cooldown"), true);
+            *///?}
             return false;
         }
         int charge = HammerItem.charge(stack);
         if (charge < CHARGE_COST) {
+            //? if >=26.1 {
             player.sendOverlayMessage(Component.translatable("message.hammer.scan.charge", CHARGE_COST));
+            //?} else {
+            /*player.displayClientMessage(Component.translatable("message.hammer.scan.charge", CHARGE_COST), true);
+            *///?}
             return false;
         }
         stack.set(HammerRegistry.HAMMER_CHARGE.get(), charge - CHARGE_COST);
         cooldowns.putLast(id, now + COOLDOWN_TICKS);
         pending.add(id);
         var origin = player.blockPosition().immutable();
+        //? if >=26.1 {
         var level = player.level();
+        //?} else {
+        /*var level = player.serverLevel();
+        *///?}
         queue.addLast(new Scan(id, level, origin, new OreDepositSearch(origin, RADIUS, MAX_DEPOSITS)));
         HammerCorePayload.send(player, hand, HammerCorePayload.Cue.SCAN);
         HammerNetwork.sendToPlayer(player, new SeismicScanPayload(level.dimension().identifier(), origin, true, List.of()));
@@ -100,8 +112,13 @@ public final class SeismicScanner {
                 var markers = scan.search.markers();
                 HammerNetwork.sendToPlayer(owner, new SeismicScanPayload(scan.level.dimension().identifier(),
                         scan.origin, false, markers));
+                //? if >=26.1 {
                 owner.sendOverlayMessage(markers.isEmpty() ? Component.translatable("message.hammer.scan.empty")
                         : Component.translatable("message.hammer.scan.found", markers.size()));
+                //?} else {
+                /*owner.displayClientMessage(markers.isEmpty() ? Component.translatable("message.hammer.scan.empty")
+                        : Component.translatable("message.hammer.scan.found", markers.size()), true);
+                *///?}
             } else {
                 queue.addLast(scan);
             }

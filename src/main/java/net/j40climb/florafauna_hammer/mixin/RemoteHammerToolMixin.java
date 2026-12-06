@@ -16,7 +16,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class RemoteHammerToolMixin {
     @Shadow @Final public Player player;
 
+    //? if >=26.1 {
     @Inject(method = "getSelectedItem", at = @At("HEAD"), cancellable = true)
+    //?} else {
+    /*@Inject(method = "getSelected", at = @At("HEAD"), cancellable = true)
+    *///?}
     private void florafauna$remoteMiningTool(CallbackInfoReturnable<ItemStack> result) {
         var tool = RemoteOreStrike.toolFor(player);
         if (tool != null) result.setReturnValue(tool);

@@ -13,7 +13,11 @@ final class SurfaceTeleport {
     private SurfaceTeleport() {}
 
     static void teleportToSurface(ServerPlayer player) {
+        //? if >=26.1 {
         var level = player.level();
+        //?} else {
+        /*var level = player.serverLevel();
+        *///?}
 
         BlockPos playerPos = player.blockPosition();
         BlockPos.MutableBlockPos scanPos = playerPos.mutable();
@@ -40,11 +44,19 @@ final class SurfaceTeleport {
                     SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 0.85F, 1.15F);
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, landing.x, landing.y + 0.8, landing.z,
                     20, 0.35, 0.55, 0.35, 0.035);
+            //? if >=26.1 {
             player.sendOverlayMessage(Component.translatable("ability.hammer.teleport_surface.success"));
+            //?} else {
+            /*player.displayClientMessage(Component.translatable("ability.hammer.teleport_surface.success"), true);
+            *///?}
             return;
         }
 
         // No surface found
+        //? if >=26.1 {
         player.sendOverlayMessage(Component.translatable("ability.hammer.teleport_surface.no_surface"));
+        //?} else {
+        /*player.displayClientMessage(Component.translatable("ability.hammer.teleport_surface.no_surface"), true);
+        *///?}
     }
 }

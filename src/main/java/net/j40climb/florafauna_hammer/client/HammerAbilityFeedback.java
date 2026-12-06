@@ -15,7 +15,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 public final class HammerAbilityFeedback {
+    //? if >=26.1 {
     private static final DustParticleOptions VIOLET = new DustParticleOptions(0xBF87FA, 0.6F);
+    //?} else {
+    /*private static final DustParticleOptions VIOLET = new DustParticleOptions(Vec3.fromRGB24(0xBF87FA).toVector3f(), 0.6F);
+    *///?}
     private static final Vec3 UP = new Vec3(0, 1, 0);
     private HammerAbilityFeedback() {}
 
@@ -37,13 +41,24 @@ public final class HammerAbilityFeedback {
         //?} else {
         /*var camera = mc.gameRenderer.mainCamera();
         *///?}
+        //? if >=26.1 {
         if (camera.entity() == p && mc.options.getCameraType().isFirstPerson()) {
+        //?} else {
+        /*if (camera.getEntity() == p && mc.options.getCameraType().isFirstPerson()) {
+        *///?}
             // Particles live in world space; project the held Hammer's screen offset onto a near plane.
             double depth = 0.85;
+            //? if >=26.1 {
             double halfHeight = depth * Math.tan(Math.toRadians(camera.getFov() * 0.5));
             return camera.position().add(new Vec3(camera.forwardVector()).scale(depth))
                     .add(new Vec3(camera.leftVector()).scale((right ? -1.04 : 1.04) * halfHeight))
                     .add(new Vec3(camera.upVector()).scale(-0.28 * halfHeight));
+            //?} else {
+            /*double halfHeight = depth * Math.tan(Math.toRadians(mc.options.fov().get() * 0.5));
+            return camera.getPosition().add(new Vec3(camera.getLookVector()).scale(depth))
+                    .add(new Vec3(camera.getLeftVector()).scale((right ? -1.04 : 1.04) * halfHeight))
+                    .add(new Vec3(camera.getUpVector()).scale(-0.28 * halfHeight));
+            *///?}
         }
         Vec3 across = p.calculateViewVector(0, p.getYRot()).cross(UP);
         return p.getEyePosition().add(p.getViewVector(1).scale(0.54)).add(across.scale(right ? 0.36 : -0.36)).add(0, -0.36, 0);

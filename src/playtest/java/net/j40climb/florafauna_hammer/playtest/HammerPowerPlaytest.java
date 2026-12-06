@@ -11,7 +11,9 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
+//? if >=26.1 {
 import net.minecraft.world.entity.EntitySpawnReason;
+//?}
 //? if >=26.3 {
 /*import net.minecraft.world.entity.EntityTypes;*/
 //?} else {
@@ -45,7 +47,11 @@ final class HammerPowerPlaytest {
 
     static void steps(Playtest t) {
         t.server("Build the scanner wall, chest and hidden diamond deposit", p -> {
+            //? if >=26.1 {
             var level = p.level();
+            //?} else {
+            /*var level = p.serverLevel();
+            *///?}
             for (var pos : BlockPos.betweenClosed(-5, 200, -4, 5, 206, 9)) {
                 var block = pos.getY() == 200 || pos.getZ() == 3 ? SCANNER_WALL : Blocks.AIR;
                 level.setBlockAndUpdate(pos, block.defaultBlockState());
@@ -56,8 +62,12 @@ final class HammerPowerPlaytest {
             p.setGameMode(GameType.SURVIVAL);
             p.getInventory().clearContent();
             p.getInventory().setSelectedSlot(0);
-            p.setItemInHand(InteractionHand.MAIN_HAND, HammerStage.RESONANT.createStack());
+            p.setItemInHand(InteractionHand.MAIN_HAND, HammerStage.RESONANT.createStack(p.registryAccess()));
+            //? if >=26.1 {
             p.teleportTo(level, 0.5, 201, 0.5, Set.of(), 0f, 0f, true);
+            //?} else {
+            /*p.teleportTo(level, 0.5, 201, 0.5, 0f, 0f);
+            *///?}
         });
         t.awaitClient("Hold a fresh Hammer facing the scanner wall", mc ->
                 mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get()) && mc.player.onGround()
@@ -90,7 +100,7 @@ final class HammerPowerPlaytest {
         t.awaitClient("Allow the deposit echo to expire", mc -> mc.level.getGameTime() >= fired[0] + 155);
         t.screenshot("seismic-expired");
         t.client("Compare the echo through the wall before and after expiry", mc -> {
-            var projected = mc.gameRenderer.projectPointToScreen(new Vec3(3, 203, 9));
+            var projected = Playtest.project(mc, new Vec3(3, 203, 9));
             var dir = mc.gameDirectory.toPath().resolve("screenshots");
             int visible = echoPixels(dir.resolve("seismic-echo.png"), projected);
             int expired = echoPixels(dir.resolve("seismic-expired.png"), projected);
@@ -101,12 +111,16 @@ final class HammerPowerPlaytest {
             //? if >=26.3 {
             /*target[0] = EntityTypes.HUSK.create(p.level(), EntitySpawnReason.TRIGGERED);*/
             //?} else {
+            //? if >=26.1 {
             target[0] = EntityType.HUSK.create(p.level(), EntitySpawnReason.TRIGGERED);
+            //?} else {
+            /*target[0] = EntityType.HUSK.create(p.serverLevel());
+            *///?}
             //?}
             target[0].setPos(p.position().add(2, 0, 0));
             target[0].setNoAi(true);
             p.level().addFreshEntity(target[0]);
-            var tempest = HammerStage.TEMPEST.createStack();
+            var tempest = HammerStage.TEMPEST.createStack(p.registryAccess());
             tempest.set(HammerRegistry.HAMMER_CHARGE.get(), 64);
             tempest.set(HammerRegistry.HAMMER_ACTION.get(), HammerAction.SCAN);
             p.setItemInHand(InteractionHand.MAIN_HAND, tempest);
@@ -128,7 +142,11 @@ final class HammerPowerPlaytest {
         t.screenshot("kinetic-impact");
         t.server("Build a ranged lightning target away from the player", p -> {
             p.level().setBlockAndUpdate(LIGHTNING_TARGET, Blocks.OBSIDIAN.defaultBlockState());
+            //? if >=26.1 {
             p.teleportTo(p.level(), 0.5, 201, 0.5, Set.of(), -90f, 0f, true);
+            //?} else {
+            /*p.teleportTo(p.serverLevel(), 0.5, 201, 0.5, -90f, 0f);
+            *///?}
         });
         t.client("Restore first person for the lightning discharge", mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
         t.awaitClient("Aim down the lightning lane", mc -> mc.player.getYRot() == -90f

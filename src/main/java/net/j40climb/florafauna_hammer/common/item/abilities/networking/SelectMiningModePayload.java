@@ -30,7 +30,11 @@ public record SelectMiningModePayload(int slot, MiningShape shape, boolean toggl
         } else if (current.shape() != payload.shape) {
             var selected = current.withShape(payload.shape);
             stack.set(HammerRegistry.MULTI_BLOCK_MINING.get(), selected);
+            //? if >=26.1 {
             player.sendOverlayMessage(selected.modeDescription());
+            //?} else {
+            /*player.displayClientMessage(selected.modeDescription(), true);
+            *///?}
             if (stack.is(HammerRegistry.HAMMER.get())) HammerCorePayload.send(player, InteractionHand.MAIN_HAND, HammerCorePayload.Cue.MODE);
         }
     }

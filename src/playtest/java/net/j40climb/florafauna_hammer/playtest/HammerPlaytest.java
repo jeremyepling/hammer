@@ -16,9 +16,15 @@ import net.minecraft.client.KeyMapping;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
+//? if >=26.1 {
 import net.minecraft.client.input.KeyEvent;
+//?}
+//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonEvent;
+//?}
+//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonInfo;
+//?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.core.BlockPos;
@@ -47,12 +53,27 @@ public final class HammerPlaytest {
     private static final Set<BlockPos> cracks = new HashSet<>();
 
     // 26.3 consumes these states when it submits the breaking animation for rendering.
+    //? if >=26.1 {
     static void captureCracks(net.minecraft.client.renderer.state.level.LevelRenderState state) {
         if (observingCracks) {
             cracks.clear();
             state.blockBreakingRenderStates.forEach(crack -> cracks.add(crack.blockPos()));
         }
     }
+    //?} else {
+    /*static void captureCracks(net.minecraft.client.renderer.LevelRenderer renderer) {
+        if (!observingCracks) return;
+        try {
+            var field = renderer.getClass().getDeclaredField("destroyingBlocks");
+            field.setAccessible(true);
+            var progress = (it.unimi.dsi.fastutil.ints.Int2ObjectMap<?>) field.get(renderer);
+            cracks.clear();
+            for (var entry : progress.values()) cracks.add(((net.minecraft.server.level.BlockDestructionProgress) entry).getPos());
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("Cannot inspect the 1.21.1 client's active block cracks", e);
+        }
+    }
+    *///?}
 
     static void captureOutline(BlockPos hammerOutline) {
         lastCustomOutline = hammerOutline;
@@ -106,7 +127,11 @@ public final class HammerPlaytest {
         t.server("Set an oak log in front of the player", p -> {
             p.level().setBlockAndUpdate(FLOOR, Blocks.STONE.defaultBlockState());
             p.level().setBlockAndUpdate(WALL, Blocks.OAK_LOG.defaultBlockState());
+            //? if >=26.1 {
             p.teleportTo(p.level(), 0.5, 201, 0.5, Set.of(), 0f, 0f, true);
+            //?} else {
+            /*p.teleportTo(p.serverLevel(), 0.5, 201, 0.5, 0f, 0f);
+            *///?}
         });
         t.awaitClient("Aim at the oak log", mc -> aimedAt(mc, WALL, Direction.NORTH)
                 && mc.level.getBlockState(WALL).is(Blocks.OAK_LOG));
@@ -233,9 +258,13 @@ public final class HammerPlaytest {
         player.setGameMode(GameType.SURVIVAL);
         player.removeAllEffects();
         player.getInventory().clearContent();
-        player.getInventory().setItem(0, HammerStage.TEMPEST.createStack());
+        player.getInventory().setItem(0, HammerStage.TEMPEST.createStack(player.registryAccess()));
         player.getInventory().setSelectedSlot(0);
+        //? if >=26.1 {
         player.teleportTo(level, 0.5, 201, 0.5, Set.of(), 0f, 0f, true);
+        //?} else {
+        /*player.teleportTo(level, 0.5, 201, 0.5, 0f, 0f);
+        *///?}
         player.inventoryMenu.broadcastChanges();
     }
 
@@ -252,7 +281,11 @@ public final class HammerPlaytest {
         var mapped = ClientSetup.boundKey(HammerKey.CYCLE_MINING_MODE.mapping());
         Playtest.require(Playtest.screen(mc) instanceof HammerMenuScreen, "Hammer wheel closed before releasing the bound key");
         // A screen receives the physical key-up even when opening it cleared the game's key mappings.
+        //? if >=26.1 {
         Playtest.require(Playtest.screen(mc).keyReleased(new KeyEvent(mapped.getValue(), 0, 0)), "Wheel ignored the mapped release");
+        //?} else {
+        /*Playtest.require(Playtest.screen(mc).keyReleased(mapped.getValue(), 0, 0), "Wheel ignored the mapped release");
+        *///?}
         Playtest.require(Playtest.screen(mc) == null, "Mapped release left the wheel open");
     }
 
@@ -266,10 +299,17 @@ public final class HammerPlaytest {
     }
 
     static void click(Minecraft mc, Button button) {
+        //? if >=26.1 {
         var click = new MouseButtonEvent(button.getX() + button.getWidth() / 2.0,
                 button.getY() + button.getHeight() / 2.0, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
         Playtest.require(Playtest.screen(mc).mouseClicked(click, false), "Ignored button " + button.getMessage().getString());
         if (Playtest.screen(mc) != null) Playtest.screen(mc).mouseReleased(click);
+        //?} else {
+        /*double x = button.getX() + button.getWidth() / 2.0;
+        double y = button.getY() + button.getHeight() / 2.0;
+        Playtest.require(Playtest.screen(mc).mouseClicked(x, y, 0), "Ignored button " + button.getMessage().getString());
+        if (Playtest.screen(mc) != null) Playtest.screen(mc).mouseReleased(x, y, 0);
+        *///?}
     }
 
     private static Button configButton(Minecraft mc, String setting) {
@@ -291,7 +331,11 @@ public final class HammerPlaytest {
 
     private static void minePlane(Playtest t, BlockPos center, Direction face, String label) {
         t.server("Aim at the " + label, p ->
+                //? if >=26.1 {
                 p.teleportTo(p.level(), 0.5, 201, 0.5, Set.of(), 0f, face == Direction.UP ? 90f : 0f, true));
+                //?} else {
+                /*p.teleportTo(p.serverLevel(), 0.5, 201, 0.5, 0f, face == Direction.UP ? 90f : 0f));
+                *///?}
         t.awaitClient("Target the " + label + " center on the client", mc -> aimedAt(mc, center, face));
         t.awaitClient("Extract the custom mining outline for the " + label,
                 mc -> aimedAt(mc, center, face) && center.equals(lastCustomOutline));

@@ -121,7 +121,11 @@ final class TestPlatform {
     }
 
     static float destroySpeed(ServerPlayer player, BlockState state, BlockPos pos) {
+        //? if >=26.1 {
         return player.getDestroySpeed(state, pos);
+        //?} else {
+        /*return player.getDestroySpeed(state);
+        *///?}
     }
 
     static void tick(ServerPlayer player) {

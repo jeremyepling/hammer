@@ -38,7 +38,11 @@ final class HammerQuarryPlaytest {
                 level.setBlock(pos, (entrance ? Blocks.AIR : Blocks.STONE).defaultBlockState(), Block.UPDATE_CLIENTS);
             }
             level.setBlockAndUpdate(FIRST_FACE.offset(0, -3, 1), Blocks.AIR.defaultBlockState());
+            //? if >=26.1 {
             player.teleportTo(level, 8.5, 195, 8.0, Set.of(), 0f, 0f, true);
+            //?} else {
+            /*player.teleportTo(level, 8.5, 195, 8.0, 0f, 0f);
+            *///?}
         });
         for (MiningShape shape : new MiningShape[]{MiningShape.FLAT_7X7,
                 MiningShape.SHAPELESS, MiningShape.TUNNEL_UP, MiningShape.TUNNEL_DOWN}) {
@@ -147,7 +151,11 @@ final class HammerQuarryPlaytest {
                 p.level().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
             }
             p.level().setBlockAndUpdate(lava, Blocks.LAVA.defaultBlockState());
+            //? if >=26.1 {
             p.teleportTo(p.level(), entry.getX() + 0.5, entry.getY(), entry.getZ() - 2.5, Set.of(), 0f, 0f, true);
+            //?} else {
+            /*p.teleportTo(p.serverLevel(), entry.getX() + 0.5, entry.getY(), entry.getZ() - 2.5, 0f, 0f);
+            *///?}
         });
         t.client("Select Walkable Tunnel", mc -> KeyMapping.click(ClientSetup.boundKey(HammerKey.CYCLE_MINING_MODE.mapping())));
         t.awaitClient("Aim at the bottom block with Walkable Tunnel active", mc -> {

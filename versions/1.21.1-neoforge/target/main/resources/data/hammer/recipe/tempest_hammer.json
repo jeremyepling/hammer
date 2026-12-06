@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "type": "neoforge:components",
+    "items": "hammer:hammer",
+    "components": {
+      "hammer:hammer_stage": "resonant"
+    }
+  },
+  "addition": {
+    "item": "hammer:tempest_core"
+  },
+  "result": {
+    "id": "hammer:hammer",
+    "components": {
+      "hammer:hammer_stage": "tempest"
+    }
+  }
+}

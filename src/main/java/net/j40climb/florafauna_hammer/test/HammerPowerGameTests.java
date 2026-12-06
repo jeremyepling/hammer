@@ -67,7 +67,7 @@ final class HammerPowerGameTests {
         var origin = h.absolutePos(FLOOR.above());
         var player = scanner(h, origin).player;
         try {
-            player.setItemInHand(HAND, HammerStage.TEMPEST.createStack());
+            player.setItemInHand(HAND, HammerStage.TEMPEST.createStack(player.registryAccess()));
             var target = origin.east(2);
             player.getMainHandItem().set(HammerRegistry.HAMMER_ACTION.get(), HammerAction.LIGHTNING);
             var hit = new BlockHitResult(Vec3.atCenterOf(target), Direction.UP, target, false);
@@ -100,7 +100,7 @@ final class HammerPowerGameTests {
         var player = TestPlatform.scanPlayer(h, cues);
         try {
             player.setOnGround(true);
-            player.setItemInHand(HAND, HammerStage.TEMPEST.createStack());
+            player.setItemInHand(HAND, HammerStage.TEMPEST.createStack(player.registryAccess()));
             player.getMainHandItem().set(HammerRegistry.HAMMER_ACTION.get(), HammerAction.TELEPORT);
             var hazards = List.of(Blocks.LAVA.defaultBlockState(),
                     Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
@@ -251,7 +251,7 @@ final class HammerPowerGameTests {
         });
         player.setPos(Vec3.atBottomCenterOf(position));
         player.setOnGround(true);
-        player.setItemInHand(HAND, HammerStage.RESONANT.createStack());
+        player.setItemInHand(HAND, HammerStage.RESONANT.createStack(player.registryAccess()));
         player.getMainHandItem().set(HammerRegistry.HAMMER_ACTION.get(), HammerAction.SCAN);
         return new Scanner(player, received);
     }

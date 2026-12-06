@@ -19,11 +19,15 @@ import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+//? if >=26.1 {
 import net.minecraft.client.input.KeyEvent;
+//?}
 import net.j40climb.florafauna_hammer.client.KeyInputEvents;
 import net.j40climb.florafauna_hammer.setup.ClientSetup;
 import net.j40climb.florafauna_hammer.setup.HammerKey;
+//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonEvent;
+//?}
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -280,6 +284,13 @@ public final class HammerMenuScreen extends Screen {
             return Math.hypot(x - centerX, y - cy) < inner;
         }
 
+        //? if <26.1 {
+        /*@Override
+        protected boolean clicked(double x, double y) {
+            return active && visible && isMouseOver(x, y);
+        }
+        *///?}
+
         @Override
         protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
             int radius = inner - 2;
@@ -299,29 +310,54 @@ public final class HammerMenuScreen extends Screen {
     }
 
     @Override
+    //? if >=26.1 {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (HammerKey.CYCLE_MINING_MODE.mapping().matchesMouse(event)) return true;
         mouseMoved(event.x(), event.y());
         boolean handled = super.mouseClicked(event, doubleClick);
+    //?} else {
+    /*public boolean mouseClicked(double x, double y, int button) {
+        if (HammerKey.CYCLE_MINING_MODE.mapping().matchesMouse(button)) return true;
+        mouseMoved(x, y);
+        boolean handled = super.mouseClicked(x, y, button);
+    *///?}
         // A navigation click may have replaced the widget that just handled it.
         if (getFocused() != null && !children().contains(getFocused())) clearFocus();
         return handled;
     }
 
     @Override
+    //? if >=26.1 {
     public boolean mouseReleased(MouseButtonEvent event) {
         if (HammerKey.CYCLE_MINING_MODE.mapping().matchesMouse(event)) {
+    //?} else {
+    /*public boolean mouseReleased(double x, double y, int button) {
+        if (HammerKey.CYCLE_MINING_MODE.mapping().matchesMouse(button)) {
+    *///?}
             KeyInputEvents.releaseMenuHold(minecraft);
             return true;
         }
+        //? if >=26.1 {
         return super.mouseReleased(event);
+        //?} else {
+        /*return super.mouseReleased(x, y, button);
+        *///?}
     }
 
     @Override
+    //? if >=26.1 {
     public boolean keyPressed(KeyEvent event) {
+    //?} else {
+    /*public boolean keyPressed(int key, int scancode, int modifiers) {
+    *///?}
         // A repeat of the held control must never activate a focused widget, even when remapped to Enter or F.
+        //? if >=26.1 {
         if (HammerKey.CYCLE_MINING_MODE.mapping().matches(event)) return true;
         switch (event.key()) {
+        //?} else {
+        /*if (HammerKey.CYCLE_MINING_MODE.mapping().matches(key, scancode)) return true;
+        switch (key) {
+        *///?}
             //? if <26.3 {
             case GLFW.GLFW_KEY_BACKSPACE -> {
             //?} else {
@@ -338,7 +374,11 @@ public final class HammerMenuScreen extends Screen {
             *///?}
                 keyboardNavigation = true;
                 //? if <26.3 {
+                //? if >=26.1 {
                 int step = event.key() == GLFW.GLFW_KEY_RIGHT || event.key() == GLFW.GLFW_KEY_DOWN ? 1 : -1;
+                //?} else {
+                /*int step = key == GLFW.GLFW_KEY_RIGHT || key == GLFW.GLFW_KEY_DOWN ? 1 : -1;
+                *///?}
                 //?} else {
                 /*int step = event.key() == InputConstants.KEY_RIGHT || event.key() == InputConstants.KEY_DOWN ? 1 : -1;
                 *///?}
@@ -372,21 +412,38 @@ public final class HammerMenuScreen extends Screen {
             /*case InputConstants.KEY_TAB -> keyboardNavigation = true;
             *///?}
         }
+        //? if >=26.1 {
         return super.keyPressed(event);
+        //?} else {
+        /*return super.keyPressed(key, scancode, modifiers);
+        *///?}
     }
 
     @Override
+    //? if >=26.1 {
     public boolean keyReleased(KeyEvent event) {
         if (HammerKey.CYCLE_MINING_MODE.mapping().matches(event)) {
+    //?} else {
+    /*public boolean keyReleased(int key, int scancode, int modifiers) {
+        if (HammerKey.CYCLE_MINING_MODE.mapping().matches(key, scancode)) {
+    *///?}
             KeyInputEvents.releaseMenuHold(minecraft);
             return true;
         }
         //? if <26.3 {
+        //? if >=26.1 {
         if (event.key() == GLFW.GLFW_KEY_F) favoriteKeyDown = false;
+        //?} else {
+        /*if (key == GLFW.GLFW_KEY_F) favoriteKeyDown = false;
+        *///?}
         //?} else {
         /*if (event.key() == InputConstants.KEY_F) favoriteKeyDown = false;
         *///?}
+        //? if >=26.1 {
         return super.keyReleased(event);
+        //?} else {
+        /*return super.keyReleased(key, scancode, modifiers);
+        *///?}
     }
 
     @Override
