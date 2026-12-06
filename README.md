@@ -7,7 +7,7 @@
 - **Unlock stronger abilities.** A Tempest Hammer calls down lightning, drives you into a ground slam, and teleports you to the surface.
 - **Change jobs without changing tools.** Hold **C** to open the mining and action wheels. Choose your next cut on the left and an action like stripping logs or tilling soil on the right.
 
-**Minecraft Java 26.1 and 26.3** on Fabric or NeoForge. Install the matching Hammer jar on the client and server. Fabric also needs Fabric API. FloraFauna 0.0.2 or later is optional. Back up older saves before updating across the move to the `hammer` namespace.
+**Minecraft Java 26.1, 26.1.2, and 26.3** on Fabric or NeoForge. Install the matching Hammer jar on the client and server. Fabric also needs Fabric API. FloraFauna 0.0.2 or later is optional. Back up older saves before updating across the move to the `hammer` namespace.
 
 Start with the recipe below, or find all three stages under **Tools & Utilities** in Creative. You can also use `/give @s hammer:hammer`.
 
@@ -216,12 +216,14 @@ Start with the [Hammer agent guide](AGENTS.md) in the active checkout for tool c
 
 ## Build and test
 
-Stonecutter builds four targets from this checkout, with 26.1 NeoForge as the editable default. Gameplay and UI live in `src/main`. Loader entrypoints, event adapters, and loader-specific resources live in `src/fabric` and `src/neoforge`. ModDevGradle builds the NeoForge targets and Loom builds the Fabric targets. Stonecutter evaluates loader conditions such as `//? if neoforge {` and Minecraft version conditions such as `//? if <26.3 {` before Java compilation. For example, both loaders use the same mining-speed calculation, with a NeoForge break-speed event and a Fabric mixin calling it.
+Stonecutter builds six targets from this checkout, with 26.1 NeoForge as the editable default. Gameplay and UI live in `src/main`. Loader entrypoints, event adapters, and loader-specific resources live in `src/fabric` and `src/neoforge`. ModDevGradle builds the NeoForge targets and Loom builds the Fabric targets. Stonecutter evaluates loader conditions such as `//? if neoforge {` and Minecraft version conditions such as `//? if <26.3 {` before Java compilation. For example, both loaders use the same mining-speed calculation, with a NeoForge break-speed event and a Fabric mixin calling it.
 
 ```sh
 ./gradlew :26.1-fabric:build :26.1-fabric:runGameTestServer
+./gradlew :26.1.2-fabric:build :26.1.2-fabric:runGameTestServer
 ./gradlew :26.3-fabric:build :26.3-fabric:runGameTestServer
 ./gradlew :26.1-neoforge:build :26.1-neoforge:runGameTestServer
+./gradlew :26.1.2-neoforge:build :26.1.2-neoforge:runGameTestServer
 ./gradlew :26.3-neoforge:build :26.3-neoforge:runGameTestServer
 ```
 
@@ -229,6 +231,6 @@ Use `gradlew.bat` on Windows. Each target writes `hammer-<minecraft>-<loader>-<m
 
 Both loaders write a GameTest XML report to `versions/<target>/run/gameTestServer/gametest.xml`. Each CI target uploads that report, its server log, any crash report, and the JUnit XML available from the run in the `hammer-tests-<target>` artifact.
 
-For client checks, run `./scripts/test_hammer.ps1 -Target 26.1 -SourceWorld <closed-save-directory>` in PowerShell 7. Add `-Loader fabric` to run against Fabric. Choose a save from the same Minecraft version. Both targets support the quarry and stair-outline scenarios. You can also select `-Scenario powers`, `radial`, or `progression`. Disposable saves, screenshots and logs are under `.tmp/world-playtests/`.
+For client checks, run `./scripts/test_hammer.ps1 -Target 26.1.2 -SourceWorld <closed-save-directory>` in PowerShell 7. Add `-Loader fabric` to run against Fabric. Choose a save from the same Minecraft version. Both loaders support the quarry and stair-outline scenarios. You can also select `-Scenario powers`, `radial`, or `progression`. Disposable saves, screenshots and logs are under `.tmp/world-playtests/`.
 
 With FloraFauna's Stonecutter companion support, run `./gradlew -PdevMods=all :26.3-neoforge:runClient` from FloraFauna to play with all three mods. Use `:26.1-neoforge:runClient` for 26.1. Pass `-PhammerDir=<checkout>` and `-PfrenchiesDir=<checkout>` when using feature worktrees.
