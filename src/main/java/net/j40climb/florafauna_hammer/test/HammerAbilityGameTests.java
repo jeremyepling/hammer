@@ -26,7 +26,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+//? if >=26.1 {
 import net.minecraft.world.entity.EntitySpawnReason;
+//?}
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -37,8 +39,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+//? if >=26.1 {
 import net.minecraft.world.level.storage.TagValueInput;
+//?}
+//? if >=26.1 {
 import net.minecraft.world.level.storage.TagValueOutput;
+//?}
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -157,7 +163,7 @@ final class HammerAbilityGameTests {
 
     private static void checkConfigurations(GameTestHelper helper) {
         ServerPlayer player = player(helper);
-        ItemStack hammer = HammerStage.TEMPEST.createStack();
+        ItemStack hammer = HammerStage.TEMPEST.createStack(player.registryAccess());
         player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
         var fortune = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
         var silk = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
@@ -224,7 +230,7 @@ final class HammerAbilityGameTests {
     //? if neoforge {
     private static void checkRecoveryTossVeto(GameTestHelper helper) {
         var player = player(helper);
-        var expected = namedRecoveryHammer("Toss recovery Hammer");
+        var expected = namedRecoveryHammer(player, "Toss recovery Hammer");
         var entity = beginRecoveryThrow(helper, player, expected);
         var inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getNonEquipmentItems().size(); slot++) {
@@ -250,7 +256,7 @@ final class HammerAbilityGameTests {
 
     private static void checkRecoveryCrossDimension(GameTestHelper helper) {
         var player = player(helper);
-        var expected = namedRecoveryHammer("Dimension recovery Hammer");
+        var expected = namedRecoveryHammer(player, "Dimension recovery Hammer");
         var entity = beginRecoveryThrow(helper, player, expected);
         var originLevel = helper.getLevel();
         var destination = originLevel.getServer().getLevel(Level.NETHER);
@@ -278,8 +284,8 @@ final class HammerAbilityGameTests {
         helper.succeed();
     }
 
-    private static ItemStack namedRecoveryHammer(String name) {
-        var stack = HammerStage.FORGED.createStack();
+    private static ItemStack namedRecoveryHammer(ServerPlayer player, String name) {
+        var stack = HammerStage.FORGED.createStack(player.registryAccess());
         stack.set(HammerRegistry.HAMMER_ACTION.get(), HammerAction.THROW);
         stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
         return stack;
@@ -308,7 +314,7 @@ final class HammerAbilityGameTests {
         player.setPos(player.position().add(0, 12, 0));
         player.setYRot(0);
         player.setXRot(0);
-        var hammer = HammerStage.FORGED.createStack();
+        var hammer = HammerStage.FORGED.createStack(player.registryAccess());
         hammer.set(HammerRegistry.HAMMER_ACTION.get(), HammerAction.THROW);
         var expected = hammer.copy();
         player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
@@ -362,7 +368,7 @@ final class HammerAbilityGameTests {
         player.setPos(player.position().add(0, 12, 0));
         player.setXRot(0);
         player.setYRot(0);
-        var expected = namedRecoveryHammer("Creative quick throw");
+        var expected = namedRecoveryHammer(player, "Creative quick throw");
         player.setItemInHand(InteractionHand.MAIN_HAND, expected.copy());
         var level = helper.getLevel();
         var target = BlockPos.containing(player.getEyePosition()).south(9);
@@ -410,7 +416,7 @@ final class HammerAbilityGameTests {
         level.setBlockAndUpdate(target, Blocks.DIAMOND_ORE.defaultBlockState());
         level.setBlockAndUpdate(neighbor, Blocks.DIAMOND_ORE.defaultBlockState());
 
-        var hammer = HammerStage.RESONANT.createStack();
+        var hammer = HammerStage.RESONANT.createStack(player.registryAccess());
         hammer.set(DataComponents.CUSTOM_NAME, Component.literal("Quarry Throw Hammer"));
         hammer.set(HammerRegistry.HAMMER_ACTION.get(), HammerAction.THROW);
         hammer.set(HammerRegistry.HAMMER_CHARGE.get(), 16);
@@ -525,11 +531,23 @@ final class HammerAbilityGameTests {
         var projectiles = helper.getLevel().getEntities(HammerRegistry.THROWN_ITEM.get(), e -> e.getOwner() == player);
         helper.assertTrue(projectiles.size() == 1 && stack.getCount() == 15, "Exactly one item must leave the hand");
         ThrownItemEntity thrown = projectiles.getFirst();
+        //? if >=26.1 {
         var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+        //?} else {
+        /*var output = new net.minecraft.nbt.CompoundTag();
+        *///?}
         thrown.saveWithoutId(output);
         thrown.discard();
+        //? if >=26.1 {
         var restored = HammerRegistry.THROWN_ITEM.get().create(helper.getLevel(), EntitySpawnReason.LOAD);
+        //?} else {
+        /*var restored = HammerRegistry.THROWN_ITEM.get().create(helper.getLevel());
+        *///?}
+        //? if >=26.1 {
         restored.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), output.buildResult()));
+        //?} else {
+        /*restored.load(output);
+        *///?}
         helper.assertTrue(restored.getThrownItem().getCount() == 1
                 && ItemStack.isSameItemSameComponents(stack, restored.getThrownItem()), "Reload lost item count or components");
         restored.setOwner(player);

@@ -14,15 +14,21 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+//? if >=26.1 {
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class HammerCommands {
     /** Permission check: OP level 2 (gamemaster) OR creative mode */
     private static boolean hasDevPermission(CommandSourceStack source) {
+        //? if >=26.1 {
         return Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)).test(source) ||
+        //?} else {
+        /*return source.hasPermission(2) ||
+        *///?}
                 (source.getEntity() instanceof ServerPlayer p && p.isCreative());
     }
 

@@ -96,6 +96,21 @@ public final class HammerSurvivalFixture {
         var hammer = player.getMainHandItem();
         var expected = hammer.copy();
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        //? if <26.1 {
+        /*// A fully upgraded Hammer is ineligible for the 1.21.1 base slot itself.
+        if (HammerStage.of(hammer) == HammerStage.TEMPEST && !table.getSlot(SmithingMenu.BASE_SLOT).mayPlace(hammer)) {
+            place(player, table, SmithingMenu.ADDITIONAL_SLOT, new ItemStack(core, 2));
+            table.setCarried(hammer);
+            table.clicked(SmithingMenu.BASE_SLOT, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+            check(ItemStack.matches(expected, table.getCarried()) && !table.getSlot(SmithingMenu.BASE_SLOT).hasItem()
+                    && !table.getSlot(SmithingMenu.RESULT_SLOT).hasItem(), "Rejected base changed or duplicated the Hammer");
+            player.setItemInHand(InteractionHand.MAIN_HAND, takeCursor(table));
+            table.clicked(SmithingMenu.ADDITIONAL_SLOT, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+            var recoveredCore = takeCursor(table);
+            check(recoveredCore.is(core) && recoveredCore.getCount() == 2, "Rejected base spent a core");
+            return;
+        }
+        *///?}
         place(player, table, SmithingMenu.BASE_SLOT, hammer);
         place(player, table, SmithingMenu.ADDITIONAL_SLOT, new ItemStack(core, 2));
         table.clicked(SmithingMenu.RESULT_SLOT, 0, ContainerInput.PICKUP, player);
@@ -118,7 +133,11 @@ public final class HammerSurvivalFixture {
         menu.clicked(CraftingMenu.RESULT_SLOT, 0, ContainerInput.PICKUP, player);
         var crafted = takeCursor(menu);
         check(crafted.is(expected) && crafted.getCount() == 1, "Table did not craft exactly one " + expected);
+        //? if >=26.1 {
         check(menu.getInputGridSlots().stream().noneMatch(slot -> slot.hasItem()) && !menu.getResultSlot().hasItem(),
+        //?} else {
+        /*check(java.util.stream.IntStream.rangeClosed(0, 9).noneMatch(index -> menu.getSlot(index).hasItem()),
+        *///?}
                 "Crafting left a duplicate result or unconsumed ingredient for " + expected);
         return crafted;
     }

@@ -20,7 +20,11 @@ final class HammerAreaOutlinePlaytest {
             double y = wall.getY() - 1;
             double z = wall.getZ() - 3.5;
             p.level().setBlockAndUpdate(BlockPos.containing(x, y - 1, z), Blocks.STONE.defaultBlockState());
+            //? if >=26.1 {
             p.teleportTo(p.level(), x, y, z, Set.of(), 0, 0, true);
+            //?} else {
+            /*p.teleportTo(p.serverLevel(), x, y, z, 0, 0);
+            *///?}
         });
         t.awaitClient("Aim at the center of the 3×3 wall without mining", mc ->
                 mc.player.onGround() && !mc.gameMode.isDestroying()
@@ -36,7 +40,7 @@ final class HammerAreaOutlinePlaytest {
             }
             if (image == null) return false;
             for (Vec3 edge : frontEdges(wall)) {
-                Vec3 projected = mc.gameRenderer.projectPointToScreen(edge);
+                Vec3 projected = Playtest.project(mc, edge);
                 Playtest.require(hasVioletNear(image, projected), "Missing 3×3 edge before mining at " + edge);
             }
             return true;

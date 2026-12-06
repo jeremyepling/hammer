@@ -27,7 +27,11 @@ public final class FabricHammer implements ModInitializer {
         FabricHammerEvents.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> HammerCommands.register(dispatcher));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
+            //? if >=26.1 {
             for (HammerStage stage : HammerStage.values()) output.accept(stage.createStack());
+            //?} else {
+            /*for (HammerStage stage : HammerStage.values()) output.accept(stage.createStack(output.getContext().holders()));
+            *///?}
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
             output.accept(HammerRegistry.RESONANCE_CORE.get());

@@ -51,7 +51,11 @@ final class HammerProgressionPlaytest {
             t.client("Find three charged stage variants in Tools and both cores in Ingredients", mc -> {
                 CreativeModeTabs.tryRebuildTabContents(mc.level.enabledFeatures(), false, mc.level.registryAccess());
                 var tabs = BuiltInRegistries.CREATIVE_MODE_TAB;
+                //? if >=26.1 {
                 var hammers = tabs.getValueOrThrow(CreativeModeTabs.TOOLS_AND_UTILITIES).getDisplayItems()
+                //?} else {
+                /*var hammers = tabs.getOrThrow(CreativeModeTabs.TOOLS_AND_UTILITIES).getDisplayItems()
+                *///?}
                         .stream().filter(stack -> stack.is(HammerRegistry.HAMMER.get())).toList();
                 Playtest.require(hammers.stream().map(HammerStage::of).toList().equals(List.of(HammerStage.values())),
                         "Creative tools did not contain exactly one of each stage: " + hammers);
@@ -59,7 +63,11 @@ final class HammerProgressionPlaytest {
                     Playtest.require(stack.getCount() == 1 && HammerItem.charge(stack) == HammerStage.of(stack).capacity(),
                             "Incorrect Creative Hammer stack count or charge: " + stack);
                 }
+                //? if >=26.1 {
                 var ingredients = tabs.getValueOrThrow(CreativeModeTabs.INGREDIENTS).getDisplayItems();
+                //?} else {
+                /*var ingredients = tabs.getOrThrow(CreativeModeTabs.INGREDIENTS).getDisplayItems();
+                *///?}
                 Playtest.require(ingredients.stream().anyMatch(s -> s.is(HammerRegistry.RESONANCE_CORE.get()))
                         && ingredients.stream().anyMatch(s -> s.is(HammerRegistry.TEMPEST_CORE.get())), "Missing Creative upgrade core");
             });
@@ -67,7 +75,11 @@ final class HammerProgressionPlaytest {
         }
 
         t.server("Build a lit Survival gallery and craft the initial Hammer at a crafting table", p -> {
+            //? if >=26.1 {
             var level = p.level();
+            //?} else {
+            /*var level = p.serverLevel();
+            *///?}
             for (var pos : BlockPos.betweenClosed(-6, 200, -6, 6, 207, 6)) {
                 var block = pos.getY() == 200 ? Blocks.SMOOTH_STONE : Blocks.AIR;
                 if (pos.getZ() == 5) block = Blocks.POLISHED_TUFF;
@@ -80,7 +92,11 @@ final class HammerProgressionPlaytest {
             p.setGameMode(GameType.SURVIVAL);
             p.getInventory().clearContent();
             p.getInventory().setSelectedSlot(0);
+            //? if >=26.1 {
             p.teleportTo(level, 0.5, 201, 0.5, Set.of(), 0f, 0f, true);
+            //?} else {
+            /*p.teleportTo(level, 0.5, 201, 0.5, 0f, 0f);
+            *///?}
             HammerSurvivalFixture.forge(p);
         });
         for (HammerStage stage : HammerStage.values()) {

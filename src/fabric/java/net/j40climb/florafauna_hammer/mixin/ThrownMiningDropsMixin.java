@@ -7,7 +7,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+//? if >=26.1 {
 import net.minecraft.world.level.gamerules.GameRules;
+//?} else {
+/*import net.minecraft.world.level.GameRules;
+*///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -27,7 +31,11 @@ abstract class ThrownMiningDropsMixin {
     }
 
     private static boolean hammer$collect(Level level, BlockPos pos, ItemStack stack) {
+        //? if >=26.1 {
         return level instanceof ServerLevel server && server.getGameRules().get(GameRules.BLOCK_DROPS)
+        //?} else {
+        /*return level instanceof ServerLevel server && server.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)
+        *///?}
                 && RemoteOreStrike.collectDrop(level, pos, stack);
     }
 }

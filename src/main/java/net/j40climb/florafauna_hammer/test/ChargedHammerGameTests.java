@@ -21,7 +21,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+//? if >=26.1 {
 import net.minecraft.world.entity.EntitySpawnReason;
+//?}
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -30,8 +32,12 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+//? if >=26.1 {
 import net.minecraft.world.level.storage.TagValueInput;
+//?}
+//? if >=26.1 {
 import net.minecraft.world.level.storage.TagValueOutput;
+//?}
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -51,7 +57,7 @@ final class ChargedHammerGameTests {
     private static ServerPlayer player(GameTestHelper h, boolean creative) {
         var p = TestPlatform.player(h.getLevel(), "charge-test");
         p.setGameMode(creative ? GameType.CREATIVE : GameType.SURVIVAL);
-        p.setItemInHand(InteractionHand.MAIN_HAND, HammerStage.RESONANT.createStack());
+        p.setItemInHand(InteractionHand.MAIN_HAND, HammerStage.RESONANT.createStack(p.registryAccess()));
         return p;
     }
 
@@ -147,11 +153,23 @@ final class ChargedHammerGameTests {
             var entities = level.getEntities(HammerRegistry.THROWN_ITEM.get(), e -> e.getOwner() == p);
             h.assertTrue(entities.size() == 1 && p.getMainHandItem().isEmpty(), "The charged throw must transfer exactly one Hammer");
             var projectile = entities.getFirst();
+            //? if >=26.1 {
             var save = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, p.level().registryAccess());
+            //?} else {
+            /*var save = new net.minecraft.nbt.CompoundTag();
+            *///?}
             projectile.saveWithoutId(save);
             projectile.discard();
+            //? if >=26.1 {
             var restored = HammerRegistry.THROWN_ITEM.get().create(p.level(), EntitySpawnReason.LOAD);
+            //?} else {
+            /*var restored = HammerRegistry.THROWN_ITEM.get().create(p.level());
+            *///?}
+            //? if >=26.1 {
             restored.load(TagValueInput.create(ProblemReporter.DISCARDING, p.level().registryAccess(), save.buildResult()));
+            //?} else {
+            /*restored.load(save);
+            *///?}
             restored.setOwner(p);
             restored.setPos(Vec3.atCenterOf(center.north(2)));
             restored.setDeltaMovement(0, 0, 2.5);
@@ -165,11 +183,23 @@ final class ChargedHammerGameTests {
                     "Charged impact spawned ground items before the catch");
             h.assertTrue(p.getInventory().countItem(Items.DIAMOND_ORE) == 0, "Charged impact delivered ore before the catch");
 
+            //? if >=26.1 {
             var minedSave = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            //?} else {
+            /*var minedSave = new net.minecraft.nbt.CompoundTag();
+            *///?}
             restored.saveWithoutId(minedSave);
             restored.discard();
+            //? if >=26.1 {
             var returning = HammerRegistry.THROWN_ITEM.get().create(level, EntitySpawnReason.LOAD);
+            //?} else {
+            /*var returning = HammerRegistry.THROWN_ITEM.get().create(level);
+            *///?}
+            //? if >=26.1 {
             returning.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), minedSave.buildResult()));
+            //?} else {
+            /*returning.load(minedSave);
+            *///?}
             returning.setOwner(p);
             h.assertTrue(returning.isReturning() && ItemStack.matches(expected, returning.getThrownItem()),
                     "Reload after mining lost the return state or the debited Hammer");
@@ -264,7 +294,7 @@ final class ChargedHammerGameTests {
         h.assertTrue(HammerItem.charge(hammer) == 41, "Held recharge must add one per second");
         h.assertTrue(TestPlatform.clickAir(p, InteractionHand.MAIN_HAND) && HammerRegistry.throwHold(p) != null,
                 "Grounded Auto in air must start a throw hold");
-        p.setItemInHand(InteractionHand.MAIN_HAND, HammerStage.RESONANT.createStack());
+        p.setItemInHand(InteractionHand.MAIN_HAND, HammerStage.RESONANT.createStack(p.registryAccess()));
         ChargedThrowPayload.key(p, ChargedThrowPayload.RELEASE);
         h.assertTrue(!p.getMainHandItem().isEmpty() && HammerRegistry.throwHold(p) == null
                         && p.level().getEntities(HammerRegistry.THROWN_ITEM.get(), e -> e.getOwner() == p).isEmpty(),

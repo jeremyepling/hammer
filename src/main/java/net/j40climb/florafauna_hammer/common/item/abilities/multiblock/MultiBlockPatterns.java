@@ -136,7 +136,11 @@ public final class MultiBlockPatterns {
         Block block = origin.getBlock();
         if (exact || !isStoneOrDeepslateOre(origin)) return state -> state.is(block);
 
+        //? if >=26.1 {
         List<TagKey<Block>> materials = origin.typeHolder().tags()
+        //?} else {
+        /*List<TagKey<Block>> materials = origin.getTags()
+        *///?}
                 .filter(tag -> tag.location().getNamespace().equals("c") && tag.location().getPath().startsWith("ores/"))
                 .toList();
         return state -> state.is(block) || isStoneOrDeepslateOre(state) && materials.stream().anyMatch(state::is);

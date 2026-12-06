@@ -41,7 +41,11 @@ final class HammerStairOutlinePlaytest {
             hammer.set(HammerRegistry.TOOL_CONFIG.get(), new ToolConfig(true, false, MiningSpeed.STANDARD));
             p.getInventory().setSelectedSlot(0);
             p.getInventory().setItem(0, hammer);
+            //? if >=26.1 {
             p.teleportTo(p.level(), 0.5, 202, 0.5, Set.of(), 0f, 20f, true);
+            //?} else {
+            /*p.teleportTo(p.serverLevel(), 0.5, 202, 0.5, 0f, 20f);
+            *///?}
             p.inventoryMenu.broadcastChanges();
         });
         t.awaitClient("Aim at the north face with the descending Hammer", mc -> {

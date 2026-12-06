@@ -368,7 +368,11 @@ final class HammerMiningGameTests {
         set(player, center.south(), Blocks.NETHER_GOLD_ORE);
 
         var plan = MultiBlockPatterns.plan(player, player.getMainHandItem(), center, Direction.UP);
+        //? if >=26.1 {
         if (!plan.blocks().equals(List.of(center, neighbor, end))) throw h.assertionException("Incorrect mixed vein preview for " + start);
+        //?} else {
+        /*if (!plan.blocks().equals(List.of(center, neighbor, end))) throw new net.minecraft.gametest.framework.GameTestAssertException("Incorrect mixed vein preview for " + start);
+        *///?}
         swing(player, center, Direction.UP, Direction.NORTH);
         for (BlockPos pos : plan.blocks()) check(h, pos, Blocks.AIR, "mixed vein swing");
         check(h, island, variant, "disconnected island");
@@ -439,7 +443,11 @@ final class HammerMiningGameTests {
 
         // Custom components can request a smaller cap. Malformed legacy values still have bounded behavior.
         var bounded = new MiningModeData(MiningShape.SHAPELESS, Integer.MAX_VALUE, Integer.MAX_VALUE, true);
+        //? if >=26.1 {
         if (bounded.radius() != 3 || bounded.maxBlocksToBreak() != 64) throw h.assertionException("Unbounded component");
+        //?} else {
+        /*if (bounded.radius() != 3 || bounded.maxBlocksToBreak() != 64) throw new net.minecraft.gametest.framework.GameTestAssertException("Unbounded component");
+        *///?}
         player.getMainHandItem().set(HammerRegistry.MULTI_BLOCK_MINING.get(), new MiningModeData(MiningShape.SHAPELESS, 1, 2, true));
         fill(player, cap, cap.east(2), Blocks.IRON_ORE);
         swing(player, cap, Direction.UP, Direction.NORTH);
@@ -612,7 +620,7 @@ final class HammerMiningGameTests {
     static ServerPlayer player(GameTestHelper h, MiningShape mode) {
         var player = TestPlatform.player(h.getLevel(), "mining-test");
         player.setGameMode(GameType.CREATIVE);
-        player.setItemInHand(InteractionHand.MAIN_HAND, HammerStage.TEMPEST.createStack());
+        player.setItemInHand(InteractionHand.MAIN_HAND, HammerStage.TEMPEST.createStack(player.registryAccess()));
         configure(player, mode);
         return player;
     }
@@ -644,14 +652,22 @@ final class HammerMiningGameTests {
 
     static void check(GameTestHelper h, BlockPos pos, Block expected, String detail) {
         var state = h.getLevel().getBlockState(pos);
+        //? if >=26.1 {
         if (!state.is(expected)) throw h.assertionException(detail + " at " + pos + ": expected " + expected + ", got " + state);
+        //?} else {
+        /*if (!state.is(expected)) throw new net.minecraft.gametest.framework.GameTestAssertException(detail + " at " + pos + ": expected " + expected + ", got " + state);
+        *///?}
     }
 
     private static void stair(GameTestHelper h, BlockPos pos, Direction expected) {
         check(h, pos, Blocks.COBBLESTONE_STAIRS, "stair");
         var state = h.getLevel().getBlockState(pos);
         if (state.getValue(StairBlock.FACING) != expected || state.getValue(StairBlock.HALF) != Half.BOTTOM) {
+            //? if >=26.1 {
             throw h.assertionException("Wrong stair at " + pos + ": expected bottom facing " + expected + ", got " + state);
+            //?} else {
+            /*throw new net.minecraft.gametest.framework.GameTestAssertException("Wrong stair at " + pos + ": expected bottom facing " + expected + ", got " + state);
+            *///?}
         }
     }
 }

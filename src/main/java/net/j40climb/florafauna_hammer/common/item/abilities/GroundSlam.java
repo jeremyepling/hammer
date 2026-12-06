@@ -7,7 +7,9 @@ import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+//? if >=26.1 {
 import net.minecraft.core.particles.TrailParticleOption;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -57,18 +59,30 @@ public final class GroundSlam {
         ItemStack hammer = player.getItemInHand(hand);
         if (!hammer.is(HammerRegistry.HAMMER.get()) || HammerStage.of(hammer) != HammerStage.TEMPEST || player.onGround()) return false;
         if (!canDescend(player) || touchesGround(player)) {
+            //? if >=26.1 {
             player.sendOverlayMessage(Component.translatable("ability.hammer.slam.invalid"));
+            //?} else {
+            /*player.displayClientMessage(Component.translatable("ability.hammer.slam.invalid"), true);
+            *///?}
             return false;
         }
         ServerLevel level = player.level();
         long now = level.getGameTime();
         if (HammerRegistry.pendingSlam(player) != null || now < SlamCooldown.readyAt(player)) {
+            //? if >=26.1 {
             player.sendOverlayMessage(Component.translatable("ability.hammer.slam.cooldown"));
+            //?} else {
+            /*player.displayClientMessage(Component.translatable("ability.hammer.slam.cooldown"), true);
+            *///?}
             return false;
         }
         int charge = HammerItem.charge(hammer);
         if (charge < CHARGE_COST) {
+            //? if >=26.1 {
             player.sendOverlayMessage(Component.translatable("ability.hammer.slam.charge", CHARGE_COST));
+            //?} else {
+            /*player.displayClientMessage(Component.translatable("ability.hammer.slam.charge", CHARGE_COST), true);
+            *///?}
             return false;
         }
         hammer.set(HammerRegistry.HAMMER_CHARGE.get(), charge - CHARGE_COST);
@@ -83,7 +97,11 @@ public final class GroundSlam {
         /*player.syncVelocity = true; // Sync the server impulse to the controlling client.
         player.swing(hand, hammer.getAttackAnimation(), true);
         *///?}
+        //? if >=26.1 {
         level.sendParticles(new DustParticleOptions(VIOLET, 1.2F), player.getX(), player.getY() + 0.8, player.getZ(),
+        //?} else {
+        /*level.sendParticles(new DustParticleOptions(Vec3.fromRGB24(VIOLET).toVector3f(), 1.2F), player.getX(), player.getY() + 0.8, player.getZ(),
+        *///?}
                 5, 0.3, 0.45, 0.3, 0);
         level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.1F, 0.65F);
         return true;
@@ -105,7 +123,11 @@ public final class GroundSlam {
     @SubscribeEvent
     public static void onFall(LivingFallEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            //? if >=26.1 {
             event.setDistance(fallDistance(player, event.getDistance()));
+            //?} else {
+            /*event.setDistance((float) fallDistance(player, event.getDistance()));
+            *///?}
         }
     }
 
@@ -148,9 +170,17 @@ public final class GroundSlam {
         ServerLevel level = player.level();
         for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(RADIUS))) {
             if (!(mob instanceof Enemy) || player.isAlliedTo(mob)
+                    //? if >=26.1 {
                     || mob instanceof OwnableEntity owned && owned.getOwnerReference() != null) continue;
+                    //?} else {
+                    /*|| mob instanceof OwnableEntity owned && owned.getOwnerUUID() != null) continue;
+                    *///?}
             double force = strength(mob.distanceTo(player));
+            //? if >=26.1 {
             if (force <= 0 || !mob.hurtServer(level, player.damageSources().playerAttack(player), (float)(MAX_DAMAGE * force))) continue;
+            //?} else {
+            /*if (force <= 0 || !mob.hurt( player.damageSources().playerAttack(player), (float)(MAX_DAMAGE * force))) continue;
+            *///?}
             //? if <26.3 {
             mob.knockback(MAX_KNOCKBACK * force, player.getX() - mob.getX(), player.getZ() - mob.getZ());
             //?} else {
@@ -169,7 +199,11 @@ public final class GroundSlam {
         for (int i = 0; i < points; i++) {
             double angle = i * 2 * Math.PI / points;
             Vec3 end = center.add(Math.cos(angle) * RADIUS, 0, Math.sin(angle) * RADIUS);
+            //? if >=26.1 {
             level.sendParticles(new TrailParticleOption(end, VIOLET, 9), center.x, center.y, center.z, 1, 0, 0, 0, 0);
+            //?} else {
+            /*level.sendParticles(new DustParticleOptions(Vec3.fromRGB24(VIOLET).toVector3f(), 1.0F), end.x, end.y, end.z, 1, 0, 0, 0, 0);
+            *///?}
         }
     }
 }

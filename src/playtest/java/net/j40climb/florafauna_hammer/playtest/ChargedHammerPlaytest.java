@@ -32,7 +32,11 @@ final class ChargedHammerPlaytest {
     static void rightClickSteps(Playtest t) {
         var ore = RIGHT_CLICK_ORE;
         t.server("Build a grounded ore lane and equip a Tempest Hammer", p -> {
+            //? if >=26.1 {
             var level = p.level();
+            //?} else {
+            /*var level = p.serverLevel();
+            *///?}
             for (var pos : BlockPos.betweenClosed(ore.offset(-3, -2, -6), ore.offset(3, 3, 1))) {
                 var block = pos.getY() == ore.getY() - 2 || pos.getZ() == ore.getZ() + 1
                         ? Blocks.SMOOTH_STONE : Blocks.AIR;
@@ -44,11 +48,15 @@ final class ChargedHammerPlaytest {
             p.setGameMode(GameType.SURVIVAL);
             p.getInventory().clearContent();
             p.getInventory().setSelectedSlot(0);
-            var hammer = HammerStage.TEMPEST.createStack();
+            var hammer = HammerStage.TEMPEST.createStack(p.registryAccess());
             hammer.set(HammerRegistry.HAMMER_ACTION.get(), HammerAction.AUTO);
             p.setItemInHand(InteractionHand.MAIN_HAND, hammer);
             p.getInventory().setItem(1, new ItemStack(Items.STICK));
+            //? if >=26.1 {
             p.teleportTo(level, ore.getX() + 0.5, ore.getY() - 1, ore.getZ() - 3.5, Set.of(), 0f, 0f, true);
+            //?} else {
+            /*p.teleportTo(level, ore.getX() + 0.5, ore.getY() - 1, ore.getZ() - 3.5, 0f, 0f);
+            *///?}
         });
         t.client("Frame the Hammer in first person", mc -> {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -129,7 +137,11 @@ final class ChargedHammerPlaytest {
         var start = RIGHT_CLICK_ORE.north(4);
         var backstop = start.south(29);
         t.server("Prepare a long flight lane and equip a named Forged Hammer in Creative", p -> {
+            //? if >=26.1 {
             var level = p.level();
+            //?} else {
+            /*var level = p.serverLevel();
+            *///?}
             for (var pos : BlockPos.betweenClosed(start.offset(-1, -2, -1), backstop.offset(1, 2, 0))) {
                 var block = pos.getY() == start.getY() - 2 || pos.getZ() == backstop.getZ()
                         ? Blocks.SMOOTH_STONE : Blocks.AIR;
@@ -137,11 +149,15 @@ final class ChargedHammerPlaytest {
             }
             p.setGameMode(GameType.CREATIVE);
             p.getInventory().clearContent();
-            expected[0] = HammerStage.FORGED.createStack();
+            expected[0] = HammerStage.FORGED.createStack(p.registryAccess());
             expected[0].set(HammerRegistry.HAMMER_ACTION.get(), HammerAction.THROW);
             expected[0].set(DataComponents.CUSTOM_NAME, Component.literal("Creative quick throw"));
             p.setItemInHand(InteractionHand.MAIN_HAND, expected[0].copy());
+            //? if >=26.1 {
             p.teleportTo(level, start.getX() + 0.5, start.getY() - 1, start.getZ() + 0.5, Set.of(), 0f, 0f, true);
+            //?} else {
+            /*p.teleportTo(level, start.getX() + 0.5, start.getY() - 1, start.getZ() + 0.5, 0f, 0f);
+            *///?}
         });
         t.awaitClient("Stand grounded in Creative with the named Throw Hammer selected", mc ->
                 mc.player.onGround() && mc.player.hasInfiniteMaterials()
@@ -206,7 +222,11 @@ final class ChargedHammerPlaytest {
             p.level().setBlockAndUpdate(ore.east(), Blocks.DIAMOND_ORE.defaultBlockState());
             p.level().setBlockAndUpdate(ore.south(), Blocks.IRON_ORE.defaultBlockState());
             p.getMainHandItem().set(HammerRegistry.HAMMER_ACTION.get(), HammerAction.THROW);
+            //? if >=26.1 {
             p.teleportTo(p.level(), ore.getX() + 0.5, ore.getY() - 1, ore.getZ() - 6.5, Set.of(), 0f, 0f, true);
+            //?} else {
+            /*p.teleportTo(p.serverLevel(), ore.getX() + 0.5, ore.getY() - 1, ore.getZ() - 6.5, 0f, 0f);
+            *///?}
         });
         t.awaitClient("See the charged-throw lane", mc -> mc.player.position().distanceToSqr(Vec3.atCenterOf(ore.north(7))) < 6
                 && mc.level.getBlockState(ore).is(Blocks.DIAMOND_ORE) && mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get()));

@@ -25,7 +25,9 @@ import net.minecraft.world.item.Item;
 
 import java.util.function.Supplier;
 
+//? if >=26.1 {
 import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.HAMMER_MATERIAL;
+//?}
 
 public final class HammerRegistry extends PlatformRegistration {
     public static final ResourceKey<EntityType<?>> THROWN_ITEM_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(HammerMod.MOD_ID, "thrown_item"));
@@ -35,7 +37,11 @@ public final class HammerRegistry extends PlatformRegistration {
                     .sized(0.5f, 0.5f)
                     .clientTrackingRange(4)
                     .updateInterval(20)
+                    //? if >=26.1 {
                     .build(THROWN_ITEM_KEY));
+                    //?} else {
+                    /*.build(THROWN_ITEM_KEY.location().toString()));
+                    *///?}
 
     public static final Supplier<Item> RESONANCE_CORE = item("resonance_core", Item::new);
     public static final Supplier<Item> TEMPEST_CORE = item("tempest_core", Item::new);
@@ -46,7 +52,11 @@ public final class HammerRegistry extends PlatformRegistration {
 
     public static final Supplier<DataComponentType<MiningModeData>> MULTI_BLOCK_MINING =
             component("multi_block_mining",
+                    //? if >=26.1 {
                     builder -> builder.persistent(MiningModeData.CODEC).networkSynchronized(MiningModeData.STREAM_CODEC).ignoreSwapAnimation());
+                    //?} else {
+                    /*builder -> builder.persistent(MiningModeData.CODEC).networkSynchronized(MiningModeData.STREAM_CODEC));
+                    *///?}
 
     public static final Supplier<DataComponentType<ToolConfig>> TOOL_CONFIG =
             component("tool_config",
@@ -62,7 +72,11 @@ public final class HammerRegistry extends PlatformRegistration {
 
     public static final Supplier<DataComponentType<Integer>> HAMMER_CHARGE =
             component("hammer_charge", b -> b.persistent(Codec.intRange(0, HammerStage.TEMPEST.capacity()))
+                    //? if >=26.1 {
                     .networkSynchronized(ByteBufCodecs.VAR_INT).ignoreSwapAnimation());
+                    //?} else {
+                    /*.networkSynchronized(ByteBufCodecs.VAR_INT));
+                    *///?}
 
     public static final Supplier<DataComponentType<ThrowableAbilityData>> THROWABLE_ABILITY =
             component("throwable_ability",
@@ -74,14 +88,26 @@ public final class HammerRegistry extends PlatformRegistration {
 
     public static final Supplier<DataComponentType<HammerAction>> HAMMER_ACTION =
             component("hammer_action",
+                    //? if >=26.1 {
                     builder -> builder.persistent(HammerAction.CODEC).networkSynchronized(HammerAction.STREAM_CODEC).ignoreSwapAnimation());
+                    //?} else {
+                    /*builder -> builder.persistent(HammerAction.CODEC).networkSynchronized(HammerAction.STREAM_CODEC));
+                    *///?}
 
     public static final Supplier<DataComponentType<MultiToolAbilityData>> MULTI_TOOL_ABILITY =
             component("multi_tool_ability",
                     builder -> builder.persistent(MultiToolAbilityData.CODEC).networkSynchronized(MultiToolAbilityData.STREAM_CODEC));
 
     public static final Supplier<Item> HAMMER = item("hammer", properties ->
+            //? if >=26.1 {
             new HammerItem(properties.tool(HAMMER_MATERIAL, BlockTags.MINEABLE_WITH_PICKAXE, 8, -2.4f, 0)));
+            //?} else {
+            /*new HammerItem(properties.stacksTo(1).attributes(net.minecraft.world.item.DiggerItem.createAttributes(
+                    net.minecraft.world.item.Tiers.NETHERITE, 4, -2.4f)).component(
+                    net.minecraft.core.component.DataComponents.TOOL, new net.minecraft.world.item.component.Tool(
+                            java.util.List.of(net.minecraft.world.item.component.Tool.Rule.minesAndDrops(
+                                    BlockTags.MINEABLE_WITH_PICKAXE, 1.0f)), 1.0f, 0))));
+            *///?}
 
     /** Initializes all declarations before the loader finishes registry setup. */
     public static void initialize() {}

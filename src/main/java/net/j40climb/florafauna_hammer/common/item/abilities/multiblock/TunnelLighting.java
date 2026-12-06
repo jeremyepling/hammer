@@ -78,7 +78,11 @@ final class TunnelLighting {
 
     private static void lightPassage(ServerPlayer player, List<BlockPos> cells, Direction right) {
         ItemStack torches = findTorches(player);
+        //? if >=26.1 {
         if (torches.isEmpty() || player.getCooldowns().isOnCooldown(torches)) return;
+        //?} else {
+        /*if (torches.isEmpty() || player.getCooldowns().isOnCooldown(torches.getItem())) return;
+        *///?}
         ServerLevel level = player.level();
         Direction face = right.getOpposite();
         for (BlockPos pos : cells) {

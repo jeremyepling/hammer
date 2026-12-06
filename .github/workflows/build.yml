@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ['26.1-neoforge', '26.3-neoforge', '26.1-fabric', '26.3-fabric']
+        target: ['1.21.1-neoforge', '1.21.1-fabric', '26.1-neoforge', '26.3-neoforge', '26.1-fabric', '26.3-fabric']
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -28,6 +28,13 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
+
+      - name: Install the Minecraft 1.21.1 toolchain
+        if: startsWith(matrix.target, '1.21.1-')
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
 
       - name: Setup JDK 25
         uses: actions/setup-java@v4

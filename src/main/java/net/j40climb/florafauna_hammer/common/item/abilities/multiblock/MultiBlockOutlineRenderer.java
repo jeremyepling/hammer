@@ -1,5 +1,6 @@
 package net.j40climb.florafauna_hammer.common.item.abilities.multiblock;
 
+//? if >=26.1 {
 import com.mojang.logging.LogUtils;
 //? if <26.3 {
 import com.mojang.blaze3d.pipeline.BlendFunction;
@@ -10,9 +11,11 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 *///?}
+//?}
 import net.j40climb.florafauna_hammer.HammerMod;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.minecraft.client.Minecraft;
+//? if >=26.1 {
 import net.minecraft.client.renderer.RenderPipelines;
 //? if <26.3 {
 import net.minecraft.client.renderer.ShapeRenderer;
@@ -20,6 +23,7 @@ import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+//?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -39,6 +43,7 @@ import java.util.Optional;
 
 /** Draws the additional outlines for a multi-block mining tool. */
 public class MultiBlockOutlineRenderer {
+    //? if >=26.1 {
     // Show planned placements and newly exposed lava even inside the unbroken wall.
     public static final RenderPipeline PREVIEW_PIPELINE = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath(HammerMod.MOD_ID, "pipeline/hammer_preview"))
@@ -66,6 +71,8 @@ public class MultiBlockOutlineRenderer {
             LogUtils.getLogger().warn("Could not register Hammer's preview pipeline with Iris", error);
         }
     }
+
+    //?}
 
     public static MultiBlockPatterns.Plan previewPlan(Player player, BlockPos target, Direction hoveredFace) {
         return MultiBlockPatterns.plan(player, player.getMainHandItem(), target, MultiBlockVisualFeedback.previewFace(target, hoveredFace));
@@ -120,6 +127,12 @@ public class MultiBlockOutlineRenderer {
         return renderedTarget;
     }
 
+    //? if <26.1 {
+    /*public static void draw(Preview preview, net.minecraft.client.renderer.MultiBufferSource buffers, PoseStack pose, Vec3 camera) {
+        LegacyOutlineRenderer.draw(preview, buffers, pose, camera);
+        renderedTarget = preview.target();
+    }
+    *///?} else {
     //? if <26.3 {
     public static void draw(Preview preview, net.minecraft.client.renderer.MultiBufferSource buffers, PoseStack poseStack, Vec3 camera) {
         var vertices = buffers.getBuffer(RenderTypes.lines());
@@ -163,4 +176,5 @@ public class MultiBlockOutlineRenderer {
         renderedTarget = target;
     }
     *///?}
+    //?}
 }

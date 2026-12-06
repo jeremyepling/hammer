@@ -10,8 +10,12 @@ import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
+//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonEvent;
+//?}
+//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonInfo;
+//?}
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -63,7 +67,11 @@ public final class Playtest {
             return true;
         });
         // The server ignores interaction packets until the client acknowledges the level load.
+        //? if >=26.1 {
         awaitServer("Wait for the server to accept player input", player -> player.connection.hasClientLoaded());
+        //?} else {
+        /*awaitServer("Wait for the server player", player -> player.isAlive());
+        *///?}
         if ("stair-outline".equals(scenario)) HammerStairOutlinePlaytest.steps(this);
         else if ("progression".equals(scenario)) HammerProgressionPlaytest.steps(this, phase);
         else if ("radial".equals(scenario)) HammerRadialPlaytest.steps(this);
@@ -80,7 +88,11 @@ public final class Playtest {
         Component label;
         if (screen instanceof BackupConfirmScreen && (screen.getTitle().equals(Component.translatable("selectWorld.backupQuestion.file_fixing_required"))
                 || screen.getTitle().equals(Component.translatable("selectWorld.backupQuestion.experimental")))) {
+            //? if >=26.1 {
             label = BackupConfirmScreen.BACKUP_AND_JOIN;
+            //?} else {
+            /*label = Component.translatable("selectWorld.backupJoinConfirmButton");
+            *///?}
         } else if (screen instanceof ConfirmScreen && screen.getTitle().equals(Component.translatable("upgradeWorld.done"))) {
             label = CommonComponents.GUI_YES;
         } else {
@@ -89,9 +101,14 @@ public final class Playtest {
         verifyCopyDirectory(mc);
         for (var child : screen.children()) {
             if (child instanceof Button button && button.active && button.visible && label.equals(button.getMessage())) {
+                //? if >=26.1 {
                 var click = new MouseButtonEvent(button.getX() + button.getWidth() / 2.0,
                         button.getY() + button.getHeight() / 2.0, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
                 require(screen.mouseClicked(click, false), "World upgrade button did not accept click");
+                //?} else {
+                /*require(screen.mouseClicked(button.getX() + button.getWidth() / 2.0,
+                        button.getY() + button.getHeight() / 2.0, 0), "World upgrade button did not accept click");
+                *///?}
                 lastUpgradePrompt = screen;
                 return;
             }
@@ -147,10 +164,25 @@ public final class Playtest {
         steps.add(new Step(name, mc -> CompletableFuture.completedFuture(ready.test(mc))));
     }
 
+    static net.minecraft.world.phys.Vec3 project(Minecraft mc, net.minecraft.world.phys.Vec3 point) {
+        //? if >=26.1 {
+        return mc.gameRenderer.projectPointToScreen(point);
+        //?} else {
+        /*var camera = mc.gameRenderer.getMainCamera();
+        var relative = point.subtract(camera.getPosition()).toVector3f();
+        relative.rotate(camera.rotation().conjugate(new org.joml.Quaternionf()));
+        return new net.minecraft.world.phys.Vec3(mc.gameRenderer.getProjectionMatrix(mc.options.fov().get()).transformProject(relative));
+        *///?}
+    }
+
     void screenshot(String stem) {
         String filename = stem + ".png";
         client("Capture " + filename, mc ->
+                //? if >=26.1 {
                 Screenshot.grab(mc.gameDirectory, filename, mainRenderTarget(mc), 1, ignored -> {}));
+                //?} else {
+                /*Screenshot.grab(mc.gameDirectory, filename, mainRenderTarget(mc), ignored -> {}));
+                *///?}
         awaitClient("Write " + filename, mc ->
                 Files.isRegularFile(directory.resolve("screenshots").resolve(filename)));
     }

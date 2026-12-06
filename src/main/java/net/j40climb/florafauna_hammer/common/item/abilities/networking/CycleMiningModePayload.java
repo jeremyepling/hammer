@@ -38,7 +38,11 @@ public enum CycleMiningModePayload implements CustomPacketPayload {
         if (previous == null) return;
         MiningModeData selected = previous.getNextMode(HammerStage.of(stack));
         stack.set(HammerRegistry.MULTI_BLOCK_MINING.get(), selected);
+        //? if >=26.1 {
         player.sendOverlayMessage(selected.modeDescription());
+        //?} else {
+        /*player.displayClientMessage(selected.modeDescription(), true);
+        *///?}
         if (stack.is(HammerRegistry.HAMMER.get()) && selected.shape() != previous.shape()) {
             var hand = stack == player.getMainHandItem() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
             HammerCorePayload.send(player, hand, HammerCorePayload.Cue.MODE);

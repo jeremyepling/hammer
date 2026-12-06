@@ -7,9 +7,15 @@ import net.j40climb.florafauna_hammer.common.item.abilities.menu.HammerMenuScree
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
+//? if >=26.1 {
 import net.minecraft.client.input.KeyEvent;
+//?}
+//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonEvent;
+//?}
+//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonInfo;
+//?}
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -23,7 +29,11 @@ final class HammerRadialPlaytest {
         HammerPlaytest.openMenu(t);
         t.client("Verify ten mining choices on the left and eight abilities on the right", HammerRadialPlaytest::checkBothWheels);
         t.client("Releasing the default C key leaves the remapped V hold active", mc -> {
+            //? if >=26.1 {
             Playtest.screen(mc).keyReleased(new KeyEvent(InputConstants.KEY_C, 0, 0));
+            //?} else {
+            /*Playtest.screen(mc).keyReleased(InputConstants.KEY_C, 0, 0);
+            *///?}
             Playtest.require(Playtest.screen(mc) instanceof HammerMenuScreen, "Unbound C closed the wheels");
         });
         t.screenshot("hammer-wheels");
@@ -178,14 +188,24 @@ final class HammerRadialPlaytest {
 
     private static void clickAt(Minecraft mc, double x, double y, int button) {
         Playtest.screen(mc).mouseMoved(x, y);
+        //? if >=26.1 {
         var click = new MouseButtonEvent(x, y, new MouseButtonInfo(button, 0));
         Playtest.require(Playtest.screen(mc).mouseClicked(click, false), "Ignored radial mouse button " + button);
         Playtest.screen(mc).mouseReleased(click);
+        //?} else {
+        /*Playtest.require(Playtest.screen(mc).mouseClicked(x, y, button), "Ignored radial mouse button " + button);
+        Playtest.screen(mc).mouseReleased(x, y, button);
+        *///?}
     }
 
     private static void key(Minecraft mc, int key) {
+        //? if >=26.1 {
         var event = new KeyEvent(key, 0, 0);
         Playtest.require(Playtest.screen(mc).keyPressed(event), "Ignored radial keyboard input " + key);
         Playtest.screen(mc).keyReleased(event);
+        //?} else {
+        /*Playtest.require(Playtest.screen(mc).keyPressed(key, 0, 0), "Ignored radial keyboard input " + key);
+        Playtest.screen(mc).keyReleased(key, 0, 0);
+        *///?}
     }
 }

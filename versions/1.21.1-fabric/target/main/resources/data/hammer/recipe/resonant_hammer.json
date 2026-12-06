@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "fabric:type": "fabric:components",
+    "base": {
+      "item": "hammer:hammer"
+    },
+    "components": {
+      "hammer:hammer_stage": "forged"
+    }
+  },
+  "addition": {
+    "item": "hammer:resonance_core"
+  },
+  "result": {
+    "id": "hammer:hammer",
+    "components": {
+      "hammer:hammer_stage": "resonant",
+      "hammer:hammer_charge": 64
+    }
+  }
+}

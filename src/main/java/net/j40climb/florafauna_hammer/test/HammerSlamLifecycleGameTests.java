@@ -6,7 +6,9 @@ import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+//? if >=26.1 {
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+//?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -146,19 +148,35 @@ final class HammerSlamLifecycleGameTests {
         var player = h.makeMockServerPlayerInLevel();
         try {
             player.setGameMode(GameType.SURVIVAL);
+            //? if >=26.1 {
             player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
-            player.setItemInHand(HAND, HammerStage.TEMPEST.createStack());
+            //?} else {
+            /*// Advance the 1.21.1 player's spawn protection before measuring fall damage.
+            for (int tick = 0; tick < 60; tick++) player.tick();
+            *///?}
+            player.setItemInHand(HAND, HammerStage.TEMPEST.createStack(player.registryAccess()));
             player.setPos(Vec3.atBottomCenterOf(floor.above(height + 1)));
             player.setOnGround(false);
             if (slam) h.assertTrue(GroundSlam.activate(player, HAND), "Slam failed before the " + height + "-block fall");
             float health = player.getHealth();
             double startY = player.getY();
             // Resolve the collision, then pass the actual displacement to the server movement handler's landing check.
+            //? if >=26.1 {
             player.move(MoverType.PLAYER, new Vec3(0, -height - 0.5, 0));
+            //?} else {
+            /*// The old movement handler accumulates airborne displacement before the landing packet.
+            player.move(MoverType.PLAYER, new Vec3(0, -height + 0.25, 0));
+            player.doCheckFallDamage(0, player.getY() - startY, 0, false);
+            player.move(MoverType.PLAYER, new Vec3(0, -0.75, 0));
+            *///?}
             double dy = player.getY() - startY;
             h.assertTrue(player.onGround() && dy == -height && player.getOnPos().equals(floor),
                     "Player did not land on the stone floor after " + height + " blocks");
+            //? if >=26.1 {
             player.doCheckFallDamage(0, dy, 0, player.onGround());
+            //?} else {
+            /*player.doCheckFallDamage(0, -0.25, 0, player.onGround());
+            *///?}
             return health - player.getHealth();
         } finally {
             h.getLevel().getServer().getPlayerList().remove(player);

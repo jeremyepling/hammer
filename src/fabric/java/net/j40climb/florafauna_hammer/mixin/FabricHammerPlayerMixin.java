@@ -16,8 +16,15 @@ abstract class FabricHammerPlayerMixin {
         return ToolAbilityEventHandlers.breakSpeed(((Player)(Object)this).getMainHandItem(), speed);
     }
 
+    //? if >=26.1 {
     @ModifyVariable(method = "causeFallDamage", at = @At("HEAD"), argsOnly = true)
     private double florafauna$cushionSlam(double distance) {
         return (Object)this instanceof ServerPlayer player ? GroundSlam.fallDistance(player, distance) : distance;
     }
+    //?} else {
+    /*@ModifyVariable(method = "causeFallDamage", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private float florafauna$cushionSlam(float distance) {
+        return (Object)this instanceof ServerPlayer player ? (float) GroundSlam.fallDistance(player, distance) : distance;
+    }
+    *///?}
 }

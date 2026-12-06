@@ -18,8 +18,13 @@ import java.util.List;
 
 public final class SeismicScanEffects {
     private static final int PULSE_TICKS = 16;
+    //? if >=26.1 {
     private static final DustParticleOptions VIOLET = new DustParticleOptions(0xB379FF, 0.85F);
     private static final DustParticleOptions LILAC = new DustParticleOptions(0xE2BEFF, 0.65F);
+    //?} else {
+    /*private static final DustParticleOptions VIOLET = new DustParticleOptions(Vec3.fromRGB24(0xB379FF).toVector3f(), 0.85F);
+    private static final DustParticleOptions LILAC = new DustParticleOptions(Vec3.fromRGB24(0xE2BEFF).toVector3f(), 0.65F);
+    *///?}
     private static ClientLevel world;
     private static Vec3 origin = Vec3.ZERO;
     private static long pulseStart;
@@ -80,13 +85,29 @@ public final class SeismicScanEffects {
         //?} else {
         /*var camera = mc.gameRenderer.mainCamera();
         *///?}
+        //? if >=26.1 {
         var forward = camera.forwardVector();
+        //?} else {
+        /*var forward = camera.getLookVector();
+        var left = camera.getLeftVector();
+        var up = camera.getUpVector();
+        double halfHeight = Math.tan(Math.toRadians(mc.options.fov().get() * 0.5));
+        double aspect = (double) mc.getWindow().getWidth() / mc.getWindow().getHeight();
+        *///?}
         for (var block : markers) {
             // The server sends the lower corner of a two-block cell.
             Vec3 point = Vec3.atLowerCornerOf(block).add(1, 1, 1);
+            //? if >=26.1 {
             Vec3 offset = point.subtract(camera.position());
             if (offset.x * forward.x() + offset.y * forward.y() + offset.z * forward.z() <= 0.1) continue;
             Vec3 projected = mc.gameRenderer.projectPointToScreen(point);
+            //?} else {
+            /*Vec3 offset = point.subtract(camera.getPosition());
+            double depth = offset.dot(new Vec3(forward));
+            if (depth <= 0.1) continue;
+            Vec3 projected = new Vec3(-offset.dot(new Vec3(left)) / (depth * halfHeight * aspect),
+                    offset.dot(new Vec3(up)) / (depth * halfHeight), depth);
+            *///?}
             if (Math.abs(projected.x) > 1 || Math.abs(projected.y) > 1) continue;
             int x = (int) ((projected.x + 1) * graphics.guiWidth() / 2);
             int y = (int) ((1 - projected.y) * graphics.guiHeight() / 2);

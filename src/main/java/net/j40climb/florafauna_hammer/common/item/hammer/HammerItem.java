@@ -21,13 +21,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.j40climb.florafauna_hammer.common.item.abilities.SeismicScanner;
 import net.j40climb.florafauna_hammer.common.item.abilities.RightClickActionHandler;
 import net.minecraft.world.item.Item;
-//? if <26.3 {
+//? if >=26.1 && <26.3 {
 import net.minecraft.world.item.ItemInstance;
 //?}
 import net.minecraft.world.item.ItemStack;
+//? if >=26.1 {
 import net.minecraft.world.item.ToolMaterial;
+//?}
 import net.minecraft.world.item.TooltipFlag;
+//? if >=26.1 {
 import net.minecraft.world.item.component.TooltipDisplay;
+//?}
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -57,6 +61,7 @@ public class HammerItem extends Item {
      * Attack damage and speed are set via .tool() in RegisterItems.
      * Mining speed is controlled by ToolAbilityEventHandlers via the TOOL_CONFIG component.
      */
+    //? if >=26.1 {
     public static final ToolMaterial HAMMER_MATERIAL = new ToolMaterial(
             BlockTags.INCORRECT_FOR_NETHERITE_TOOL, // What can't be mined (netherite tier)
             1, // Durability (unused - item is unbreakable)
@@ -65,6 +70,7 @@ public class HammerItem extends Item {
             1, // Enchantability (minimum required, but ENCHANTABLE component is removed)
             ItemTags.NETHERITE_TOOL_MATERIALS // Repair ingredient (unused - item is unbreakable)
     );
+    //?}
 
     /**
      * Constructs a new EnergyHammerItem with the specified properties.
@@ -73,15 +79,21 @@ public class HammerItem extends Item {
      * @param properties the item properties to configure this hammer
      */
     public HammerItem(Properties properties) {
+        //? if >=26.1 {
         super(removeEnchantable(properties)
+        //?} else {
+        /*super(properties
+        *///?}
                 // Tool ability components (composable - these enable the abilities)
                 .component(HammerRegistry.MULTI_BLOCK_MINING.get(), MiningModeData.DEFAULT)
                 .component(HammerRegistry.TOOL_CONFIG.get(), ToolConfig.DEFAULT)
+                //? if >=26.1 {
                 .delayedComponent(DataComponents.ENCHANTMENTS, registries -> {
                     var enchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
                     enchantments.set(registries.getOrThrow(Enchantments.FORTUNE), 3);
                     return enchantments.toImmutable();
                 })
+                //?}
                 .component(HammerRegistry.LIGHTNING_ABILITY.get(), Unit.INSTANCE)
                 .component(HammerRegistry.TELEPORT_SURFACE_ABILITY.get(), Unit.INSTANCE)
                 .component(HammerRegistry.HAMMER_STAGE.get(), HammerStage.FORGED)
@@ -89,7 +101,11 @@ public class HammerItem extends Item {
                 .component(HammerRegistry.RIGHT_CLICK_ACTION.get(), new RightClickAction(THROW_ABILITY))
                 .component(HammerRegistry.MULTI_TOOL_ABILITY.get(), MultiToolAbilityData.DEFAULT)
                 .component(HammerRegistry.HAMMER_ACTION.get(), HammerAction.AUTO)
+                //? if >=26.1 {
                 .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                //?} else {
+                /*.component(DataComponents.UNBREAKABLE, new net.minecraft.world.item.component.Unbreakable(false))
+                *///?}
         );
     }
 
@@ -119,9 +135,11 @@ public class HammerItem extends Item {
      * @param properties the item properties
      * @return properties with ENCHANTABLE component removed
      */
+    //? if >=26.1 {
     private static Properties removeEnchantable(Properties properties) {
         return properties.component(DataComponents.ENCHANTABLE, null);
     }
+    //?}
 
     /**
      * Prevents any enchantments from being applied to the Energy Hammer.
@@ -156,7 +174,11 @@ public class HammerItem extends Item {
      * @return true if this item can perform the action
      */
     @Override
+    //? if >=26.1 {
     public boolean canPerformAction(ItemInstance stack, ItemAbility itemAbility) {
+    //?} else {
+    /*public boolean canPerformAction(ItemStack stack, ItemAbility itemAbility) {
+    *///?}
         MultiToolAbilityData multiTool = stack.get(HammerRegistry.MULTI_TOOL_ABILITY.get());
         if (multiTool == null) {
             return false;
@@ -199,7 +221,12 @@ public class HammerItem extends Item {
      */
     @SuppressWarnings("deprecation")
     @Override
+    //? if >=26.1 {
     public void appendHoverText(ItemStack itemStack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+    //?} else {
+    /*public void appendHoverText(ItemStack itemStack, TooltipContext context, java.util.List<Component> lines, TooltipFlag tooltipFlag) {
+        Consumer<Component> tooltipComponents = lines::add;
+    *///?}
         HammerStage stage = HammerStage.of(itemStack);
         MiningModeData miningModeData = MiningModeData.effective(itemStack);
         tooltipComponents.accept(miningModeData.modeDescription());
@@ -209,7 +236,11 @@ public class HammerItem extends Item {
             tooltipComponents.accept(Component.translatable("tooltip.hammer.hammer.charge", charge(itemStack), stage.capacity()));
             tooltipComponents.accept(Component.translatable("tooltip.hammer.hammer.ore_strike", Component.keybind("key.use")));
         }
+        //? if >=26.1 {
         super.appendHoverText(itemStack, context, tooltipDisplay, tooltipComponents, tooltipFlag);
+        //?} else {
+        /*super.appendHoverText(itemStack, context, lines, tooltipFlag);
+        *///?}
     }
 
     @Override
@@ -225,18 +256,42 @@ public class HammerItem extends Item {
     //? if neoforge {
     @Override
     public boolean shouldCauseBlockBreakReset(ItemStack oldStack, ItemStack newStack) {
-        return !ItemStack.matchesIgnoringComponents(oldStack, newStack, type -> type == HammerRegistry.HAMMER_CHARGE.get());
+        return !matchesIgnoringCharge(oldStack, newStack);
     }
 
     //?} else {
     /*@Override
     public boolean allowContinuingBlockBreaking(Player player, ItemStack oldStack, ItemStack newStack) {
-        return ItemStack.matchesIgnoringComponents(oldStack, newStack, type -> type == HammerRegistry.HAMMER_CHARGE.get());
+        return matchesIgnoringCharge(oldStack, newStack);
     }
     *///?}
 
+    private static boolean matchesIgnoringCharge(ItemStack oldStack, ItemStack newStack) {
+        //? if >=26.1 {
+        return ItemStack.matchesIgnoringComponents(oldStack, newStack, type -> type == HammerRegistry.HAMMER_CHARGE.get());
+        //?} else {
+        /*if (!ItemStack.isSameItem(oldStack, newStack)) return false;
+        var copy = oldStack.copy();
+        copy.set(HammerRegistry.HAMMER_CHARGE.get(), newStack.get(HammerRegistry.HAMMER_CHARGE.get()));
+        return ItemStack.isSameItemSameComponents(copy, newStack);
+        *///?}
+    }
+
     @Override
+    //? if >=26.1 {
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
+    //?} else {
+    /*public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level level, Entity owner, int slotIndex, boolean selected) {
+        if (level.isClientSide()) return;
+        EquipmentSlot slot = selected ? EquipmentSlot.MAINHAND : owner instanceof Player player && player.getOffhandItem() == stack ? EquipmentSlot.OFFHAND : null;
+        var enchants = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        if (enchants.isEmpty()) {
+            var config = stack.getOrDefault(HammerRegistry.TOOL_CONFIG.get(), ToolConfig.DEFAULT);
+            var key = config.silkTouch() ? Enchantments.SILK_TOUCH : Enchantments.FORTUNE;
+            stack.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                    .getOrThrow(key), config.silkTouch() ? 1 : 3);
+        }
+    *///?}
         int capacity = HammerStage.of(stack).capacity();
         if (capacity == 0) {
             if (stack.has(HammerRegistry.HAMMER_CHARGE.get())) stack.remove(HammerRegistry.HAMMER_CHARGE.get());
