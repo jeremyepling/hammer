@@ -17,7 +17,11 @@ public enum HammerStage implements StringRepresentable {
     FORGED("forged", 0), RESONANT("resonant", 64), TEMPEST("tempest", 96);
 
     public static final Codec<HammerStage> CODEC = StringRepresentable.fromEnum(HammerStage::values);
-    public static final StreamCodec<ByteBuf, HammerStage> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
+    //? if <26.4 {
+    public static final StreamCodec<ByteBuf, HammerStage> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    //?} else {
+    /*public static final StreamCodec<ByteBuf, HammerStage> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
+    *///?}
     private final String name;
     private final int capacity;
 

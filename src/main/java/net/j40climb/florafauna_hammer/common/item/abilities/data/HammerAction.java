@@ -16,7 +16,11 @@ public enum HammerAction implements StringRepresentable {
     LIGHTNING("lightning"), TELEPORT("teleport"), SCAN("scan");
 
     public static final Codec<HammerAction> CODEC = StringRepresentable.fromEnum(HammerAction::values);
-    public static final StreamCodec<ByteBuf, HammerAction> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
+    //? if <26.4 {
+    public static final StreamCodec<ByteBuf, HammerAction> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    //?} else {
+    /*public static final StreamCodec<ByteBuf, HammerAction> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
+    *///?}
     private final String name;
 
     HammerAction(String name) {
