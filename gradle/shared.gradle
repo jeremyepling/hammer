@@ -14,7 +14,8 @@ sourceSets.main.resources.source(loaderSources.resources)
 def legacy = minecraft_version == '1.21.1'
 // Compatible patches can reuse version-specific classes and assets.
 def sourceGame = findProperty('shared_target_version') ?: minecraft_version
-ext.loaderTarget = rootProject.file("versions/${sourceGame}-${loader}/target/main")
+def loaderGame = findProperty('loader_target_version') ?: sourceGame
+ext.loaderTarget = rootProject.file("versions/${loaderGame}-${loader}/target/main")
 def versionTarget = rootProject.file("versions/${sourceGame}/target/main")
 def targetRoots = [loaderTarget, versionTarget]
 def overridden = { details, String kind ->
