@@ -11,9 +11,8 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 //? if >=26.1 {
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-//?}
-//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonInfo;
 //?}
 import net.minecraft.network.chat.CommonComponents;
@@ -36,6 +35,16 @@ import java.util.function.Predicate;
 
 /** Drives one real client and its integrated server. Only loaded by the playtest run. */
 public final class Playtest {
+    //? if >=26.1 {
+    static KeyEvent keyEvent(int key) {
+        //? if <26.4 {
+        return new KeyEvent(key, 0, 0);
+        //?} else {
+        /*return new KeyEvent(key, 0, 0, false);
+        *///?}
+    }
+    //?}
+
     private static final Logger LOG = LogUtils.getLogger();
     private static final long TIMEOUT = Duration.ofSeconds(35).toNanos();
     private static Playtest active;
@@ -100,7 +109,11 @@ public final class Playtest {
         }
         verifyCopyDirectory(mc);
         for (var child : screen.children()) {
+            //? if <26.4 {
             if (child instanceof Button button && button.active && button.visible && label.equals(button.getMessage())) {
+            //?} else {
+            /*if (child instanceof Button button && button.isActive() && label.equals(button.getMessage())) {
+            *///?}
                 //? if >=26.1 {
                 var click = new MouseButtonEvent(button.getX() + button.getWidth() / 2.0,
                         button.getY() + button.getHeight() / 2.0, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));

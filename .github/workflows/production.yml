@@ -1,0 +1,19 @@
+name: Publish production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build and publish'
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    uses: jeremyepling/minecraft-workspace/.github/workflows/production.yml@1b8576868ec11aedd06df143a5afbd9c98b3a7b1
+    with:
+      version: ${{ inputs.version }}

@@ -17,12 +17,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 //? if >=26.1 {
-import net.minecraft.client.input.KeyEvent;
-//?}
-//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonEvent;
-//?}
-//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonInfo;
 //?}
 import net.minecraft.resources.Identifier;
@@ -282,7 +277,7 @@ public final class HammerPlaytest {
         Playtest.require(Playtest.screen(mc) instanceof HammerMenuScreen, "Hammer wheel closed before releasing the bound key");
         // A screen receives the physical key-up even when opening it cleared the game's key mappings.
         //? if >=26.1 {
-        Playtest.require(Playtest.screen(mc).keyReleased(new KeyEvent(mapped.getValue(), 0, 0)), "Wheel ignored the mapped release");
+        Playtest.require(Playtest.screen(mc).keyReleased(Playtest.keyEvent(mapped.getValue())), "Wheel ignored the mapped release");
         //?} else {
         /*Playtest.require(Playtest.screen(mc).keyReleased(mapped.getValue(), 0, 0), "Wheel ignored the mapped release");
         *///?}

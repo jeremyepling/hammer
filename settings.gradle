@@ -26,10 +26,16 @@ stonecutter {
         def gameVersions = ['26.1', '26.1.2', '26.3']
         version('1.21.1-neoforge', '1.21.1')
         gameVersions.each { game -> version(game + '-neoforge', game) }
+        if (providers.gradleProperty('previewNeoVersion').isPresent()) {
+            version('26.4-neoforge', '26.4')
+        }
         // A FloraFauna NeoForge composite can include Hammer using its older Gradle wrapper.
         if (gradle.parent == null || GradleVersion.current() >= GradleVersion.version('9.4')) {
             version('1.21.1-fabric', '1.21.1').buildscript('fabric-remap.gradle')
             gameVersions.each { game -> version(game + '-fabric', game).buildscript('fabric.gradle') }
+            if (providers.gradleProperty('includePreview').map { it.isEmpty() || it.toBoolean() }.getOrElse(false)) {
+                version('26.4-fabric', '26.4').buildscript('fabric.gradle')
+            }
         }
         vcsVersion = '26.1-neoforge'
     }

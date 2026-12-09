@@ -8,6 +8,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
+/** Shared optional HUD diagnostics, exported through each loader's native inter-mod bridge. */
 public final class HammerDiagnostics {
     public static void append(ItemStack stack, List<String> lines) {
         var stage = HammerStage.of(stack);

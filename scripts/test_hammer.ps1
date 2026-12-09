@@ -5,8 +5,9 @@ param(
     [Parameter(Mandatory)] [string]$SourceWorld,
     [ValidateSet('hammer','stair-outline','powers','radial','progression','throw-input')][string]$Scenario = 'hammer',
     [switch]$Offline,
-    [ValidateSet('1.21.1','26.1','26.1.2','26.3')][string]$Target = '26.1',
-    [ValidateSet('neoforge','fabric')][string]$Loader = 'neoforge'
+    [ValidateSet('1.21.1','26.1','26.1.2','26.3','26.4')][string]$Target = '26.1',
+    [ValidateSet('neoforge','fabric')][string]$Loader = 'neoforge',
+    [string]$PreviewNeoVersion
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
@@ -24,6 +25,12 @@ if ((Get-Item -LiteralPath $world).Attributes.HasFlag([IO.FileAttributes]::Repar
     throw 'Choose a self-contained save without symbolic links or junctions.'
 }
 $options = @('--console=plain')
+if ($Target -eq '26.4' -and $Loader -eq 'neoforge') {
+    if (!$PreviewNeoVersion) { throw 'Supply -PreviewNeoVersion with a NeoForge version for Minecraft 26.4-snapshot-10 from NeoForge Maven or Maven Local.' }
+    $options += "-PpreviewNeoVersion=$PreviewNeoVersion"
+} elseif ($Target -eq '26.4' -and $Loader -eq 'fabric') {
+    $options += '-PincludePreview=true'
+}
 if ($Offline) { $options += '--offline' }
 $hash = (Get-FileHash -LiteralPath $level).Hash
 Write-Host "Source save: $world"
@@ -47,7 +54,13 @@ try {
             throw 'Source save changed during the copy.'
         }
         Set-Content -LiteralPath (Join-Path $gameDir '.florafauna-playtest') -Value $Scenario
-        $optionsVersion = @{'1.21.1'=3955; '26.1'=4786; '26.1.2'=4790; '26.3'=5023}[$Target]
+        $optionsVersion = switch ($Target) {
+            '1.21.1' { 3955 }
+            '26.1' { 4786 }
+            '26.1.2' { 4790 }
+            '26.3' { 5023 }
+            '26.4' { if ($Loader -eq 'fabric') { 5131 } else { 5130 } }
+        }
         $gameOptions = @("version:$optionsVersion",'pauseOnLostFocus:false','skipMultiplayerWarning:true','onboardAccessibility:false','tutorialStep:none','autoJump:false','renderDistance:4','simulationDistance:5')
         if ($Scenario -eq 'radial') { $gameOptions += 'key_key.hammer.cycle_mining_mode:key.keyboard.v' }
         $gameOptions | Set-Content -LiteralPath (Join-Path $gameDir 'options.txt')

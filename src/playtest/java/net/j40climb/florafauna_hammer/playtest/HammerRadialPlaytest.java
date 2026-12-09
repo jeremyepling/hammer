@@ -8,12 +8,7 @@ import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 //? if >=26.1 {
-import net.minecraft.client.input.KeyEvent;
-//?}
-//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonEvent;
-//?}
-//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonInfo;
 //?}
 import net.minecraft.network.chat.CommonComponents;
@@ -30,7 +25,7 @@ final class HammerRadialPlaytest {
         t.client("Verify ten mining choices on the left and eight abilities on the right", HammerRadialPlaytest::checkBothWheels);
         t.client("Releasing the default C key leaves the remapped V hold active", mc -> {
             //? if >=26.1 {
-            Playtest.screen(mc).keyReleased(new KeyEvent(InputConstants.KEY_C, 0, 0));
+            Playtest.screen(mc).keyReleased(Playtest.keyEvent(InputConstants.KEY_C));
             //?} else {
             /*Playtest.screen(mc).keyReleased(InputConstants.KEY_C, 0, 0);
             *///?}
@@ -200,7 +195,7 @@ final class HammerRadialPlaytest {
 
     private static void key(Minecraft mc, int key) {
         //? if >=26.1 {
-        var event = new KeyEvent(key, 0, 0);
+        var event = Playtest.keyEvent(key);
         Playtest.require(Playtest.screen(mc).keyPressed(event), "Ignored radial keyboard input " + key);
         Playtest.screen(mc).keyReleased(event);
         //?} else {
