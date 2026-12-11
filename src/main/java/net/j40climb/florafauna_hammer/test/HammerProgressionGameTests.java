@@ -72,6 +72,8 @@ final class HammerProgressionGameTests {
                     case TEMPEST -> "hammer:tempest_hammer";
                 };
                 server.getCommands().performPrefixedCommand(source, "give @s " + itemId);
+                // Minecraft 1.21.1 initializes registry-backed enchantments on the first inventory tick.
+                inventory.tick();
                 var given = inventory.getItem(0);
                 h.assertTrue(itemId.equals(BuiltInRegistries.ITEM.getKey(given.getItem()).toString())
                                 && given.getCount() == 1 && inventory.countItem(given.getItem()) == 1,
