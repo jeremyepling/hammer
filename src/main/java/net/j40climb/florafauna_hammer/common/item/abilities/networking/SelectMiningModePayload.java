@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.common.item.abilities.networking;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import io.netty.buffer.ByteBuf;
 import net.j40climb.florafauna_hammer.HammerMod;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningShape;
@@ -35,7 +37,7 @@ public record SelectMiningModePayload(int slot, MiningShape shape, boolean toggl
             //?} else {
             /*player.displayClientMessage(selected.modeDescription(), true);
             *///?}
-            if (stack.is(HammerRegistry.HAMMER.get())) HammerCorePayload.send(player, InteractionHand.MAIN_HAND, HammerCorePayload.Cue.MODE);
+            if (isHammer(stack)) HammerCorePayload.send(player, InteractionHand.MAIN_HAND, HammerCorePayload.Cue.MODE);
         }
     }
 

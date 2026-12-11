@@ -45,15 +45,16 @@ public enum HammerStage implements StringRepresentable {
 
     /** Component-enabled tools from other mods keep unrestricted access to their own components. */
     public static HammerStage of(ItemStack stack) {
-        return stack.getItem() instanceof HammerItem
+        return HammerItem.isHammer(stack)
                 ? stack.getOrDefault(HammerRegistry.HAMMER_STAGE.get(), FORGED) : TEMPEST;
     }
 
     public ItemStack createStack() {
-        ItemStack stack = new ItemStack(HammerRegistry.HAMMER.get());
-        stack.set(HammerRegistry.HAMMER_STAGE.get(), this);
-        if (capacity > 0) stack.set(HammerRegistry.HAMMER_CHARGE.get(), capacity);
-        return stack;
+        return new ItemStack(switch (this) {
+            case FORGED -> HammerRegistry.HAMMER.get();
+            case RESONANT -> HammerRegistry.RESONANT_HAMMER.get();
+            case TEMPEST -> HammerRegistry.TEMPEST_HAMMER.get();
+        });
     }
 
     /** Create a fully initialized stack when the world's dynamic enchantment registry is available. */

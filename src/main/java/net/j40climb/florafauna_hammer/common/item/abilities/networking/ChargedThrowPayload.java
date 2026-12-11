@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.common.item.abilities.networking;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import io.netty.buffer.ByteBuf;
 import net.j40climb.florafauna_hammer.HammerMod;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
@@ -49,7 +51,7 @@ public record ChargedThrowPayload(int action) implements CustomPacketPayload {
     public static void begin(ServerPlayer player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
         if (HammerRegistry.throwHold(player) == null && player.isAlive() && !player.isSpectator()
-                && stack.is(HammerRegistry.HAMMER.get()) && stack.has(HammerRegistry.THROWABLE_ABILITY.get())) {
+                && isHammer(stack) && stack.has(HammerRegistry.THROWABLE_ABILITY.get())) {
             HammerRegistry.setThrowHold(player, new Hold(stack, hand, player.getInventory().getSelectedSlot(),
                     player.level().dimension(), player.level().getGameTime()));
         }

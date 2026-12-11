@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.common.item.abilities.networking;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import io.netty.buffer.ByteBuf;
 import net.j40climb.florafauna_hammer.HammerMod;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningModeData;
@@ -43,7 +45,7 @@ public enum CycleMiningModePayload implements CustomPacketPayload {
         //?} else {
         /*player.displayClientMessage(selected.modeDescription(), true);
         *///?}
-        if (stack.is(HammerRegistry.HAMMER.get()) && selected.shape() != previous.shape()) {
+        if (isHammer(stack) && selected.shape() != previous.shape()) {
             var hand = stack == player.getMainHandItem() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
             HammerCorePayload.send(player, hand, HammerCorePayload.Cue.MODE);
         }

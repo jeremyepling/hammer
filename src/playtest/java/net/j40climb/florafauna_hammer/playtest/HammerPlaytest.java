@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.playtest;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import net.j40climb.florafauna_hammer.HammerMod;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MultiToolAbilityData;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.RightClickAction;
@@ -85,7 +87,7 @@ public final class HammerPlaytest {
         }
         t.server("Give the survival player a hammer and build the wall and floor", HammerPlaytest::prepare);
         t.awaitClient("Receive the hammer in the local player's hotbar",
-                mc -> mc.player.getInventory().getItem(0).is(HammerRegistry.HAMMER.get()));
+                mc -> isHammer(mc.player.getInventory().getItem(0)));
         t.client("Select the hammer and press its configured menu key", mc -> {
             mc.player.getInventory().setSelectedSlot(0);
             mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -134,7 +136,7 @@ public final class HammerPlaytest {
                 mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, (BlockHitResult) mc.hitResult));
         t.awaitServer("Verify oak was stripped and the hammer stayed in hand", p ->
                 p.level().getBlockState(WALL).is(Blocks.STRIPPED_OAK_LOG)
-                        && p.getMainHandItem().is(HammerRegistry.HAMMER.get()));
+                        && isHammer(p.getMainHandItem()));
         var logX = Blocks.BIRCH_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
         var strippedLogX = Blocks.STRIPPED_BIRCH_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
         var woodZ = Blocks.BIRCH_WOOD.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
@@ -231,7 +233,7 @@ public final class HammerPlaytest {
                 && modes.equals(mc.player.getMainHandItem().get(HammerRegistry.MULTI_TOOL_ABILITY.get())));
         t.client("Use the hammer: " + label, mc ->
                 mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, (BlockHitResult) mc.hitResult));
-        t.awaitServer(label, p -> p.level().getBlockState(WALL).equals(after) && p.getMainHandItem().is(HammerRegistry.HAMMER.get())
+        t.awaitServer(label, p -> p.level().getBlockState(WALL).equals(after) && isHammer(p.getMainHandItem())
                 && p.getMainHandItem().get(HammerRegistry.MULTI_BLOCK_MINING.get()).shape() == MiningShape.FLAT_5X5);
         t.awaitClient("See the resulting block and mining mode: " + label, mc -> mc.level.getBlockState(WALL).equals(after)
                 && mc.player.getMainHandItem().get(HammerRegistry.MULTI_BLOCK_MINING.get()).shape() == MiningShape.FLAT_5X5);

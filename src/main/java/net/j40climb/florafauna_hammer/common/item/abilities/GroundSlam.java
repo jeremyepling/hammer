@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.common.item.abilities;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import net.j40climb.florafauna_hammer.HammerMod;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerItem;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
@@ -57,7 +59,7 @@ public final class GroundSlam {
 
     public static boolean activate(ServerPlayer player, InteractionHand hand) {
         ItemStack hammer = player.getItemInHand(hand);
-        if (!hammer.is(HammerRegistry.HAMMER.get()) || HammerStage.of(hammer) != HammerStage.TEMPEST || player.onGround()) return false;
+        if (!isHammer(hammer) || HammerStage.of(hammer) != HammerStage.TEMPEST || player.onGround()) return false;
         if (!canDescend(player) || touchesGround(player)) {
             //? if >=26.1 {
             player.sendOverlayMessage(Component.translatable("ability.hammer.slam.invalid"));

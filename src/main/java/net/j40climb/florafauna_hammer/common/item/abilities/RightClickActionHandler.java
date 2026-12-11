@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.common.item.abilities;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import net.j40climb.florafauna_hammer.HammerMod;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MultiToolAbilityData;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.HammerAction;
@@ -91,9 +93,9 @@ public class RightClickActionHandler {
 
     public static void beginThrow(Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer server) {
-            if (player.getItemInHand(hand).is(HammerRegistry.HAMMER.get())) ChargedThrowPayload.begin(server, hand);
+            if (isHammer(player.getItemInHand(hand))) ChargedThrowPayload.begin(server, hand);
             else ThrowItemPayload.throwItem(server, hand);
-        } else if (player.level().isClientSide() && player.getItemInHand(hand).is(HammerRegistry.HAMMER.get())) {
+        } else if (player.level().isClientSide() && isHammer(player.getItemInHand(hand))) {
             KeyInputEvents.onUseThrow(player, hand);
         }
     }
@@ -103,7 +105,7 @@ public class RightClickActionHandler {
     }
 
     public static boolean attemptAirborneSlam(Player player, InteractionHand hand) {
-        if (player.onGround() || !player.getItemInHand(hand).is(HammerRegistry.HAMMER.get())) return false;
+        if (player.onGround() || !isHammer(player.getItemInHand(hand))) return false;
         if (player instanceof ServerPlayer serverPlayer) GroundSlam.activate(serverPlayer, hand);
         return true;
     }
@@ -185,7 +187,7 @@ public class RightClickActionHandler {
 
         if (!action.abilityId().getNamespace().equals(HammerMod.MOD_ID)) return false;
         String abilityName = action.abilityId().getPath();
-        if (abilityName.equals("throwable_ability") && stack.is(HammerRegistry.HAMMER.get())) {
+        if (abilityName.equals("throwable_ability") && isHammer(stack)) {
             // On blocks HammerItem.useOn runs this fallback after the block has had its turn.
             if (clickedPos != null || !stack.has(HammerRegistry.THROWABLE_ABILITY.get())) return false;
             beginThrow(player, hand);

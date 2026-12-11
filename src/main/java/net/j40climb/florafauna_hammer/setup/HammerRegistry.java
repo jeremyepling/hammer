@@ -98,16 +98,22 @@ public final class HammerRegistry extends PlatformRegistration {
             component("multi_tool_ability",
                     builder -> builder.persistent(MultiToolAbilityData.CODEC).networkSynchronized(MultiToolAbilityData.STREAM_CODEC));
 
-    public static final Supplier<Item> HAMMER = item("hammer", properties ->
-            //? if >=26.1 {
-            new HammerItem(properties.tool(HAMMER_MATERIAL, BlockTags.MINEABLE_WITH_PICKAXE, 8, -2.4f, 0)));
-            //?} else {
-            /*new HammerItem(properties.stacksTo(1).attributes(net.minecraft.world.item.DiggerItem.createAttributes(
-                    net.minecraft.world.item.Tiers.NETHERITE, 4, -2.4f)).component(
-                    net.minecraft.core.component.DataComponents.TOOL, new net.minecraft.world.item.component.Tool(
-                            java.util.List.of(net.minecraft.world.item.component.Tool.Rule.minesAndDrops(
-                                    BlockTags.MINEABLE_WITH_PICKAXE, 1.0f)), 1.0f, 0))));
-            *///?}
+    public static final Supplier<Item> HAMMER = hammer("hammer", HammerStage.FORGED);
+    public static final Supplier<Item> RESONANT_HAMMER = hammer("resonant_hammer", HammerStage.RESONANT);
+    public static final Supplier<Item> TEMPEST_HAMMER = hammer("tempest_hammer", HammerStage.TEMPEST);
+
+    private static Supplier<Item> hammer(String id, HammerStage stage) {
+        return item(id, properties ->
+                //? if >=26.1 {
+                new HammerItem(properties.tool(HAMMER_MATERIAL, BlockTags.MINEABLE_WITH_PICKAXE, 8, -2.4f, 0), stage));
+                //?} else {
+                /*new HammerItem(properties.stacksTo(1).attributes(net.minecraft.world.item.DiggerItem.createAttributes(
+                        net.minecraft.world.item.Tiers.NETHERITE, 4, -2.4f)).component(
+                        net.minecraft.core.component.DataComponents.TOOL, new net.minecraft.world.item.component.Tool(
+                                java.util.List.of(net.minecraft.world.item.component.Tool.Rule.minesAndDrops(
+                                        BlockTags.MINEABLE_WITH_PICKAXE, 1.0f)), 1.0f, 0)), stage));
+                *///?}
+    }
 
     /** Initializes all declarations before the loader finishes registry setup. */
     public static void initialize() {}

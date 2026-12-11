@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.playtest;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.HammerAction;
 import net.j40climb.florafauna_hammer.common.item.abilities.networking.ChargedThrowPayload;
@@ -65,11 +67,11 @@ final class ChargedHammerPlaytest {
             bindHammerUse();
         });
         t.awaitClient("Face the chest while grounded with the Hammer selected", mc -> mc.player.onGround()
-                && mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get())
+                && isHammer(mc.player.getMainHandItem())
                 && mc.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(ore));
         t.client("Use the optional Hammer binding with Auto selected", mc -> press(HammerKey.USE_HAMMER.mapping()));
         t.awaitClient("Open the chest while keeping the Hammer", mc -> Playtest.screen(mc) instanceof ContainerScreen
-                && mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get()));
+                && isHammer(mc.player.getMainHandItem()));
         t.client("Release the optional binding and close the chest", mc -> {
             HammerKey.USE_HAMMER.mapping().setDown(false);
             mc.player.closeContainer();
@@ -93,7 +95,7 @@ final class ChargedHammerPlaytest {
             return p.level().getBlockState(ore).is(Blocks.DIAMOND_ORE);
         });
         t.awaitClient("Catch the quick throw with both ores still intact", mc ->
-                mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get())
+                isHammer(mc.player.getMainHandItem())
                         && mc.level.getBlockState(ore).is(Blocks.DIAMOND_ORE)
                         && mc.level.getBlockState(ore.east()).is(Blocks.DIAMOND_ORE));
 
@@ -101,13 +103,13 @@ final class ChargedHammerPlaytest {
         t.awaitServer("Observe a new held Hammer before switching slots", p -> stillHolding(p, 0));
         t.client("Switch to the stick while holding Use", mc -> mc.player.getInventory().setSelectedSlot(1));
         t.awaitServer("Cancel the hold and keep the Hammer in the original slot", p -> p.getMainHandItem().is(Items.STICK)
-                && HammerRegistry.throwHold(p) == null && p.getInventory().getItem(0).is(HammerRegistry.HAMMER.get()));
+                && HammerRegistry.throwHold(p) == null && isHammer(p.getInventory().getItem(0)));
         t.client("Release Use, then reselect the Hammer", mc -> {
             mc.options.keyUse.setDown(false);
             mc.player.getInventory().setSelectedSlot(0);
         });
         t.awaitServer("Keep one Hammer and no flight after cancelling", p ->
-                p.getMainHandItem().is(HammerRegistry.HAMMER.get()) && p.getInventory().countItem(HammerRegistry.HAMMER.get()) == 1
+                isHammer(p.getMainHandItem()) && countHammers(p) == 1
                         && p.level().getEntities(HammerRegistry.THROWN_ITEM.get(), e -> e.getOwner() == p).isEmpty());
 
         t.client("Hold the optional Hammer Use key for an ore strike", mc -> press(HammerKey.USE_HAMMER.mapping()));
@@ -126,10 +128,15 @@ final class ChargedHammerPlaytest {
                     && HammerItem.charge(projectiles.getFirst().getThrownItem()) == HammerStage.TEMPEST.capacity() - 2;
         });
         t.awaitClient("Catch one Hammer and see the two mined blocks", mc ->
-                mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get())
-                        && mc.player.getInventory().countItem(HammerRegistry.HAMMER.get()) == 1
+                isHammer(mc.player.getMainHandItem())
+                        && countHammers(mc.player) == 1
                         && mc.level.isEmptyBlock(ore) && mc.level.isEmptyBlock(ore.east()));
         creativeQuickThrow(t);
+    }
+
+    private static int countHammers(net.minecraft.world.entity.player.Player player) {
+        return player.getInventory().getNonEquipmentItems().stream()
+                .filter(HammerItem::isHammer).mapToInt(ItemStack::getCount).sum();
     }
 
     private static void creativeQuickThrow(Playtest t) {
@@ -229,7 +236,7 @@ final class ChargedHammerPlaytest {
             *///?}
         });
         t.awaitClient("See the charged-throw lane", mc -> mc.player.position().distanceToSqr(Vec3.atCenterOf(ore.north(7))) < 6
-                && mc.level.getBlockState(ore).is(Blocks.DIAMOND_ORE) && mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get()));
+                && mc.level.getBlockState(ore).is(Blocks.DIAMOND_ORE) && isHammer(mc.player.getMainHandItem()));
         t.client("Hold the optional Hammer Use key", mc -> {
             bindHammerUse();
             press(HammerKey.USE_HAMMER.mapping());
@@ -237,7 +244,7 @@ final class ChargedHammerPlaytest {
         t.awaitServer("Reach the ore-strike threshold with the Hammer still in hand", p -> {
             var hold = HammerRegistry.throwHold(p);
             return hold != null && p.level().getGameTime() - hold.start() >= ChargedThrowPayload.HOLD_TICKS
-                    && p.getMainHandItem().is(HammerRegistry.HAMMER.get());
+                    && isHammer(p.getMainHandItem());
         });
         t.screenshot("tempest-throw-ready-first");
         t.client("Release the optional Hammer Use key", mc -> HammerKey.USE_HAMMER.mapping().setDown(false));
@@ -249,7 +256,7 @@ final class ChargedHammerPlaytest {
         });
         t.screenshot("tempest-charged-ore-strike");
         t.awaitClient("Receive the returning Hammer in the hotbar", mc ->
-                mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get())
+                isHammer(mc.player.getMainHandItem())
                         && mc.level.isEmptyBlock(ore) && mc.level.isEmptyBlock(ore.east()));
     }
 }

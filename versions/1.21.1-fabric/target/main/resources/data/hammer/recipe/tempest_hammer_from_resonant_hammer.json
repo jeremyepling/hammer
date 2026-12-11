@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "fabric:type": "fabric:components",
+    "base": {
+      "item": "hammer:resonant_hammer"
+    },
+    "components": {
+      "hammer:hammer_stage": "resonant"
+    }
+  },
+  "addition": {
+    "item": "hammer:tempest_core"
+  },
+  "result": {
+    "id": "hammer:resonant_hammer",
+    "components": {
+      "hammer:hammer_stage": "tempest"
+    }
+  }
+}

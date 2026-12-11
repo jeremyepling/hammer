@@ -51,6 +51,7 @@ final class HammerProgressionGameTests {
             HammerSurvivalFixture.upgrade(p, HammerStage.TEMPEST);
             HammerSurvivalFixture.reject(p, HammerRegistry.RESONANCE_CORE.get());
             HammerSurvivalFixture.reject(p, HammerRegistry.TEMPEST_CORE.get());
+            HammerSurvivalFixture.checkResonantUpgradeCompatibility(p);
         } finally {
             h.getLevel().getServer().getPlayerList().remove(p);
         }

@@ -58,7 +58,7 @@ public class HammerItem extends Item {
     /**
      * The tool material configuration for the Energy Hammer.
      * Note: Durability and enchantability are unused since the hammer is unbreakable and not enchantable.
-     * Attack damage and speed are set via .tool() in RegisterItems.
+     * Attack damage and speed are set via .tool() in HammerRegistry.
      * Mining speed is controlled by ToolAbilityEventHandlers via the TOOL_CONFIG component.
      */
     //? if >=26.1 {
@@ -79,10 +79,14 @@ public class HammerItem extends Item {
      * @param properties the item properties to configure this hammer
      */
     public HammerItem(Properties properties) {
+        this(properties, HammerStage.FORGED);
+    }
+
+    public HammerItem(Properties properties, HammerStage stage) {
         //? if >=26.1 {
-        super(removeEnchantable(properties)
+        super(stageDefaults(removeEnchantable(properties), stage)
         //?} else {
-        /*super(properties
+        /*super(stageDefaults(properties, stage)
         *///?}
                 // Tool ability components (composable - these enable the abilities)
                 .component(HammerRegistry.MULTI_BLOCK_MINING.get(), MiningModeData.DEFAULT)
@@ -96,7 +100,6 @@ public class HammerItem extends Item {
                 //?}
                 .component(HammerRegistry.LIGHTNING_ABILITY.get(), Unit.INSTANCE)
                 .component(HammerRegistry.TELEPORT_SURFACE_ABILITY.get(), Unit.INSTANCE)
-                .component(HammerRegistry.HAMMER_STAGE.get(), HammerStage.FORGED)
                 .component(HammerRegistry.THROWABLE_ABILITY.get(), ThrowableAbilityData.DEFAULT)
                 .component(HammerRegistry.RIGHT_CLICK_ACTION.get(), new RightClickAction(THROW_ABILITY))
                 .component(HammerRegistry.MULTI_TOOL_ABILITY.get(), MultiToolAbilityData.DEFAULT)
@@ -107,6 +110,11 @@ public class HammerItem extends Item {
                 /*.component(DataComponents.UNBREAKABLE, new net.minecraft.world.item.component.Unbreakable(false))
                 *///?}
         );
+    }
+
+    private static Properties stageDefaults(Properties properties, HammerStage stage) {
+        if (stage.capacity() > 0) properties.component(HammerRegistry.HAMMER_CHARGE.get(), stage.capacity());
+        return properties.component(HammerRegistry.HAMMER_STAGE.get(), stage);
     }
 
     @Override
@@ -246,6 +254,10 @@ public class HammerItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         return HammerStage.of(stack).label();
+    }
+
+    public static boolean isHammer(ItemStack stack) {
+        return stack.getItem() instanceof HammerItem;
     }
 
     public static int charge(ItemStack stack) {

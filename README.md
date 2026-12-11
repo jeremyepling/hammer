@@ -9,7 +9,13 @@
 
 **Minecraft Java 1.21.1, 26.1, 26.1.2, and 26.3** on Fabric or NeoForge. Install the matching Hammer jar on the client and server. Fabric also needs Fabric API. FloraFauna 0.0.2 or later is optional. Back up older saves before updating across the move to the `hammer` namespace.
 
-Start with the recipe below, or find all three stages under **Tools & Utilities** in Creative. You can also use `/give @s hammer:hammer`.
+Start with the recipe below, or find all three stages under **Tools & Utilities** in Creative. With cheats enabled or operator permissions, use vanilla `/give` to get any stage directly. Type `/give @s hammer:` and press Tab to see the item IDs. Replace `@s` with another player’s name to give it to them.
+
+| Hammer | Command | Starting charge |
+|---|---|---|
+| Forged | `/give @s hammer:hammer` | None |
+| Resonant | `/give @s hammer:resonant_hammer` | 64/64 |
+| Tempest | `/give @s hammer:tempest_hammer` | 96/96 |
 
 ## Survival progression
 

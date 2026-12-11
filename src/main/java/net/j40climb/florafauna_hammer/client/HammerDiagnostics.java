@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.client;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import net.j40climb.florafauna_hammer.common.item.abilities.data.HammerAction;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningModeData;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
@@ -12,7 +14,7 @@ import java.util.List;
 public final class HammerDiagnostics {
     public static void append(ItemStack stack, List<String> lines) {
         var stage = HammerStage.of(stack);
-        if (stack.is(HammerRegistry.HAMMER.get())) lines.add(stage.label().getString());
+        if (isHammer(stack)) lines.add(stage.label().getString());
         if (stack.has(HammerRegistry.MULTI_BLOCK_MINING.get())) {
             var mining = MiningModeData.effective(stack);
             lines.add("Mining: " + mining.shape().name() + ", radius=" + mining.radius());

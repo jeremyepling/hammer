@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.common.item.abilities.multiblock;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningModeData;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningShape;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerItem;
@@ -38,7 +40,7 @@ public final class RemoteOreStrike {
 
     public static boolean breakThrownBlock(ServerLevel level, ServerPlayer owner, ItemStack tool, BlockPos pos,
                                            @Nullable List<ItemStack> drops) {
-        boolean hammer = tool.is(HammerRegistry.HAMMER.get());
+        boolean hammer = isHammer(tool);
         int charge = hammer ? HammerItem.charge(tool) : 0;
         if (hammer && charge == 0) return false;
         if (owner.level() != level || !owner.isAlive() || owner.isSpectator() || tool.isEmpty()
@@ -69,7 +71,7 @@ public final class RemoteOreStrike {
     public static void hit(ServerPlayer owner, ItemStack hammer, BlockPos origin, @Nullable List<ItemStack> drops) {
         var level = owner.level();
         int charge = HammerItem.charge(hammer);
-        if (!owner.isAlive() || owner.isSpectator() || !hammer.is(HammerRegistry.HAMMER.get()) || HammerStage.of(hammer) == HammerStage.FORGED || charge == 0
+        if (!owner.isAlive() || owner.isSpectator() || !isHammer(hammer) || HammerStage.of(hammer) == HammerStage.FORGED || charge == 0
                 || !MultiBlockPatterns.canInteract(level, owner, origin) || !level.getBlockState(origin).is(OreTags.ORES)) return;
         var settings = hammer.getOrDefault(HammerRegistry.MULTI_BLOCK_MINING.get(), MiningModeData.DEFAULT);
         var vein = new MiningModeData(MiningShape.SHAPELESS, MiningShape.SHAPELESS.getRadius(),

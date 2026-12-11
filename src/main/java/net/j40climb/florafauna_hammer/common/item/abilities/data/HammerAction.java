@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.common.item.abilities.data;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
@@ -45,7 +47,7 @@ public enum HammerAction implements StringRepresentable {
             case THROW -> tool.has(HammerRegistry.THROWABLE_ABILITY.get());
             case LIGHTNING -> tool.has(HammerRegistry.LIGHTNING_ABILITY.get());
             case TELEPORT -> tool.has(HammerRegistry.TELEPORT_SURFACE_ABILITY.get());
-            case SCAN -> tool.is(HammerRegistry.HAMMER.get());
+            case SCAN -> isHammer(tool);
         };
     }
 

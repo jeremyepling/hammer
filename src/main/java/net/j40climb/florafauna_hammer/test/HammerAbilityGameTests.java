@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.test;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.j40climb.florafauna_hammer.HammerMod;
@@ -87,7 +89,7 @@ final class HammerAbilityGameTests {
                 """);
         var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
         ItemStack stack = ItemStack.CODEC.parse(ops, saved).getOrThrow();
-        helper.assertTrue(stack.is(HammerRegistry.HAMMER.get()) && stack.get(HammerRegistry.HAMMER_CHARGE.get()) == 17
+        helper.assertTrue(isHammer(stack) && stack.get(HammerRegistry.HAMMER_CHARGE.get()) == 17
                 && stack.get(HammerRegistry.HAMMER_ACTION.get()) == HammerAction.STRIP, "Saved Hammer lost its identity, charge or action");
         var mode = stack.get(HammerRegistry.MULTI_BLOCK_MINING.get());
         helper.assertTrue(mode.shape() == MiningShape.TUNNEL_DOWN && mode.maxBlocksToBreak() == 24

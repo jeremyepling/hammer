@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.client;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import net.j40climb.florafauna_hammer.common.item.abilities.networking.CycleMiningModePayload;
 import net.j40climb.florafauna_hammer.common.item.abilities.networking.ChargedThrowPayload;
 import net.j40climb.florafauna_hammer.setup.ClientSetup;
@@ -39,8 +41,8 @@ public class KeyInputEvents {
     }
 
     public static boolean canUseHammerBinding(Player player) {
-        return player != null && (player.getMainHandItem().is(HammerRegistry.HAMMER.get())
-                || player.getOffhandItem().is(HammerRegistry.HAMMER.get()));
+        return player != null && (isHammer(player.getMainHandItem())
+                || isHammer(player.getOffhandItem()));
     }
 
     private static boolean hammerBindingDown() {
@@ -69,7 +71,7 @@ public class KeyInputEvents {
         *///?}
         if (throwHand != null && (player != throwPlayer || player.level() != throwLevel || screenOpen || !player.isAlive() || player.isSpectator()
                 || player.getInventory().getSelectedSlot() != throwSlot
-                || !player.getItemInHand(throwHand).is(HammerRegistry.HAMMER.get()))) {
+                || !isHammer(player.getItemInHand(throwHand)))) {
             if (player != null && mc.getConnection() != null) sendThrowAction(ChargedThrowPayload.CANCEL);
             waitForUseUp = useDown;
             clearThrow();

@@ -1,8 +1,9 @@
 package net.j40climb.florafauna_hammer.common.item.abilities;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import net.j40climb.florafauna_hammer.common.item.abilities.data.HammerAction;
 import net.j40climb.florafauna_hammer.common.item.abilities.networking.HammerCorePayload;
-import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,7 +38,7 @@ final class HammerLightning {
         *///?}
         if (lightningBolt != null) {
             lightningBolt.setPos(Vec3.atBottomCenterOf(targetPos));
-            if (serverLevel.addFreshEntity(lightningBolt) && player.getItemInHand(hand).is(HammerRegistry.HAMMER.get())) {
+            if (serverLevel.addFreshEntity(lightningBolt) && isHammer(player.getItemInHand(hand))) {
                 HammerCorePayload.send(player, hand, HammerCorePayload.Cue.LIGHTNING);
             }
         }

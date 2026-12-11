@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.playtest;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import net.j40climb.florafauna_hammer.common.item.abilities.data.HammerAction;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningShape;
 import net.j40climb.florafauna_hammer.common.item.abilities.networking.SelectHammerActionPayload;
@@ -45,7 +47,7 @@ final class HammerProgressionPlaytest {
             t.awaitClient("Rejoin with Tempest and both saved favorite shapes", mc -> {
                 var stack = mc.player.getMainHandItem();
                 var mode = stack.get(HammerRegistry.MULTI_BLOCK_MINING.get());
-                return stack.is(HammerRegistry.HAMMER.get()) && HammerStage.of(stack) == HammerStage.TEMPEST
+                return isHammer(stack) && HammerStage.of(stack) == HammerStage.TEMPEST
                         && mode.isFavorite(MiningShape.FLAT_3X3) && mode.isFavorite(MiningShape.BORE);
             });
             t.client("Find three charged stage variants in Tools and both cores in Ingredients", mc -> {
@@ -56,7 +58,7 @@ final class HammerProgressionPlaytest {
                 //?} else {
                 /*var hammers = tabs.getOrThrow(CreativeModeTabs.TOOLS_AND_UTILITIES).getDisplayItems()
                 *///?}
-                        .stream().filter(stack -> stack.is(HammerRegistry.HAMMER.get())).toList();
+                        .stream().filter(stack -> isHammer(stack)).toList();
                 Playtest.require(hammers.stream().map(HammerStage::of).toList().equals(List.of(HammerStage.values())),
                         "Creative tools did not contain exactly one of each stage: " + hammers);
                 for (var stack : hammers) {
@@ -101,7 +103,7 @@ final class HammerProgressionPlaytest {
         });
         for (HammerStage stage : HammerStage.values()) {
             if (stage != HammerStage.FORGED) t.server("Craft and smith " + stage, p -> HammerSurvivalFixture.upgrade(p, stage));
-            t.awaitClient("Receive " + stage, mc -> mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get())
+            t.awaitClient("Receive " + stage, mc -> isHammer(mc.player.getMainHandItem())
                     && HammerStage.of(mc.player.getMainHandItem()) == stage && mc.player.onGround());
             gallery(t, stage);
         }
@@ -183,7 +185,7 @@ final class HammerProgressionPlaytest {
         });
         t.awaitClient("See the dropped " + stage + " in front of the player", mc ->
                 mc.player.getMainHandItem().isEmpty() && !mc.level.getEntitiesOfClass(ItemEntity.class,
-                        mc.player.getBoundingBox().inflate(4), e -> e.getItem().is(HammerRegistry.HAMMER.get())
+                        mc.player.getBoundingBox().inflate(4), e -> isHammer(e.getItem())
                                 && HammerStage.of(e.getItem()) == stage).isEmpty());
         t.client("Look down at the dropped item", mc -> mc.player.setXRot(32));
         t.screenshot(stem + "-dropped");
@@ -193,7 +195,7 @@ final class HammerProgressionPlaytest {
             p.setItemInHand(InteractionHand.MAIN_HAND, recovered);
             HammerSurvivalFixture.checkTool(p, stage);
         });
-        t.awaitClient("See the recovered Hammer", mc -> mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get()));
+        t.awaitClient("See the recovered Hammer", mc -> isHammer(mc.player.getMainHandItem()));
         t.client("Restore the level view", mc -> mc.player.setXRot(0));
         if (stage == HammerStage.TEMPEST) {
             t.client("Use minimal particles", mc -> mc.options.particles().set(ParticleStatus.MINIMAL));

@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.common.item.abilities.menu;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -130,7 +132,7 @@ public final class HammerMenuScreen extends Screen {
                 actionButtons.put(choice, slice);
                 details.put(slice, choice.label());
                 if (!stage.allows(choice)) hints.put(slice, requires(HammerStage.required(choice)));
-                if (choice == HammerAction.THROW && tool.is(HammerRegistry.HAMMER.get())) {
+                if (choice == HammerAction.THROW && isHammer(tool)) {
                     hints.put(slice, label(stage == HammerStage.FORGED ? "throw_locked" : "charged_throw"));
                 }
             }
@@ -253,7 +255,7 @@ public final class HammerMenuScreen extends Screen {
     *///?}
         int headingY = cy - outer - 25;
         int detailY = cy + outer + 7;
-        if (tool.is(HammerRegistry.HAMMER.get())) g.centeredText(font, stage.label(), width / 2, headingY - 10, 0xfff4e9ff);
+        if (isHammer(tool)) g.centeredText(font, stage.label(), width / 2, headingY - 10, 0xfff4e9ff);
         g.centeredText(font, label("mining"), leftX, headingY, 0xffffe1aa);
         g.centeredText(font, label(settingsOpen ? "settings" : "abilities"), rightX, headingY, 0xffffe1aa);
         if (mining != null) {
@@ -269,7 +271,7 @@ public final class HammerMenuScreen extends Screen {
         var release = Component.translatable(MENU + "release_hint", HammerKey.CYCLE_MINING_MODE.mapping().getTranslatedKeyMessage());
         g.centeredText(font, hints.getOrDefault(pointed, release), rightX, detailY + 12, 0xffe1cbe9);
         Component detail = details.get(pointed);
-        if (detail == null && !settingsOpen && tool.is(HammerRegistry.HAMMER.get())) {
+        if (detail == null && !settingsOpen && isHammer(tool)) {
             detail = label(stage == HammerStage.TEMPEST ? "slam" : "slam_locked");
         }
         if (detail != null) g.centeredText(font, detail, rightX, detailY, 0xfffbf0ff);

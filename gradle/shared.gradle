@@ -51,7 +51,7 @@ tasks.named('processResources') {
             itemKey: loader == 'fabric' ? 'base' : 'items'
     ]
     inputs.properties ingredientFields
-    filesMatching(['data/hammer/recipe/resonant_hammer.json', 'data/hammer/recipe/tempest_hammer.json']) {
+    filesMatching(['data/hammer/recipe/resonant_hammer.json', 'data/hammer/recipe/tempest_hammer*.json']) {
         expand ingredientFields
     }
 }

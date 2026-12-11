@@ -1,5 +1,7 @@
 {
   "item.hammer.hammer": "Hammer",
+  "item.hammer.resonant_hammer": "Resonant Hammer",
+  "item.hammer.tempest_hammer": "Tempest Hammer",
   "entity.hammer.thrown_item": "Thrown Item",
   "key.hammer.use_hammer": "Use Hammer",
   "key.hammer.cycle_mining_mode": "Hammer control (tap, double-tap or hold)",

@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.playtest;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import net.j40climb.florafauna_hammer.common.item.abilities.data.HammerAction;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerItem;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
@@ -70,7 +72,7 @@ final class HammerPowerPlaytest {
             *///?}
         });
         t.awaitClient("Hold a fresh Hammer facing the scanner wall", mc ->
-                mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get()) && mc.player.onGround()
+                isHammer(mc.player.getMainHandItem()) && mc.player.onGround()
                         && mc.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(CHEST));
         t.client("Set the first-person view", mc -> {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -178,7 +180,7 @@ final class HammerPowerPlaytest {
                 && p.getMainHandItem().get(HammerRegistry.HAMMER_ACTION.get()) == HammerAction.TELEPORT);
         t.awaitClient("See the Hammer and the surface landing after teleport", mc ->
                 mc.player.blockPosition().equals(TELEPORT_ROOF.above())
-                        && mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get()));
+                        && isHammer(mc.player.getMainHandItem()));
         t.server("Prepare a full Tempest Hammer for a charged ore strike", p ->
                 p.getMainHandItem().set(HammerRegistry.HAMMER_CHARGE.get(), HammerStage.TEMPEST.capacity()));
         ChargedHammerPlaytest.steps(t);

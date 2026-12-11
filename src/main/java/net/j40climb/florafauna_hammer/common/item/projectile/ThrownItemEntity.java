@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.common.item.projectile;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import net.j40climb.florafauna_hammer.common.item.abilities.data.ThrowableAbilityData;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.j40climb.florafauna_hammer.common.item.abilities.multiblock.RemoteOreStrike;
@@ -90,7 +92,7 @@ public class ThrownItemEntity extends AbstractArrow {
         this.entityData.set(DATA_RETURN_SPEED, abilityData.returnSpeed());
 
         // The Hammer leaves the player's hand even in Creative. Other tools can use the vanilla copy policy.
-        this.pickup = !thrownItem.is(HammerRegistry.HAMMER.get())
+        this.pickup = !isHammer(thrownItem)
                 && shooter instanceof Player player && player.hasInfiniteMaterials()
                 ? Pickup.CREATIVE_ONLY : Pickup.ALLOWED;
     }
@@ -306,7 +308,7 @@ public class ThrownItemEntity extends AbstractArrow {
         if (breakBlocks && level() instanceof ServerLevel level && getOwner() instanceof ServerPlayer owner) {
             ItemStack tool = getPickupItem();
             // Older Creative saves may carry a copy of a configured Hammer instead of the owner's actual item.
-            boolean copiedHammer = pickup == Pickup.CREATIVE_ONLY && tool.is(HammerRegistry.HAMMER.get());
+            boolean copiedHammer = pickup == Pickup.CREATIVE_ONLY && isHammer(tool);
             boolean brokeBlock = !copiedHammer && RemoteOreStrike.breakThrownBlock(level, owner, tool,
                     result.getBlockPos(), autoReturn ? minedDrops : null);
             if (tool.isEmpty()) {

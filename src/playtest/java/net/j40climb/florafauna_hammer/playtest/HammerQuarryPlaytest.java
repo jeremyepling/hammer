@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.playtest;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningShape;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningSpeed;
 import net.j40climb.florafauna_hammer.setup.ClientSetup;
@@ -70,7 +72,7 @@ final class HammerQuarryPlaytest {
             verifyFlight(player.level(), face(0));
             verifyFlight(player.level(), face(1));
             var hammer = player.getMainHandItem();
-            Playtest.require(hammer.is(HammerRegistry.HAMMER.get())
+            Playtest.require(isHammer(hammer)
                     && hammer.get(HammerRegistry.MULTI_BLOCK_MINING.get()).shape() == MiningShape.TUNNEL_DOWN
                     && hammer.get(HammerRegistry.MULTI_BLOCK_MINING.get()).isFavorite(MiningShape.WALKABLE_TUNNEL)
                     && hammer.get(HammerRegistry.HAMMER_ACTION.get()) == HammerAction.TILL

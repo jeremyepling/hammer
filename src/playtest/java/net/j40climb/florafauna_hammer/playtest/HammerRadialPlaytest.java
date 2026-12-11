@@ -1,5 +1,7 @@
 package net.j40climb.florafauna_hammer.playtest;
 
+import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHammer;
+
 import net.j40climb.florafauna_hammer.common.item.abilities.data.HammerAction;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningShape;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningSpeed;
@@ -20,7 +22,7 @@ final class HammerRadialPlaytest {
 
     static void steps(Playtest t) {
         t.server("Equip a fresh Hammer in the test plot", HammerPlaytest::prepare);
-        t.awaitClient("Receive the Hammer", mc -> mc.player.getMainHandItem().is(HammerRegistry.HAMMER.get()));
+        t.awaitClient("Receive the Hammer", mc -> isHammer(mc.player.getMainHandItem()));
         HammerPlaytest.openMenu(t);
         t.client("Verify ten mining choices on the left and eight abilities on the right", HammerRadialPlaytest::checkBothWheels);
         t.client("Releasing the default C key leaves the remapped V hold active", mc -> {
