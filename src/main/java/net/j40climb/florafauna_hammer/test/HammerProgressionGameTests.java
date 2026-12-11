@@ -13,6 +13,10 @@ import net.j40climb.florafauna_hammer.common.item.hammer.HammerItem;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
@@ -27,6 +31,7 @@ final class HammerProgressionGameTests {
 
     static void register(HammerGameTests.Registrar tests) {
         HammerGameTests.registerTest(tests, "hammer_progression_recipes", HammerProgressionGameTests::recipes);
+        HammerGameTests.registerTest(tests, "hammer_give_stages", HammerProgressionGameTests::giveStages);
         HammerGameTests.registerTest(tests, "hammer_progression_locks", HammerProgressionGameTests::locks);
         HammerGameTests.registerTest(tests, "hammer_progression_charge_meter", HammerProgressionGameTests::chargeMeter);
         HammerGameTests.registerTest(tests, "hammer_progression_forged_throw", HammerProgressionGameTests::forgedThrow);
@@ -47,6 +52,40 @@ final class HammerProgressionGameTests {
             HammerSurvivalFixture.reject(p, HammerRegistry.TEMPEST_CORE.get());
         } finally {
             h.getLevel().getServer().getPlayerList().remove(p);
+        }
+        h.succeed();
+    }
+
+    private static void giveStages(GameTestHelper h) {
+        var player = h.makeMockServerPlayerInLevel();
+        var server = h.getLevel().getServer();
+        var inventory = player.getInventory();
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            var source = server.createCommandSourceStack().withEntity(player);
+            var fortune = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+            for (var stage : HammerStage.values()) {
+                inventory.clearContent();
+                String itemId = switch (stage) {
+                    case FORGED -> "hammer:hammer";
+                    case RESONANT -> "hammer:resonant_hammer";
+                    case TEMPEST -> "hammer:tempest_hammer";
+                };
+                server.getCommands().performPrefixedCommand(source, "give @s " + itemId);
+                var given = inventory.getItem(0);
+                h.assertTrue(itemId.equals(BuiltInRegistries.ITEM.getKey(given.getItem()).toString())
+                                && given.getCount() == 1 && inventory.countItem(given.getItem()) == 1,
+                        "Expected exactly one " + itemId + " from /give");
+                h.assertTrue(HammerStage.of(given) == stage && HammerItem.charge(given) == stage.capacity(),
+                        "/give produced the wrong stage or charge for " + itemId);
+                h.assertTrue(HammerAction.SCAN.availableOn(given) == (stage != HammerStage.FORGED)
+                                && HammerAction.LIGHTNING.availableOn(given) == (stage == HammerStage.TEMPEST),
+                        "/give produced the wrong Scan or Lightning availability for " + itemId);
+                h.assertTrue(given.has(DataComponents.UNBREAKABLE) && given.getEnchantments().getLevel(fortune) == 3,
+                        "/give omitted Unbreakable or Fortune III on " + itemId);
+            }
+        } finally {
+            server.getPlayerList().remove(player);
         }
         h.succeed();
     }
