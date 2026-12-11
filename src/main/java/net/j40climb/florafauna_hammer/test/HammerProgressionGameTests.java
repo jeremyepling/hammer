@@ -25,6 +25,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.EnumSet;
+import java.util.concurrent.TimeUnit;
 
 final class HammerProgressionGameTests {
     private static final InteractionHand HAND = InteractionHand.MAIN_HAND;
@@ -63,6 +64,11 @@ final class HammerProgressionGameTests {
         try {
             player.setGameMode(GameType.SURVIVAL);
             var source = server.createCommandSourceStack().withEntity(player);
+            var dispatcher = server.getCommands().getDispatcher();
+            String input = "give @s hammer:";
+            var completions = dispatcher.getCompletionSuggestions(dispatcher.parse(input, source))
+                    .orTimeout(5, TimeUnit.SECONDS).join().getList().stream()
+                    .map(suggestion -> suggestion.apply(input)).toList();
             var fortune = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
             for (var stage : HammerStage.values()) {
                 inventory.clearContent();
@@ -71,7 +77,9 @@ final class HammerProgressionGameTests {
                     case RESONANT -> "hammer:resonant_hammer";
                     case TEMPEST -> "hammer:tempest_hammer";
                 };
-                server.getCommands().performPrefixedCommand(source, "give @s " + itemId);
+                String command = "give @s " + itemId;
+                h.assertTrue(completions.contains(command), "Missing /give completion for " + itemId + ": " + completions);
+                server.getCommands().performPrefixedCommand(source, command);
                 // Minecraft 1.21.1 initializes registry-backed enchantments on the first inventory tick.
                 inventory.tick();
                 var given = inventory.getItem(0);
