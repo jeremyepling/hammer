@@ -2,7 +2,10 @@ package net.j40climb.florafauna_hammer.test;
 
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningShape;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningSpeed;
+import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningModeData;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.ToolConfig;
+import net.j40climb.florafauna_hammer.common.item.abilities.multiblock.MultiBlockBreaker;
+import net.j40climb.florafauna_hammer.common.item.abilities.multiblock.MultiBlockPatterns;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,7 +13,9 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -31,6 +36,7 @@ import static net.j40climb.florafauna_hammer.test.HammerMiningGameTests.*;
 
 final class HammerLightingGameTests {
     private static final int ROCK_RADIUS = 7;
+    private static final int TIMEOUT_TICKS = 160;
 
     static void register(HammerGameTests.Registrar tests, Identifier mine) {
         for (MiningShape shape : new MiningShape[]{MiningShape.WALKABLE_TUNNEL, MiningShape.LARGE_TUNNEL,
@@ -48,7 +54,7 @@ final class HammerLightingGameTests {
 
     private static void register(HammerGameTests.Registrar tests, Identifier mine,
                                  String name, Consumer<GameTestHelper> test) {
-        HammerGameTests.registerStructureTest(tests, "hammer_lighting_" + name, mine, 160, test);
+        HammerGameTests.registerStructureTest(tests, "hammer_lighting_" + name, mine, TIMEOUT_TICKS, test);
     }
 
     private static ServerPlayer equipped(GameTestHelper h, MiningShape shape) {
@@ -67,22 +73,29 @@ final class HammerLightingGameTests {
     }
 
     private static GameTestSequence afterRockLighting(GameTestHelper h, BlockPos center) {
-        return afterLighting(h, center.offset(-ROCK_RADIUS, 0, -ROCK_RADIUS), center.offset(ROCK_RADIUS, 0, ROCK_RADIUS));
+        return afterLighting(h, pendingRockLighting(h, center));
     }
 
-    private static GameTestSequence afterLighting(GameTestHelper h, BlockPos min, BlockPos max) {
+    private static CompletableFuture<?> pendingRockLighting(GameTestHelper h, BlockPos center) {
+        return pendingLighting(h, center.offset(-ROCK_RADIUS, 0, -ROCK_RADIUS), center.offset(ROCK_RADIUS, 0, ROCK_RADIUS));
+    }
+
+    private static CompletableFuture<?> pendingLighting(GameTestHelper h, BlockPos min, BlockPos max) {
         var engine = h.getLevel().getChunkSource().getLightEngine();
         List<CompletableFuture<?>> updates = new ArrayList<>();
-        // A fill can cross chunk boundaries. Wait for each chunk's setup updates, including light propagation.
+        // Both the fill and the excavation can cross chunk boundaries.
         for (int x = SectionPos.blockToSectionCoord(min.getX()); x <= SectionPos.blockToSectionCoord(max.getX()); x++) {
             for (int z = SectionPos.blockToSectionCoord(min.getZ()); z <= SectionPos.blockToSectionCoord(max.getZ()); z++) {
                 updates.add(engine.waitForPendingTasks(x, z));
             }
         }
-        var lighting = CompletableFuture.allOf(updates.toArray(CompletableFuture<?>[]::new));
+        return CompletableFuture.allOf(updates.toArray(CompletableFuture<?>[]::new));
+    }
+
+    private static GameTestSequence afterLighting(GameTestHelper h, CompletableFuture<?> lighting) {
         return h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(lighting.isDone(), "Fixture lighting did not settle"))
-                .thenExecute(lighting::join);
+                .thenExecute(() -> h.assertTrue(!lighting.isCompletedExceptionally(), "Fixture lighting failed"));
     }
 
     private static void supported(GameTestHelper h, MiningShape shape) {
@@ -142,59 +155,124 @@ final class HammerLightingGameTests {
         boolean[] attempted = {false};
         afterRockLighting(h, c).thenExecute(() -> {
             Runnable releaseCenter = condition.equals("cancel_center") ? TestPlatform.vetoBreak(player, c::equals) : () -> {};
-            Runnable releasePlace = condition.equals("cancel_place") ? TestPlatform.vetoPlacement(player, (pos, block) -> {
+            Runnable[] releasePlace = {condition.equals("cancel_place") ? TestPlatform.vetoPlacement(player, (pos, block) -> {
                 if (block != Blocks.WALL_TORCH) return false;
                 attempted[0] = true;
                 return true;
-            }) : () -> {};
+            }) : null};
+            Runnable cleanup = () -> {
+                if (releasePlace[0] != null) {
+                    releasePlace[0].run();
+                    releasePlace[0] = null;
+                }
+            };
             try {
                 swing(player, c, condition.equals("vertical") ? Direction.UP : Direction.WEST, Direction.EAST);
+                var lighting = pendingRockLighting(h, c);
+                h.runAtTickTime(TIMEOUT_TICKS, () -> {
+                    cleanup.run();
+                    h.fail("Timed out waiting for the lighting result with " + condition);
+                });
+                h.startSequence()
+                        .thenWaitUntil(() -> h.assertTrue(lighting.isDone(), "Excavation lighting did not settle"))
+                        // The light engine queues placement back to the server thread.
+                        .thenIdle(1)
+                        .thenExecute(() -> {
+                            cleanup.run();
+                            h.assertTrue(!lighting.isCompletedExceptionally(), "Excavation lighting failed");
+                            h.assertTrue(!condition.equals("cancel_place") || attempted[0], "No cancellable torch placement was attempted");
+                            check(h, c, condition.equals("cancel_center") ? Blocks.STONE : Blocks.AIR, "center break");
+                            h.assertTrue(count(player) == supply, "Unexpected torch consumption with " + condition);
+                            for (BlockPos pos : BlockPos.betweenClosed(c.offset(-1, -5, -1), c.offset(6, 6, 1))) {
+                                h.assertTrue(!player.level().getBlockState(pos).is(Blocks.WALL_TORCH), "Unexpected torch with " + condition);
+                            }
+                        })
+                        .thenSucceed();
             } catch (RuntimeException | Error failure) {
-                releasePlace.run();
+                cleanup.run();
                 throw failure;
             } finally {
                 releaseCenter.run();
             }
-            h.runAfterDelay(25, () -> {
-                releasePlace.run();
-                h.assertTrue(!condition.equals("cancel_place") || attempted[0], "No cancellable torch placement was attempted");
-                check(h, c, condition.equals("cancel_center") ? Blocks.STONE : Blocks.AIR, "center break");
-                h.assertTrue(count(player) == supply, "Unexpected torch consumption with " + condition);
-                for (BlockPos pos : BlockPos.betweenClosed(c.offset(-1, -5, -1), c.offset(6, 6, 1))) {
-                    h.assertTrue(!player.level().getBlockState(pos).is(Blocks.WALL_TORCH), "Unexpected torch with " + condition);
-                }
-                h.succeed();
-            });
         });
     }
 
     private static void unloadedWall(GameTestHelper h) {
         ServerPlayer player = equipped(h, MiningShape.WALKABLE_TUNNEL);
-        var level = player.level();
-        BlockPos origin = h.absolutePos(new BlockPos(8, 12, 8));
-        ChunkPos chunk = ChunkPos.containing(origin);
-        int x = chunk.x();
-        while (x < chunk.x() + 64 && level.hasChunk(x + 1, chunk.z())) x++;
-        h.assertTrue(!level.hasChunk(x + 1, chunk.z()), "Could not find a loaded chunk with an unloaded east neighbor");
-        BlockPos center = new BlockPos(SectionPos.sectionToBlockCoord(x) + 15, origin.getY(), chunk.getMinBlockZ() + 8);
-        // This tiny fixture lies outside the test structure, so restore all of its cells.
+        var level = h.getLevel();
+        var chunks = level.getChunkSource();
+        var server = level.getServer();
+        // A radius-zero ticket far from the test grid provides exactly one FULL chunk.
+        BlockPos origin = h.absolutePos(new BlockPos(8, 12, 8)).offset(2048, 0, 2048);
+        ChunkPos remote = ChunkPos.containing(origin);
+        BlockPos center = new BlockPos(remote.getMaxBlockX(), origin.getY(), remote.getMinBlockZ() + 8);
+        ChunkPos chunk = ChunkPos.containing(center);
+        int eastX = chunk.x() + 1;
+        int quietUpdates = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
         var before = new HashMap<BlockPos, BlockState>();
-        for (BlockPos pos : BlockPos.betweenClosed(center.north(4), center.above(2))) {
-            before.put(pos.immutable(), level.getBlockState(pos));
-            set(player, pos, Blocks.AIR);
-        }
+        //? if >=26.1 {
+        chunks.addTicketWithRadius(TicketType.FORCED, chunk, 0);
+        //?} else {
+        /*chunks.addRegionTicket(TicketType.FORCED, chunk, 0, chunk);
+        *///?}
+        Runnable restore = () -> {
+            try {
+                before.forEach((pos, state) -> level.setBlock(pos, state, quietUpdates));
+                before.clear();
+            } finally {
+                //? if >=26.1 {
+                chunks.removeTicketWithRadius(TicketType.FORCED, chunk, 0);
+                //?} else {
+                /*chunks.removeRegionTicket(TicketType.FORCED, chunk, 0, chunk);
+                *///?}
+            }
+        };
         try {
-            set(player, center, Blocks.STONE);
-            swing(player, center, Direction.SOUTH, Direction.NORTH); // Travel north, right wall lies across the boundary.
-        } finally {
-            before.forEach((pos, state) -> level.setBlock(pos, state, Block.UPDATE_CLIENTS));
+            level.getChunk(chunk.x(), chunk.z());
+            h.assertTrue(level.hasChunk(chunk.x(), chunk.z()) && !level.hasChunk(eastX, chunk.z()),
+                    "Expected a FULL fixture chunk with an unloaded east neighbor");
+            for (BlockPos pos : BlockPos.betweenClosed(center.north(4), center.above(2))) {
+                before.put(pos.immutable(), level.getBlockState(pos));
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), quietUpdates);
+            }
+            level.setBlock(center, Blocks.STONE.defaultBlockState(), quietUpdates);
+            ItemStack hammer = player.getMainHandItem();
+            var plan = MultiBlockPatterns.plan(player, hammer, center, Direction.SOUTH);
+            h.assertTrue(plan.passage() != null && plan.blocks().equals(List.of(center)), "Expected a northbound tunnel plan");
+            // Simulate the accepted center break. Vanilla shape updates at the edge would load the east chunk.
+            level.setBlock(center, Blocks.AIR.defaultBlockState(), quietUpdates);
+            h.assertTrue(!level.hasChunk(eastX, chunk.z()), "Fixture loaded the east neighbor before Hammer lighting");
+            MultiBlockBreaker.finish(player, hammer, MiningModeData.effective(hammer), center, plan);
+
+            // Queue the observation behind placement before an implicit load can expire on a later tick.
+            var checked = pendingLighting(h, center, center).thenApplyAsync(ignored -> level.hasChunk(eastX, chunk.z()), task -> {
+                //? if >=26.1 {
+                server.schedule(new TickTask(server.getTickCount(), task));
+                //?} else {
+                /*server.tell(new TickTask(server.getTickCount(), task));
+                *///?}
+            });
+            h.runAtTickTime(TIMEOUT_TICKS, () -> {
+                restore.run();
+                h.fail("Timed out waiting for the unloaded wall lighting result");
+            });
+            h.startSequence()
+                    .thenWaitUntil(() -> h.assertTrue(checked.isDone(), "Unloaded wall lighting did not settle"))
+                    .thenExecute(() -> {
+                        try {
+                            h.assertTrue(!checked.isCompletedExceptionally(), "Unloaded wall lighting failed");
+                            h.assertTrue(level.hasChunk(chunk.x(), chunk.z()), "Fixture chunk unloaded during the check");
+                            h.assertTrue(!checked.join() && !level.hasChunk(eastX, chunk.z()), "Lighting loaded a neighboring chunk");
+                            h.assertTrue(count(player) == 3, "Unloaded wall spent a torch");
+                        } finally {
+                            restore.run();
+                        }
+                    })
+                    .thenSucceed();
+        } catch (RuntimeException | Error failure) {
+            restore.run();
+            throw failure;
         }
-        int absentX = x + 1;
-        h.runAfterDelay(25, () -> {
-            h.assertTrue(!level.hasChunk(absentX, chunk.z()), "Lighting loaded a neighboring chunk");
-            h.assertTrue(count(player) == 3, "Unloaded wall spent a torch");
-            h.succeed();
-        });
     }
 
     private static void separatePassage(GameTestHelper h) {
@@ -220,7 +298,7 @@ final class HammerLightingGameTests {
         BlockPos min = c.offset(-1, -1, -2);
         BlockPos max = c.offset(11, 4, 2);
         fill(player, min, max, Blocks.STONE);
-        afterLighting(h, min, max)
+        afterLighting(h, pendingLighting(h, min, max))
                 .thenExecute(() -> {
                     swing(player, c, Direction.WEST, Direction.NORTH);
                     swing(player, c.east(5), Direction.WEST, Direction.NORTH);
