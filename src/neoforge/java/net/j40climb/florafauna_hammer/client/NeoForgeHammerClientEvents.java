@@ -22,7 +22,11 @@ public final class NeoForgeHammerClientEvents {
     }
 
     @SubscribeEvent
+    //? if <26.4 {
     public static void layers(RegisterGuiLayersEvent event) {
+    //?} else {
+    /*public static void layers(RegisterHudLayersEvent event) {
+    *///?}
         event.registerBelowAll(Identifier.fromNamespaceAndPath(HammerMod.MOD_ID, "ore_echoes"), SeismicScanEffects::drawMarkers);
     }
 

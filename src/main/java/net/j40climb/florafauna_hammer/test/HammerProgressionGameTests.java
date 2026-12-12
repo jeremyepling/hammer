@@ -65,9 +65,20 @@ final class HammerProgressionGameTests {
         try {
             player.setGameMode(GameType.SURVIVAL);
             var source = server.createCommandSourceStack().withEntity(player);
-            var dispatcher = server.getCommands().getDispatcher();
             String input = "give @s hammer:";
-            var completions = dispatcher.getCompletionSuggestions(dispatcher.parse(input, source))
+            //? if <26.4 {
+            var dispatcher = server.getCommands().getDispatcher();
+            var suggestions = dispatcher.getCompletionSuggestions(dispatcher.parse(input, source));
+            //?} else {
+            /*var context = new net.minecraft.commands.ServerPlayerSuggestionContext(player) {
+                @Override
+                public net.minecraft.server.permissions.PermissionSet permissions() {
+                    return source.permissions();
+                }
+            };
+            var suggestions = server.getCommands().suggestionBox().parse(input, context).computeSuggestions();
+            *///?}
+            var completions = suggestions
                     .orTimeout(5, TimeUnit.SECONDS).join().getList().stream()
                     .map(suggestion -> suggestion.apply(input)).toList();
             var fortune = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
