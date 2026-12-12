@@ -46,7 +46,7 @@ try {
         if ((Get-FileHash -LiteralPath (Join-Path $copy 'level.dat')).Hash -ne $hash) {
             throw 'Source save changed during the copy.'
         }
-        Set-Content -LiteralPath (Join-Path $gameDir '.florafauna-playtest') -Value $Scenario
+        Set-Content -LiteralPath (Join-Path $gameDir '.hammer-playtest') -Value $Scenario
         $optionsVersion = switch ($Target) {
             '1.21.1' { 3955 }
             '26.1.2' { 4790 }

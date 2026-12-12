@@ -1,4 +1,4 @@
-group = 'net.j40climb.florafauna_hammer'
+group = 'net.j40climb.hammer'
 version = mod_version
 base.archivesName = "${mod_id}-${minecraft_version}-${loader}"
 java.toolchain.languageVersion = JavaLanguageVersion.of(minecraft_version == '1.21.1' ? 21 : 25)

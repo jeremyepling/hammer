@@ -11,10 +11,10 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "net.j40climb.florafauna_hammer.FabricHammer"
+      "net.j40climb.hammer.FabricHammer"
     ],
     "client": [
-      "net.j40climb.florafauna_hammer.setup.ClientSetup"
+      "net.j40climb.hammer.setup.ClientSetup"
     ]
   },
   "mixins": [
@@ -31,8 +31,5 @@
     "fabric-api": ">=${fabric_api_version}",
     "minecraft": "${minecraft_version}",
     "java": ">=25"
-  },
-  "breaks": {
-    "florafauna": "<0.0.2"
   }
 }

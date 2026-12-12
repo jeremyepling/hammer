@@ -5,7 +5,7 @@
   "name": "Hammer client playtests",
   "environment": "client",
   "entrypoints": {
-    "client": ["net.j40climb.florafauna_hammer.playtest.FabricHammerPlaytest"]
+    "client": ["net.j40climb.hammer.playtest.FabricHammerPlaytest"]
   },
   "depends": { "hammer": "*" }
 }

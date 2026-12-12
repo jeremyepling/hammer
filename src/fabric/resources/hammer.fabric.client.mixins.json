@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "net.j40climb.florafauna_hammer.mixin.client",
+  "package": "net.j40climb.hammer.mixin.client",
   "compatibilityLevel": "JAVA_25",
   "client": [
     "HammerClientMiningMixin",
