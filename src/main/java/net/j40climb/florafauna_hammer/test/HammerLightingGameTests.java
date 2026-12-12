@@ -294,7 +294,11 @@ final class HammerLightingGameTests {
     private static void spacing(GameTestHelper h) {
         ServerPlayer player = equipped(h, MiningShape.WALKABLE_TUNNEL);
         player.setGameMode(GameType.CREATIVE);
-        BlockPos c = h.absolutePos(new BlockPos(2, 12, 6));
+        // Both swings run in one tick. Keep their ten cells in the same light queue
+        // so the second cut cannot finish lighting before the first one.
+        BlockPos start = h.absolutePos(new BlockPos(1, 12, 6));
+        int cellsInChunk = ChunkPos.containing(start).getMaxBlockX() - start.getX() + 1;
+        BlockPos c = cellsInChunk >= 10 ? start : start.east(cellsInChunk);
         BlockPos min = c.offset(-1, -1, -2);
         BlockPos max = c.offset(11, 4, 2);
         fill(player, min, max, Blocks.STONE);
