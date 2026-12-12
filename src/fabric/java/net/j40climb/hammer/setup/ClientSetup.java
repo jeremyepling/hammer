@@ -1,6 +1,7 @@
 package net.j40climb.hammer.setup;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.loader.api.FabricLoader;
 import net.j40climb.hammer.HammerMod;
 import net.j40climb.hammer.common.item.projectile.ThrownItemRenderer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -60,6 +61,7 @@ public final class ClientSetup implements net.fabricmc.api.ClientModInitializer 
             SeismicScanEffects.tick();
         });
         HudElementRegistry.addFirst(Identifier.fromNamespaceAndPath(HammerMod.MOD_ID, "ore_echoes"), SeismicScanEffects::drawMarkers);
+        FabricLoader.getInstance().getObjectShare().put(HammerMod.MOD_ID + ":tool_diagnostics", HammerDiagnostics.PROVIDER);
         FabricHammerOutlines.register();
     }
 }

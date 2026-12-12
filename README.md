@@ -95,3 +95,7 @@ Install the Hammer file matching your Minecraft version and loader on both the c
 Use Java 21 for Minecraft 1.21.1 and Java 25 for 26.1.2, 26.3 and 26.4. If you're on 26.1 or 26.1.1, update to 26.1.2 first. Back up older worlds before upgrading from a version that predates the `hammer` namespace.
 
 [Changelog](CHANGELOG.md) · [Developer guide](DEVELOPMENT.md)
+
+## Engineering context
+
+[Architecture](ARCHITECTURE.md) · [Integrations](INTEGRATIONS.md) · [Testing](docs/testing.md) · [Ecosystem](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/ARCHITECTURE.md)
