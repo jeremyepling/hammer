@@ -8,7 +8,6 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.j40climb.hammer.internal.toolkit.radial.RadialWedge;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -23,9 +22,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.j40climb.hammer.setup.ClientSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.util.FormattedCharSequence;
-import java.util.List;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
 import org.jspecify.annotations.Nullable;
@@ -33,19 +29,19 @@ import org.jspecify.annotations.Nullable;
 /** A focusable widget whose pointer target follows its annular sector. */
 final class RadialButton extends Button {
     private final RadialWedge wedge;
-    private final ItemStack icon;
+    private final WheelIcon icon;
     private final boolean compact;
     private final @Nullable Runnable alternate;
     private @Nullable Component caption;
     private boolean selected, favorite;
 
     RadialButton(RadialWedge wedge, int count, Component label,
-                 @Nullable Component caption, ItemStack icon, OnPress press, @Nullable Runnable alternate) {
+                 @Nullable Component caption, WheelIcon icon, OnPress press, @Nullable Runnable alternate) {
         super(wedge.labelX() - 8, wedge.labelY() - 8, 16, 16, label, press, DEFAULT_NARRATION);
         this.wedge = wedge;
         this.caption = caption;
         this.icon = icon;
-        compact = wedge.outer() < 95 && count >= 7 && !icon.isEmpty();
+        compact = wedge.outer() < 95 && count >= 7;
         this.alternate = alternate;
     }
 
@@ -89,43 +85,14 @@ final class RadialButton extends Button {
         isHovered = contains(mouseX, mouseY);
         int cx = wedge.cx(), cy = wedge.cy(), inner = wedge.inner(), outer = wedge.outer();
         boolean highlighted = active && (isHovered || isFocused());
-        int rim = !active ? 0xff514958 : selected ? 0xffffcc72 : highlighted ? 0xffdfb8ff : 0xff79678e;
-        int face = !active ? 0xed25232c : highlighted ? 0xf7563c6d : selected ? 0xf548374b : 0xee302836;
+        int rim = WheelContent.rim(active, selected, highlighted);
+        int face = WheelContent.face(active, selected, highlighted);
         var pose = new Matrix3x2f(gui.pose());
         var bounds = new ScreenRectangle(cx - outer, cy - outer, outer * 2, outer * 2).transformMaxBounds(pose);
         ClientSetup.submit(gui, new Sector(pose, bounds, cx, cy, inner, outer,
                 wedge.start(), wedge.end(), face, rim));
 
-        var font = Minecraft.getInstance().font;
-        int x = getX() + 8;
-        int width = wedge.labelWidth();
-        // A short unbroken name can extend past the conservative wrap width at the label radius.
-        String label = getMessage().getString();
-        int labelWidth = width;
-        if (!label.contains(" ") && font.width(label) <= width + 12) labelWidth = Math.max(width, font.width(label));
-        List<FormattedCharSequence> lines = compact ? List.of() : font.split(getMessage(), labelWidth);
-        var details = compact || caption == null ? List.<FormattedCharSequence>of() : font.split(caption, width);
-        int iconHeight = icon.isEmpty() ? 0 : 18;
-        int y = getY() + 8 - (iconHeight + (lines.size() + details.size()) * font.lineHeight) / 2;
-        if (!icon.isEmpty()) {
-            gui.item(icon, x - 8, y);
-            if (!active) {
-                // Draw a small closed padlock, also readable at compact GUI scales.
-                gui.fill(x + 4, y + 8, x + 10, y + 14, 0xff28232d);
-                gui.outline(x + 5, y + 5, 4, 6, 0xffc4bcca);
-                gui.fill(x + 4, y + 9, x + 10, y + 14, 0xffc4bcca);
-            }
-            if (favorite && active) gui.text(font, "★", x + 9, y, 0xffffd778);
-            y += iconHeight;
-        }
-        for (var line : lines) {
-            gui.centeredText(font, line, x, y, !active ? 0xff9d95a5 : selected ? 0xffffdfa5 : 0xfffaf3ff);
-            y += font.lineHeight;
-        }
-        for (var line : details) {
-            gui.centeredText(font, line, x, y, 0xffdbc6e9);
-            y += font.lineHeight;
-        }
+        WheelContent.draw(gui, wedge, icon, getMessage(), caption, compact, active, selected, favorite);
     }
 
     static void drawHub(GuiGraphicsExtractor gui, int cx, int cy, int radius, int face, int rim) {

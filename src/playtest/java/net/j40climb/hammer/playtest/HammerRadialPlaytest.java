@@ -105,17 +105,21 @@ final class HammerRadialPlaytest {
             key(mc, InputConstants.KEY_BACKSPACE);
             checkBothWheels(mc);
         });
-        t.client("Resize the disposable client to 680 by 480 at GUI scale two", mc -> {
-            mc.options.guiScale().set(2);
-            //? if <26.3 {
-            // The playtest guard blocks monitor changes. Resize only this GLFW window in place.
-            var window = mc.getWindow();
-            GLFW.glfwSetWindowSize(window.handle(), 680, 480);
-            //?} else {
-            /*mc.getWindow().setWindowed(680, 480);
-            *///?}
-            mc.resizeGui();
+        t.client("Resize the disposable client to 1280 by 720 at GUI scale two", mc -> resize(mc, 1280, 720));
+        t.awaitClient("Lay out the labeled wheels at 640 by 360", mc -> Playtest.screen(mc) instanceof HammerMenuScreen
+                && Playtest.screen(mc).width == 640 && Playtest.screen(mc).height == 360);
+        t.client("Keep the labeled choices on their own sides", HammerRadialPlaytest::checkBothWheels);
+        t.screenshot("hammer-wheels-wide");
+        t.client("Open Settings in the wide layout", mc -> select(mc, "settings"));
+        t.client("Verify the Back hub on the right", mc -> Playtest.require(
+                HammerPlaytest.button(mc, CommonComponents.GUI_BACK).getX() > Playtest.screen(mc).width / 2,
+                "Missing Settings hub on the right"));
+        t.screenshot("hammer-wheels-wide-settings");
+        t.client("Restore both labeled wheels before narrowing the screen", mc -> {
+            key(mc, InputConstants.KEY_BACKSPACE);
+            checkBothWheels(mc);
         });
+        t.client("Resize the disposable client to 680 by 480 at GUI scale two", mc -> resize(mc, 680, 480));
         t.awaitClient("Lay out both wheels on a narrow screen", mc -> Playtest.screen(mc) instanceof HammerMenuScreen
                 && Playtest.screen(mc).width <= 350 && Playtest.screen(mc).height >= 240);
         t.client("Keep all choices on their own side in the narrow layout", HammerRadialPlaytest::checkBothWheels);
@@ -123,6 +127,18 @@ final class HammerRadialPlaytest {
         t.client("Select Throw at narrow width", mc -> HammerPlaytest.click(mc, HammerPlaytest.button(mc, actionLabel(HammerAction.THROW))));
         t.awaitServer("Apply Throw from the narrow right wheel", p -> p.getMainHandItem().get(HammerRegistry.HAMMER_ACTION.get()) == HammerAction.THROW);
         releaseOver(t, "narrow layout", shapeLabel(MiningShape.SINGLE), MiningShape.BORE, HammerAction.THROW);
+    }
+
+    private static void resize(Minecraft mc, int width, int height) {
+        mc.options.guiScale().set(2);
+        //? if <26.3 {
+        // The playtest guard blocks monitor changes. Resize only this GLFW window in place.
+        var window = mc.getWindow();
+        GLFW.glfwSetWindowSize(window.handle(), width, height);
+        //?} else {
+        /*mc.getWindow().setWindowed(width, height);
+        *///?}
+        mc.resizeGui();
     }
 
     private static void releaseOver(Playtest t, String gesture, Component hovered, MiningShape shape, HammerAction action) {

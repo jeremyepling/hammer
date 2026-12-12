@@ -7,29 +7,25 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
-
-import java.util.List;
 
 /** A focusable widget whose pointer target follows its annular sector. */
 final class RadialButton extends Button {
     private final RadialWedge wedge;
-    private final ItemStack icon;
+    private final WheelIcon icon;
     private final boolean compact;
     private final @Nullable Runnable alternate;
     private @Nullable Component caption;
     private boolean selected, favorite;
 
     RadialButton(RadialWedge wedge, int count, Component label,
-                 @Nullable Component caption, ItemStack icon, OnPress press, @Nullable Runnable alternate) {
+                 @Nullable Component caption, WheelIcon icon, OnPress press, @Nullable Runnable alternate) {
         super(wedge.labelX() - 8, wedge.labelY() - 8, 16, 16, label, press, DEFAULT_NARRATION);
         this.wedge = wedge;
         this.caption = caption;
         this.icon = icon;
-        compact = wedge.outer() < 95 && count >= 7 && !icon.isEmpty();
+        compact = wedge.outer() < 95 && count >= 7;
         this.alternate = alternate;
     }
 
@@ -72,40 +68,11 @@ final class RadialButton extends Button {
         isHovered = contains(mouseX, mouseY);
         int cx = wedge.cx(), cy = wedge.cy(), inner = wedge.inner(), outer = wedge.outer();
         boolean highlighted = active && (isHovered || isFocused());
-        int rim = !active ? 0xff514958 : selected ? 0xffffcc72 : highlighted ? 0xffdfb8ff : 0xff79678e;
-        int face = !active ? 0xed25232c : highlighted ? 0xf7563c6d : selected ? 0xf548374b : 0xee302836;
+        int rim = WheelContent.rim(active, selected, highlighted);
+        int face = WheelContent.face(active, selected, highlighted);
         drawSector(gui, cx, cy, inner, outer, wedge.start(), wedge.end(), face, rim);
 
-        var font = Minecraft.getInstance().font;
-        int x = getX() + 8;
-        int width = wedge.labelWidth();
-        // A short unbroken name can extend past the conservative wrap width at the label radius.
-        String label = getMessage().getString();
-        int labelWidth = width;
-        if (!label.contains(" ") && font.width(label) <= width + 12) labelWidth = Math.max(width, font.width(label));
-        List<FormattedCharSequence> lines = compact ? List.of() : font.split(getMessage(), labelWidth);
-        var details = compact || caption == null ? List.<FormattedCharSequence>of() : font.split(caption, width);
-        int iconHeight = icon.isEmpty() ? 0 : 18;
-        int y = getY() + 8 - (iconHeight + (lines.size() + details.size()) * font.lineHeight) / 2;
-        if (!icon.isEmpty()) {
-            gui.renderItem(icon, x - 8, y);
-            if (!active) {
-                // Draw a small closed padlock, also readable at compact GUI scales.
-                gui.fill(x + 4, y + 8, x + 10, y + 14, 0xff28232d);
-                gui.renderOutline(x + 5, y + 5, 4, 6, 0xffc4bcca);
-                gui.fill(x + 4, y + 9, x + 10, y + 14, 0xffc4bcca);
-            }
-            if (favorite && active) gui.drawString(font, "★", x + 9, y, 0xffffd778);
-            y += iconHeight;
-        }
-        for (var line : lines) {
-            gui.drawCenteredString(font, line, x, y, !active ? 0xff9d95a5 : selected ? 0xffffdfa5 : 0xfffaf3ff);
-            y += font.lineHeight;
-        }
-        for (var line : details) {
-            gui.drawCenteredString(font, line, x, y, 0xffdbc6e9);
-            y += font.lineHeight;
-        }
+        WheelContent.draw(gui, wedge, icon, getMessage(), caption, compact, active, selected, favorite);
     }
 
     static void drawHub(GuiGraphics gui, int cx, int cy, int radius, int face, int rim) {

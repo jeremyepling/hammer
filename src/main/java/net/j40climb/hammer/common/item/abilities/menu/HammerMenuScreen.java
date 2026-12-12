@@ -35,9 +35,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 //?}
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 //? if <26.3 {
 import org.lwjgl.glfw.GLFW;
 //?} else {
@@ -106,10 +104,10 @@ public final class HammerMenuScreen extends Screen {
             details.put(slice, Component.translatable("mining_shape.hammer." + shape.getSerializedName()));
             if (!stage.allows(shape)) hints.put(slice, requires(HammerStage.required(shape)));
         }
-        addRenderableWidget(new HubButton(leftRing, CommonComponents.GUI_DONE, tool, ignored -> onClose()));
+        addRenderableWidget(new HubButton(leftRing, CommonComponents.GUI_DONE, ignored -> onClose()));
         if (settingsOpen) {
             var earned = HammerEnchantments.unlocks(tool);
-            var drops = setting("enchantment", Items.ENCHANTED_BOOK, () -> config.fortune()
+            var drops = setting("enchantment", WheelIcon.ENCHANTMENT, () -> config.fortune()
                     ? "enchantment.fortune." + earned.fortune()
                     : config.silkTouch() ? "enchantment.silk_touch" : "enchantment.normal", earned::nextDrops);
             drops.active = earned.fortune() > 0 || earned.silk();
@@ -117,18 +115,18 @@ public final class HammerMenuScreen extends Screen {
                 details.put(drops, label(!drops.active ? "drops_locked" : earned.silk() ? "fortune_locked" : "silk_locked"));
                 hints.put(drops, label("enchant_hint"));
             }
-            var speed = setting("mining_speed", Items.GOLDEN_PICKAXE, () -> config.miningSpeed() == MiningSpeed.EFFICIENCY
+            var speed = setting("mining_speed", WheelIcon.MINING_SPEED, () -> config.miningSpeed() == MiningSpeed.EFFICIENCY
                     ? "speed.efficiency." + earned.efficiency() : "speed." + config.miningSpeed().getSerializedName(), earned::nextSpeed);
             speed.active = earned.efficiency() > 0;
             if (!earned.allowsSpeed(MiningSpeed.INSTABREAK)) details.put(speed, label("speed_locked"));
             if (!speed.active) hints.put(speed, label("efficiency_locked"));
-            var vein = setting("vein_matching", Items.RAW_IRON, () -> config.exactVein() ? "vein.exact" : "vein.same_ore",
+            var vein = setting("vein_matching", WheelIcon.VEIN_MATCHING, () -> config.exactVein() ? "vein.exact" : "vein.same_ore",
                     ToolConfig::withToggledVeinMatching);
             if (stage == HammerStage.FORGED) {
                 vein.active = false;
                 details.put(vein, requires(HammerStage.RESONANT));
             }
-            setting("tunnel_lighting", Items.TORCH, () -> config.tunnelLighting() ? "lighting.on" : "lighting.off",
+            setting("tunnel_lighting", WheelIcon.TUNNEL_LIGHTING, () -> config.tunnelLighting() ? "lighting.on" : "lighting.off",
                     ToolConfig::withToggledTunnelLighting);
         } else {
             for (var choice : HammerAction.values()) {
@@ -145,7 +143,7 @@ public final class HammerMenuScreen extends Screen {
             }
         }
         rightHub = addRenderableWidget(new HubButton(rightRing, settingsOpen ? CommonComponents.GUI_BACK : label("settings"),
-                new ItemStack(settingsOpen ? Items.COMPASS : Items.COMPARATOR), ignored -> toggleSettings()));
+                ignored -> toggleSettings()));
         rightHub.active = config != null && (!settingsOpen || action != null);
     }
 
@@ -155,11 +153,11 @@ public final class HammerMenuScreen extends Screen {
         if (keyboardNavigation) setFocused(rightWheel.getFirst());
     }
 
-    private RadialButton wedge(List<RadialButton> wheel, int count, Component label, Component caption, Item icon,
+    private RadialButton wedge(List<RadialButton> wheel, int count, Component label, Component caption, WheelIcon icon,
                                Button.OnPress select, Runnable alternate) {
         var ring = wheel == leftWheel ? leftRing : rightRing;
         var slice = new RadialButton(ring.wedge(wheel.size(), count), count,
-                label, caption, new ItemStack(icon), select, alternate);
+                label, caption, icon, select, alternate);
         wheel.add(addRenderableWidget(slice));
         return slice;
     }
@@ -182,7 +180,7 @@ public final class HammerMenuScreen extends Screen {
         ClientSetup.sendToServer(new SelectHammerActionPayload(slot, choice));
     }
 
-    private RadialButton setting(String name, Item icon, Supplier<String> value, UnaryOperator<ToolConfig> change) {
+    private RadialButton setting(String name, WheelIcon icon, Supplier<String> value, UnaryOperator<ToolConfig> change) {
         return wedge(rightWheel, 4, Component.translatable(CONFIG + value.get()), Component.translatable(CONFIG + name), icon, button -> {
             config = change.apply(config);
             button.setMessage(Component.translatable(CONFIG + value.get()));
@@ -190,35 +188,31 @@ public final class HammerMenuScreen extends Screen {
         }, null);
     }
 
-    private static Item shapeIcon(MiningShape shape) {
+    private static WheelIcon shapeIcon(MiningShape shape) {
         return switch (shape) {
-            case SINGLE -> Items.STONE;
-            case FLAT_3X3 -> Items.STONE_BRICKS;
-            case FLAT_5X5 -> Items.DEEPSLATE_BRICKS;
-            case FLAT_7X7 -> Items.POLISHED_BLACKSTONE_BRICKS;
-            case WALKABLE_TUNNEL -> Items.LEATHER_BOOTS;
-            case LARGE_TUNNEL -> Items.MINECART;
-            case BORE -> Items.IRON_PICKAXE;
-            case SHAPELESS -> Items.DIAMOND_ORE;
-            case TUNNEL_UP -> Items.QUARTZ_STAIRS;
-            case TUNNEL_DOWN -> Items.DEEPSLATE_BRICK_STAIRS;
+            case SINGLE -> WheelIcon.SINGLE;
+            case FLAT_3X3 -> WheelIcon.FLAT_3X3;
+            case FLAT_5X5 -> WheelIcon.FLAT_5X5;
+            case FLAT_7X7 -> WheelIcon.FLAT_7X7;
+            case WALKABLE_TUNNEL -> WheelIcon.WALKABLE_TUNNEL;
+            case LARGE_TUNNEL -> WheelIcon.LARGE_TUNNEL;
+            case BORE -> WheelIcon.BORE;
+            case SHAPELESS -> WheelIcon.VEIN;
+            case TUNNEL_UP -> WheelIcon.STAIRS_UP;
+            case TUNNEL_DOWN -> WheelIcon.STAIRS_DOWN;
         };
     }
 
-    private Item actionIcon(HammerAction choice) {
+    private static WheelIcon actionIcon(HammerAction choice) {
         return switch (choice) {
-            case AUTO -> Items.COMPASS;
-            case STRIP -> Items.IRON_AXE;
-            case PATH -> Items.IRON_SHOVEL;
-            case TILL -> Items.IRON_HOE;
-            case THROW -> tool.getItem();
-            //? if <26.3 {
-            case LIGHTNING -> Items.LIGHTNING_ROD;
-            //?} else {
-            /*case LIGHTNING -> Items.LIGHTNING_ROD.weathering().unaffected();
-            *///?}
-            case TELEPORT -> Items.ENDER_PEARL;
-            case SCAN -> Items.ECHO_SHARD;
+            case AUTO -> WheelIcon.AUTO;
+            case STRIP -> WheelIcon.STRIP;
+            case PATH -> WheelIcon.PATH;
+            case TILL -> WheelIcon.TILL;
+            case THROW -> WheelIcon.THROW;
+            case LIGHTNING -> WheelIcon.LIGHTNING;
+            case TELEPORT -> WheelIcon.TELEPORT;
+            case SCAN -> WheelIcon.SCAN;
         };
     }
 
@@ -264,37 +258,35 @@ public final class HammerMenuScreen extends Screen {
         int leftX = leftRing.cx(), rightX = rightRing.cx(), cy = leftRing.cy(), outer = leftRing.outer();
         int headingY = cy - outer - 25;
         int detailY = cy + outer + 7;
-        if (isHammer(tool)) g.centeredText(font, stage.label(), width / 2, headingY - 10, 0xfff4e9ff);
+        if (isHammer(tool)) g.centeredText(font, stage.label(), width / 2, headingY - 10, 0xfffafafa);
         g.centeredText(font, label("mining"), leftX, headingY, 0xffffe1aa);
         g.centeredText(font, label(settingsOpen ? "settings" : "abilities"), rightX, headingY, 0xffffe1aa);
         if (mining != null) {
             g.centeredText(font, shortShape(mining.shape()), leftX, headingY + 11, 0xffffd17e);
             var pointed = pointedWedge(leftWheel, mouseX, mouseY);
             if (pointed != null) {
-                g.centeredText(font, details.get(pointed), leftX, detailY, 0xfffbf0ff);
+                g.centeredText(font, details.get(pointed), leftX, detailY, 0xfffafafa);
             }
-            g.centeredText(font, hints.getOrDefault(pointed, label("favorites_hint")), leftX, detailY + 12, 0xffe1cbe9);
+            g.centeredText(font, hints.getOrDefault(pointed, label("favorites_hint")), leftX, detailY + 12, 0xffdedede);
         }
         if (!settingsOpen && action != null) g.centeredText(font, action.label(), rightX, headingY + 11, 0xffffd17e);
         var pointed = pointedWedge(rightWheel, mouseX, mouseY);
         var release = Component.translatable(MENU + "release_hint", HammerKey.CYCLE_MINING_MODE.mapping().getTranslatedKeyMessage());
-        g.centeredText(font, hints.getOrDefault(pointed, release), rightX, detailY + 12, 0xffe1cbe9);
+        g.centeredText(font, hints.getOrDefault(pointed, release), rightX, detailY + 12, 0xffdedede);
         Component detail = details.get(pointed);
         if (detail == null && !settingsOpen && isHammer(tool)) {
             detail = label(stage == HammerStage.TEMPEST ? "slam" : "slam_locked");
         }
-        if (detail != null) g.centeredText(font, detail, rightX, detailY, 0xfffbf0ff);
+        if (detail != null) g.centeredText(font, detail, rightX, detailY, 0xfffafafa);
     }
 
     private final class HubButton extends Button {
         private final RadialWheel ring;
-        private final ItemStack icon;
 
-        HubButton(RadialWheel ring, Component label, ItemStack icon, OnPress press) {
+        HubButton(RadialWheel ring, Component label, OnPress press) {
             super(ring.cx() - ring.inner(), ring.cy() - ring.inner(), 2 * ring.inner(), 2 * ring.inner(),
                     label, press, DEFAULT_NARRATION);
             this.ring = ring;
-            this.icon = icon;
         }
 
         @Override
@@ -317,10 +309,32 @@ public final class HammerMenuScreen extends Screen {
             int mouseX = g.mouseX(), mouseY = g.mouseY();
         *///?}
             int centerX = ring.cx(), cy = ring.cy(), radius = ring.inner() - 2;
-            int edge = isMouseOver(mouseX, mouseY) || isFocused() ? 0xffffdf94 : 0xffa88c69;
-            RadialButton.drawHub(g, centerX, cy, radius, 0xff251d2d, edge);
-            g.item(icon, centerX - 8, cy - 12);
-            g.centeredText(font, getMessage(), centerX, cy + 7, 0xfff8e7cf);
+            boolean highlighted = isMouseOver(mouseX, mouseY) || isFocused();
+            RadialButton.drawHub(g, centerX, cy, radius, highlighted ? 0xff404040 : 0xff232323,
+                    highlighted ? 0xffd0d0d0 : 0xff797979);
+            int size = WheelContent.iconSize(ring.outer());
+            int textWidth = font.width(getMessage());
+            // Leave room for the circular rim below the icon. The button retains its narration.
+            boolean showLabel = textWidth <= 2 * radius - 12;
+            WheelContent.push(g, centerX, cy - size / 2 - (showLabel ? 6 : 0), size / 16f);
+            if (ring == rightRing) {
+                (settingsOpen ? WheelIcon.BACK : WheelIcon.SETTINGS).draw(g, -8, 0);
+            } else if (isHammer(tool)) {
+                WheelIcon hammer = switch (stage) {
+                    case FORGED -> WheelIcon.FORGED;
+                    case RESONANT -> WheelIcon.RESONANT;
+                    case TEMPEST -> WheelIcon.TEMPEST;
+                };
+                hammer.draw(g, -8, 0);
+            } else {
+                g.item(tool, -8, 0);
+            }
+            WheelContent.pop(g);
+            if (!showLabel) return;
+            float scale = ring.outer() >= 120 && textWidth * 1.25f <= 2 * radius - 12 ? 1.25f : 1;
+            WheelContent.push(g, centerX, cy + size / 2 - 3, scale);
+            g.centeredText(font, getMessage(), 0, 0, 0xfffafafa);
+            WheelContent.pop(g);
         }
     }
 
