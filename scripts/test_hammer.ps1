@@ -3,14 +3,25 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string]$SourceWorld,
-    [ValidateSet('hammer','stair-outline','powers','radial','progression','throw-input')][string]$Scenario = 'hammer',
+    [ValidateSet('hammer','stair-outline','powers','radial','shared-wheels','progression','throw-input')][string]$Scenario = 'hammer',
     [switch]$Offline,
     [ValidateSet('1.21.1','26.1.2','26.3','26.4')][string]$Target = '26.1.2',
-    [ValidateSet('neoforge','fabric')][string]$Loader = 'neoforge'
+    [ValidateSet('neoforge','fabric')][string]$Loader = 'neoforge',
+    [string]$WorkshopJar,
+    [string[]]$ExtraModJar = @()
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $checkout = Split-Path $PSScriptRoot -Parent
+if ($Scenario -eq 'shared-wheels' -and !$WorkshopJar) {
+    throw 'The shared-wheels scenario requires -WorkshopJar for the selected Minecraft version and loader.'
+}
+$mods = foreach ($path in (@($WorkshopJar) + $ExtraModJar)) {
+    if (!$path) { continue }
+    $file = Get-Item -LiteralPath $path
+    if ($file.PSIsContainer -or $file.Extension -ne '.jar') { throw "Expected a mod jar: $path" }
+    $file
+}
 $world = (Resolve-Path -LiteralPath $SourceWorld).Path
 $level = Join-Path $world 'level.dat'
 if (!(Test-Path -LiteralPath $level -PathType Leaf)) { throw "Missing level.dat in $world" }
@@ -57,6 +68,14 @@ try {
         if ($Scenario -eq 'radial') { $gameOptions += 'key_key.hammer.cycle_mining_mode:key.keyboard.v' }
         $gameOptions | Set-Content -LiteralPath (Join-Path $gameDir 'options.txt')
     } finally { if ($lock) { $lock.Dispose() } }
+
+    if ($mods) {
+        $modDir = [IO.Directory]::CreateDirectory((Join-Path $gameDir 'mods'))
+        foreach ($mod in $mods) {
+            $mod.CopyTo((Join-Path $modDir.FullName $mod.Name)) | Out-Null
+            Write-Host "Testing with $($mod.FullName)"
+        }
+    }
 
     $phases = if ($Scenario -in 'hammer', 'progression') { 1, 2 } else { 1 }
     foreach ($phase in $phases) {

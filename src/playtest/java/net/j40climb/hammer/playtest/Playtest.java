@@ -84,6 +84,7 @@ public final class Playtest {
         if ("stair-outline".equals(scenario)) HammerStairOutlinePlaytest.steps(this);
         else if ("progression".equals(scenario)) HammerProgressionPlaytest.steps(this, phase);
         else if ("radial".equals(scenario)) HammerRadialPlaytest.steps(this);
+        else if ("shared-wheels".equals(scenario)) SharedWheelsPlaytest.steps(this);
         else if ("powers".equals(scenario)) HammerPowerPlaytest.steps(this);
         else if ("throw-input".equals(scenario)) ChargedHammerPlaytest.rightClickSteps(this);
         else HammerPlaytest.steps(this, phase);

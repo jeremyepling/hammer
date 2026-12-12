@@ -296,8 +296,11 @@ public final class HammerPlaytest {
     }
 
     static void releaseWheel(Minecraft mc) {
-        var mapped = ClientSetup.boundKey(HammerKey.CYCLE_MINING_MODE.mapping());
         Playtest.require(Playtest.screen(mc) instanceof HammerMenuScreen, "Hammer wheel closed before releasing the bound key");
+        releaseWheel(mc, ClientSetup.boundKey(HammerKey.CYCLE_MINING_MODE.mapping()));
+    }
+
+    static void releaseWheel(Minecraft mc, InputConstants.Key mapped) {
         // A screen receives the physical key-up even when opening it cleared the game's key mappings.
         //? if >=26.1 {
         Playtest.require(Playtest.screen(mc).keyReleased(Playtest.keyEvent(mapped.getValue())), "Wheel ignored the mapped release");
@@ -339,7 +342,7 @@ public final class HammerPlaytest {
         return Playtest.screen(mc).children().stream()
                 .filter(Button.class::isInstance).map(Button.class::cast)
                 .filter(button -> button.getMessage().getString().equals(expected))
-                .findFirst().orElseThrow(() -> new AssertionError("Missing Hammer menu choice: " + expected));
+                .findFirst().orElseThrow(() -> new AssertionError("Missing menu choice: " + expected));
     }
 
     private static boolean aimedAt(Minecraft mc, BlockPos center, Direction face) {
