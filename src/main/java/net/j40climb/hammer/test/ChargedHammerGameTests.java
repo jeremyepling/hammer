@@ -15,6 +15,7 @@ import net.j40climb.hammer.setup.HammerRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -30,6 +31,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -70,6 +72,7 @@ final class ChargedHammerGameTests {
         for (boolean exact : new boolean[]{false, true}) {
             var p = player(h, false);
             var hammer = p.getMainHandItem();
+            hammer.enchant(p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
             UpdateToolConfigPayload.applyToHeldItem(p, new ToolConfig(false, true, MiningSpeed.STANDARD, exact));
             hammer.set(HammerRegistry.MULTI_BLOCK_MINING.get(), new MiningModeData(MiningShape.SINGLE, 0, 2, true));
             var selected = new ItemStack(Items.STICK, 5);
@@ -162,6 +165,7 @@ final class ChargedHammerGameTests {
         p.setXRot(0);
         var hammer = p.getMainHandItem();
         hammer.set(DataComponents.CUSTOM_NAME, Component.literal("Returning Vein Hammer"));
+        hammer.enchant(p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
         UpdateToolConfigPayload.applyToHeldItem(p, new ToolConfig(false, true, MiningSpeed.STANDARD));
         var expected = hammer.copy();
         expected.set(HammerRegistry.HAMMER_CHARGE.get(), HammerStage.RESONANT.capacity() - 2);

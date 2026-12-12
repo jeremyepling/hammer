@@ -12,6 +12,7 @@ import net.j40climb.hammer.common.item.abilities.networking.UpdateToolConfigPayl
 import net.j40climb.hammer.common.item.hammer.HammerStage;
 import net.j40climb.hammer.setup.HammerRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -218,6 +220,11 @@ final class HammerMiningGameTests {
         ServerPlayer player = player(h, MiningShape.FLAT_3X3);
         player.setGameMode(GameType.SURVIVAL);
         player.setOnGround(true);
+        var enchantments = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var hammer = player.getMainHandItem();
+        hammer.enchant(enchantments.getOrThrow(Enchantments.FORTUNE), 3);
+        hammer.enchant(enchantments.getOrThrow(Enchantments.SILK_TOUCH), 1);
+        hammer.enchant(enchantments.getOrThrow(Enchantments.EFFICIENCY), 5);
         for (boolean silk : new boolean[]{false, true}) {
             var center = h.absolutePos(new BlockPos(silk ? 14 : 5, 10, 5));
             UpdateToolConfigPayload.applyToHeldItem(player, new ToolConfig(!silk, silk, MiningSpeed.INSTABREAK));

@@ -1,13 +1,14 @@
 package net.j40climb.hammer.common.item.abilities.data;
 
 import com.google.gson.JsonObject;
+import net.j40climb.hammer.common.item.hammer.HammerEnchantments.Unlocks;
+import net.j40climb.hammer.common.item.hammer.HammerStage;
 import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -17,7 +18,7 @@ class HammerConfigTest {
     @Test
     void newHammerDefaults() {
         assertEquals(new MiningModeData(MiningShape.SINGLE, 0, 64, true), MiningModeData.DEFAULT);
-        assertEquals(new ToolConfig(true, false, MiningSpeed.EFFICIENCY), ToolConfig.DEFAULT);
+        assertEquals(new ToolConfig(false, false, MiningSpeed.STANDARD), ToolConfig.DEFAULT);
     }
 
     @Test
@@ -98,7 +99,9 @@ class HammerConfigTest {
         var fortune = new ToolConfig(true, false, speed);
         var silk = new ToolConfig(false, true, speed);
         assertEquals(silk, fortune.withToggledEnchantment());
-        assertEquals(fortune, silk.withToggledEnchantment());
+        var normal = new ToolConfig(false, false, speed);
+        assertEquals(normal, silk.withToggledEnchantment());
+        assertEquals(fortune, normal.withToggledEnchantment());
     }
 
     @ParameterizedTest
@@ -112,8 +115,35 @@ class HammerConfigTest {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {false, true})
-    void bothOrNeitherEnchantmentIsRejected(boolean enabled) {
-        assertThrows(IllegalArgumentException.class, () -> new ToolConfig(enabled, enabled, MiningSpeed.STANDARD));
+    @EnumSource(HammerStage.class)
+    void wheelSkipsUnearnedEffectsAndEnforcesBothInstabreakGates(HammerStage stage) {
+        var normal = ToolConfig.DEFAULT;
+        var fast = normal.withMiningSpeed(MiningSpeed.EFFICIENCY);
+        var instant = normal.withMiningSpeed(MiningSpeed.INSTABREAK);
+        for (int level = 0; level <= 5; level++) {
+            var earned = new Unlocks(0, false, level, stage);
+            assertEquals(normal, earned.nextDrops(normal));
+            assertEquals(level > 0 ? fast : normal, earned.nextSpeed(normal));
+            boolean max = stage == HammerStage.TEMPEST && level == 5;
+            assertEquals(max, earned.allows(instant));
+            assertEquals(max ? instant : normal, earned.nextSpeed(fast));
+        }
+    }
+
+    @Test
+    void singleEarnedDropEffectCyclesBackToNormal() {
+        var normal = ToolConfig.DEFAULT.withToggledTunnelLighting();
+        for (var only : new Unlocks[]{new Unlocks(1, false, 0, HammerStage.FORGED),
+                new Unlocks(0, true, 0, HammerStage.FORGED)}) {
+            var active = only.nextDrops(normal);
+            assertEquals(only.silk(), active.silkTouch());
+            assertEquals(!only.silk(), active.fortune());
+            assertEquals(normal, only.nextDrops(active));
+        }
+    }
+
+    @Test
+    void cannotSelectBothDropEffects() {
+        assertThrows(IllegalArgumentException.class, () -> new ToolConfig(true, true, MiningSpeed.STANDARD));
     }
 }

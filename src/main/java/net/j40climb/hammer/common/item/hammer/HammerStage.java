@@ -59,12 +59,7 @@ public enum HammerStage implements StringRepresentable {
 
     /** Create a fully initialized stack when the world's dynamic enchantment registry is available. */
     public ItemStack createStack(net.minecraft.core.HolderLookup.Provider registries) {
-        var stack = createStack();
-        //? if <26.1 {
-        /*stack.enchant(registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE), 3);
-        *///?}
-        return stack;
+        return createStack();
     }
 
     public static HammerStage required(MiningShape shape) {

@@ -10,7 +10,7 @@ One unbreakable multi-tool takes you from your first branch mine to a full under
 
 ## Dig your first tunnel
 
-Your **Forged Hammer** starts with **Fortune III** and **Efficiency**.
+Your **Forged Hammer** starts unbreakable and unenchanted, with normal drops and Standard speed.
 
 1. Hold **C** and click **Walkable** on the left wheel. Click the center of the right wheel, turn on **Auto torches** and release **C**.
 2. Aim at the bottom block of a wall. **Violet** outlines preview the cut. **Orange** marks faces touching lava.
@@ -29,19 +29,28 @@ On the way home, keep those torches on your left.
 
 **Back at the base?** Pair **3×3** with **Till** and right-click to prepare a field. Use the same shape to **Strip** logs or turn grass into a **Path**. **Auto** picks the tool action for you and falls back to a throw when there's nothing to use or change.
 
+## One Hammer, two kinds of loot
+
+Want extra diamonds today and intact ore blocks for a build tomorrow? Enchant your Hammer at an **enchanting table** or use **enchanted books at an anvil**. Add the other drop enchantment with a book, then hold **C** and open **Settings** in the center of the right wheel.
+
+- **Enchantment** cycles through Normal, your earned **Fortune I–III** and **Silk Touch**. Only one drop effect applies at a time, including on charged throws.
+- **Mining Speed** switches between Standard and your earned **Efficiency I–V**. A **Tempest Hammer with Efficiency V** also unlocks **Instabreak**.
+
+The wheel skips effects you haven't earned. Switching an effect off keeps it for later. A grindstone removes even the enchantments you've switched off. The Hammer never wears out, so it doesn't accept Mending or Unbreaking.
+
 ## Find ore and bring it home
 
 Upgrade to a **Resonant Hammer** to unlock **5×5**, **7×7**, **Large**, **Vein** and charged ore strikes. Pair a strike with **Seismic Scan** to reach ore high in a cave wall.
 
 1. **Find a deposit.** Select **Seismic Scan** on the right wheel and right-click while standing on the ground. The scan marks up to 24 deposits within 24 blocks. Only you see the markers, and they fade after five seconds.
-2. **Expose one block.** Dig toward a marker. Pick **Fortune III** for extra drops or **Silk Touch** to bring the blocks home.
+2. **Expose one block.** Dig toward a marker. If you’ve earned **Silk Touch**, select it to bring the ore blocks home.
 3. **Bring back the vein.** Select **Throw**, aim at the exposed ore and hold right-click until **Ore strike ready** appears. Release to mine connected ore from a distance. The Hammer returns the drops to your inventory. Overflow lands at your feet and XP stays at the vein.
 
 Tap right-click for a free quick throw at any tier. A charged strike costs **1 charge per ore block mined**. Misses are free. Each scan costs **16 charge**, even if it finds nothing, and takes eight seconds to cool down.
 
 ## Unleash the Tempest
 
-The **Tempest Hammer** unlocks **Instabreak**, the fastest mining setting. Hard blocks can still take a few swings. You also gain three abilities.
+The **Tempest Hammer** adds three abilities. Pair it with **Efficiency V** for the fastest mining setting, **Instabreak**. Hard blocks can still take a few swings.
 
 - **Lightning** calls down a bolt where you aim.
 - **Kinetic Ground Slam** sends nearby hostile mobs flying without damaging your build. Right-click in midair and keep the Hammer equipped until you land. It costs 12 charge, has a five-second cooldown and cushions only two blocks of fall distance.

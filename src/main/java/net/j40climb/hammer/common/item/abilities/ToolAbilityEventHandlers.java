@@ -3,6 +3,9 @@ package net.j40climb.hammer.common.item.abilities;
 import net.j40climb.hammer.HammerMod;
 import net.j40climb.hammer.common.item.abilities.data.ToolConfig;
 import net.j40climb.hammer.common.item.hammer.HammerStage;
+import net.j40climb.hammer.common.item.abilities.data.MiningSpeed;
+import net.j40climb.hammer.common.item.hammer.HammerEnchantments;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.j40climb.hammer.setup.HammerRegistry;
 import net.minecraft.world.item.ItemStack;
 //? if neoforge {
@@ -30,10 +33,12 @@ public class ToolAbilityEventHandlers {
     public static float breakSpeed(ItemStack tool, float original) {
         ToolConfig config = tool.get(HammerRegistry.TOOL_CONFIG.get());
         if (config == null) return original;
-        return switch (config.effectiveSpeed(HammerStage.of(tool))) {
-            case STANDARD -> original;
-            case EFFICIENCY -> 35.0F;
-            case INSTABREAK -> 100.0F;
-        };
+        int level = Math.min(5, HammerEnchantments.level(tool.getEnchantments(), Enchantments.EFFICIENCY));
+        if (level == 0) return original;
+        if (level == 5 && config.miningSpeed() == MiningSpeed.INSTABREAK && HammerStage.of(tool) == HammerStage.TEMPEST) {
+            return 100.0F;
+        }
+        // Hammer material speed is 1, below vanilla's threshold for the Efficiency bonus.
+        return original + level * level + 1;
     }
 }

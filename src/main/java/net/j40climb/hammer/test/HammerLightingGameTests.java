@@ -4,12 +4,14 @@ import net.j40climb.hammer.common.item.abilities.data.MiningShape;
 import net.j40climb.hammer.common.item.abilities.data.MiningSpeed;
 import net.j40climb.hammer.common.item.abilities.data.MiningModeData;
 import net.j40climb.hammer.common.item.abilities.data.ToolConfig;
+import net.j40climb.hammer.common.item.abilities.networking.UpdateToolConfigPayload;
 import net.j40climb.hammer.common.item.abilities.multiblock.MultiBlockBreaker;
 import net.j40climb.hammer.common.item.abilities.multiblock.MultiBlockPatterns;
 import net.j40climb.hammer.setup.HammerRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.resources.Identifier;
@@ -19,6 +21,7 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -60,7 +63,8 @@ final class HammerLightingGameTests {
     private static ServerPlayer equipped(GameTestHelper h, MiningShape shape) {
         ServerPlayer player = player(h, shape);
         player.setGameMode(GameType.SURVIVAL);
-        player.getMainHandItem().set(HammerRegistry.TOOL_CONFIG.get(),
+        player.getMainHandItem().enchant(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), 5);
+        UpdateToolConfigPayload.applyToHeldItem(player,
                 ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.INSTABREAK).withToggledTunnelLighting());
         player.getInventory().setItem(12, new ItemStack(Items.TORCH, 3));
         return player;

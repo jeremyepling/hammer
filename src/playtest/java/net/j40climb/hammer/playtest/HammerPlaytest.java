@@ -26,12 +26,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -85,7 +87,7 @@ public final class HammerPlaytest {
         if (phase != 1) {
             throw new IllegalArgumentException("Unknown Hammer phase " + phase);
         }
-        t.server("Give the survival player a hammer and build the wall and floor", HammerPlaytest::prepare);
+        t.server("Equip a Tempest Hammer with Efficiency V and build the wall and floor", HammerPlaytest::prepare);
         t.awaitClient("Receive the hammer in the local player's hotbar",
                 mc -> isHammer(mc.player.getInventory().getItem(0)));
         t.client("Select the hammer and press its configured menu key", mc -> {
@@ -95,7 +97,9 @@ public final class HammerPlaytest {
         });
         openSettings(t);
         t.client("Click the speed control to switch from Efficiency to Instabreak", mc -> {
-            clickConfigButton(mc, "speed.efficiency");
+            Playtest.require(!configButton(mc, "enchantment.normal").active,
+                    "A Hammer with only Efficiency should have its drop selector locked on Normal");
+            clickConfigButton(mc, "speed.efficiency.5");
             releaseWheel(mc);
         });
         t.awaitServer("Receive the speed update on the server", p ->
@@ -272,6 +276,8 @@ public final class HammerPlaytest {
         player.getInventory().clearContent();
         player.getInventory().setItem(0, HammerStage.TEMPEST.createStack(player.registryAccess()));
         player.getInventory().setSelectedSlot(0);
+        player.getMainHandItem().enchant(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), 5);
+        setSpeed(player, MiningSpeed.EFFICIENCY);
         //? if >=26.1 {
         player.teleportTo(level, 0.5, 201, 0.5, Set.of(), 0f, 0f, true);
         //?} else {

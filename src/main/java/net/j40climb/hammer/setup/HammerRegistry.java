@@ -22,6 +22,7 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import java.util.function.Supplier;
 
@@ -57,6 +58,10 @@ public final class HammerRegistry extends PlatformRegistration {
                     //?} else {
                     /*builder -> builder.persistent(MiningModeData.CODEC).networkSynchronized(MiningModeData.STREAM_CODEC));
                     *///?}
+
+    public static final Supplier<DataComponentType<ItemEnchantments>> INACTIVE_ENCHANTMENTS =
+            component("inactive_enchantments",
+                    builder -> builder.persistent(ItemEnchantments.CODEC).networkSynchronized(ItemEnchantments.STREAM_CODEC));
 
     public static final Supplier<DataComponentType<ToolConfig>> TOOL_CONFIG =
             component("tool_config",

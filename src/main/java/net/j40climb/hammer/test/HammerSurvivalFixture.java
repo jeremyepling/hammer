@@ -8,21 +8,26 @@ import net.j40climb.hammer.common.item.abilities.data.MiningShape;
 import net.j40climb.hammer.common.item.abilities.data.MiningSpeed;
 import net.j40climb.hammer.common.item.abilities.data.ToolConfig;
 import net.j40climb.hammer.common.item.abilities.networking.UpdateToolConfigPayload;
+import net.j40climb.hammer.common.item.hammer.HammerEnchantments;
 import net.j40climb.hammer.common.item.hammer.HammerItem;
 import net.j40climb.hammer.common.item.hammer.HammerStage;
 import net.j40climb.hammer.setup.HammerRegistry;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.core.registries.Registries;
 
@@ -42,6 +47,8 @@ public final class HammerSurvivalFixture {
                 Items.IRON_INGOT, Items.DIAMOND, Items.IRON_INGOT,
                 Items.IRON_INGOT, Items.STICK, Items.IRON_INGOT,
                 null, Items.STICK, null);
+        check(HammerEnchantments.all(hammer).isEmpty() && ToolConfig.DEFAULT.equals(hammer.get(HammerRegistry.TOOL_CONFIG.get())),
+                "Crafting granted free enchantments or a non-default configuration");
         equipConfiguredHammer(player, hammer);
         checkTool(player, HammerStage.FORGED);
         check(HammerItem.charge(hammer) == 0, "Crafted Forged Hammer has active charge");
@@ -52,7 +59,92 @@ public final class HammerSurvivalFixture {
         hammer.set(DataComponents.CUSTOM_NAME, NAME);
         hammer.set(HammerRegistry.MULTI_BLOCK_MINING.get(), MODE);
         hammer.set(HammerRegistry.HAMMER_ACTION.get(), HammerAction.TILL);
+        var registry = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        hammer.enchant(registry.getOrThrow(Enchantments.FORTUNE), 2);
+        hammer.enchant(registry.getOrThrow(Enchantments.SILK_TOUCH), 1);
+        hammer.enchant(registry.getOrThrow(Enchantments.EFFICIENCY), 4);
         UpdateToolConfigPayload.applyToHeldItem(player, SETTINGS);
+    }
+
+    static void checkBooksAndGrindstone(ServerPlayer player) {
+        var registry = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var fortune = registry.getOrThrow(Enchantments.FORTUNE);
+        var silk = registry.getOrThrow(Enchantments.SILK_TOUCH);
+        var efficiency = registry.getOrThrow(Enchantments.EFFICIENCY);
+        var fresh = HammerStage.FORGED.createStack();
+        fresh.set(DataComponents.CUSTOM_NAME, NAME);
+        player.setItemInHand(InteractionHand.MAIN_HAND, fresh);
+        player.giveExperienceLevels(100);
+        applyBook(player, registry.getOrThrow(Enchantments.MENDING), 1, 0);
+        applyBook(player, fortune, 1, 1);
+        UpdateToolConfigPayload.applyToHeldItem(player, ToolConfig.DEFAULT);
+        applyBook(player, fortune, 1, 2);
+        UpdateToolConfigPayload.applyToHeldItem(player, new ToolConfig(true, false, MiningSpeed.STANDARD));
+        check(player.getMainHandItem().getEnchantments().getLevel(fortune) == 2, "Could not select Fortune II");
+        applyBook(player, silk, 1, 1);
+        applyBook(player, efficiency, 4, 4);
+        applyBook(player, efficiency, 4, 5);
+
+        var hammer = player.getMainHandItem();
+        UpdateToolConfigPayload.applyToHeldItem(player, new ToolConfig(false, true, MiningSpeed.EFFICIENCY));
+        check(hammer.getEnchantments().getLevel(silk) == 1 && hammer.getEnchantments().getLevel(fortune) == 0
+                        && hammer.getEnchantments().getLevel(efficiency) == 5,
+                "Could not switch from Fortune to Silk Touch with Efficiency V");
+        UpdateToolConfigPayload.applyToHeldItem(player, ToolConfig.DEFAULT);
+        check(hammer.getEnchantments().isEmpty() && !hammer.isEnchantable(),
+                "Turning off all effects left an active effect or enabled another enchanting table roll");
+        UpdateToolConfigPayload.applyToHeldItem(player, new ToolConfig(true, false, MiningSpeed.STANDARD));
+        check(hammer.getEnchantments().getLevel(fortune) == 2 && hammer.getEnchantments().keySet().size() == 1,
+                "Switching back should restore only Fortune II");
+        UpdateToolConfigPayload.applyToHeldItem(player, ToolConfig.DEFAULT);
+
+        var grindstone = new GrindstoneMenu(5, player.getInventory(), access(player));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        place(player, grindstone, 0, hammer);
+        grindstone.clicked(2, 0, ContainerInput.PICKUP, player);
+        var clean = takeCursor(grindstone);
+        check(clean.is(HammerRegistry.HAMMER.get()) && clean.getCount() == 1 && NAME.equals(clean.get(DataComponents.CUSTOM_NAME))
+                        && HammerEnchantments.all(clean).isEmpty() && clean.isEnchantable()
+                        && !grindstone.getSlot(0).hasItem() && !grindstone.getSlot(2).hasItem(),
+                "Grindstone should strip inactive enchantments and return exactly one named enchantable Hammer");
+        player.setItemInHand(InteractionHand.MAIN_HAND, clean);
+        UpdateToolConfigPayload.applyToHeldItem(player, new ToolConfig(true, false, MiningSpeed.STANDARD));
+        check(HammerEnchantments.all(clean).isEmpty(), "Wheel restored Fortune after grinding");
+    }
+
+    private static void applyBook(ServerPlayer player, Holder<Enchantment> enchantment, int level, int expectedLevel) {
+        var menu = new AnvilMenu(4, player.getInventory(), access(player));
+        var book = new ItemStack(Items.ENCHANTED_BOOK);
+        book.enchant(enchantment, level);
+        var hammer = player.getMainHandItem();
+        var originalHammer = hammer.copy();
+        var originalBook = book.copy();
+        int before = player.experienceLevel;
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        place(player, menu, 0, hammer);
+        menu.setItemName(NAME.getString());
+        place(player, menu, 1, book);
+        int cost = menu.getCost();
+        menu.clicked(2, 0, ContainerInput.PICKUP, player);
+        if (expectedLevel == 0) {
+            check(menu.getCarried().isEmpty() && !menu.getSlot(2).hasItem() && player.experienceLevel == before
+                            && ItemStack.matches(originalHammer, menu.getSlot(0).getItem())
+                            && ItemStack.matches(originalBook, menu.getSlot(1).getItem()),
+                    "Rejected book changed the Hammer, book or experience");
+            menu.clicked(0, 0, ContainerInput.PICKUP, player);
+            player.setItemInHand(InteractionHand.MAIN_HAND, takeCursor(menu));
+            menu.clicked(1, 0, ContainerInput.PICKUP, player);
+            check(ItemStack.matches(originalBook, takeCursor(menu)), "Could not recover rejected book");
+            return;
+        }
+        var result = takeCursor(menu);
+        check(result.is(HammerRegistry.HAMMER.get()) && result.getCount() == 1 && NAME.equals(result.get(DataComponents.CUSTOM_NAME))
+                        && HammerEnchantments.all(result).getLevel(enchantment) == expectedLevel,
+                "Anvil did not return a named Hammer with " + enchantment + " level " + expectedLevel);
+        check(cost > 0 && player.experienceLevel == before - cost && !menu.getSlot(0).hasItem()
+                        && !menu.getSlot(1).hasItem() && !menu.getSlot(2).hasItem(),
+                "Anvil did not consume exactly one Hammer, one book and the displayed level cost");
+        player.setItemInHand(InteractionHand.MAIN_HAND, result);
     }
 
     public static void upgrade(ServerPlayer player, HammerStage destination) {
@@ -108,9 +200,15 @@ public final class HammerSurvivalFixture {
         var hammer = player.getMainHandItem();
         check(isHammer(hammer) && hammer.getCount() == 1 && HammerStage.of(hammer) == expected,
                 "Missing single " + expected + " Hammer");
+        var registry = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var earned = HammerEnchantments.all(hammer);
+        check(earned.getLevel(registry.getOrThrow(Enchantments.FORTUNE)) == 2
+                        && earned.getLevel(registry.getOrThrow(Enchantments.EFFICIENCY)) == 4
+                        && hammer.getEnchantments().keySet().size() == 1,
+                "Lost or activated dormant Fortune II or Efficiency IV at " + expected);
         check(NAME.equals(hammer.get(DataComponents.CUSTOM_NAME)) && MODE.equals(hammer.get(HammerRegistry.MULTI_BLOCK_MINING.get()))
                 && SETTINGS.equals(hammer.get(HammerRegistry.TOOL_CONFIG.get())) && HammerAction.TILL == hammer.get(HammerRegistry.HAMMER_ACTION.get())
-                && hammer.getEnchantments().getLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH)) == 1,
+                && hammer.getEnchantments().getLevel(registry.getOrThrow(Enchantments.SILK_TOUCH)) == 1,
                 "Lost the Hammer name, mining shape, favorites, settings, selected ability or enchantment at " + expected);
         int total = player.getInventory().getNonEquipmentItems().stream()
                 .filter(stack -> isHammer(stack)).mapToInt(ItemStack::getCount).sum();
