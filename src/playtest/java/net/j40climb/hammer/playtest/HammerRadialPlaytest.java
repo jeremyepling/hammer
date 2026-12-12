@@ -16,6 +16,9 @@ import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
+//? if <26.3 {
+import org.lwjgl.glfw.GLFW;
+//?}
 
 final class HammerRadialPlaytest {
     private static final String MENU = "gui.hammer.hammer_menu.";
@@ -104,7 +107,13 @@ final class HammerRadialPlaytest {
         });
         t.client("Resize the disposable client to 680 by 480 at GUI scale two", mc -> {
             mc.options.guiScale().set(2);
-            mc.getWindow().setWindowed(680, 480);
+            //? if <26.3 {
+            // The playtest guard blocks monitor changes. Resize only this GLFW window in place.
+            var window = mc.getWindow();
+            GLFW.glfwSetWindowSize(window.handle(), 680, 480);
+            //?} else {
+            /*mc.getWindow().setWindowed(680, 480);
+            *///?}
             mc.resizeGui();
         });
         t.awaitClient("Lay out both wheels on a narrow screen", mc -> Playtest.screen(mc) instanceof HammerMenuScreen

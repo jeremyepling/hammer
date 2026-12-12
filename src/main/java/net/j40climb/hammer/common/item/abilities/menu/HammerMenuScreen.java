@@ -19,6 +19,7 @@ import net.j40climb.hammer.common.item.hammer.HammerEnchantments;
 import net.j40climb.hammer.common.item.abilities.networking.SelectHammerActionPayload;
 import net.j40climb.hammer.common.item.abilities.networking.SelectMiningModePayload;
 import net.j40climb.hammer.common.item.abilities.networking.UpdateToolConfigPayload;
+import net.j40climb.hammer.internal.toolkit.radial.RadialWheel;
 import net.j40climb.hammer.setup.HammerRegistry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -65,7 +66,7 @@ public final class HammerMenuScreen extends Screen {
     private HammerAction action;
     private ToolConfig config;
     private boolean settingsOpen;
-    private int leftX, rightX, cy, outer, inner;
+    private RadialWheel leftRing, rightRing;
     private Button rightHub;
     private boolean keyboardNavigation;
     private boolean favoriteKeyDown;
@@ -85,11 +86,9 @@ public final class HammerMenuScreen extends Screen {
 
     @Override
     protected void init() {
-        outer = Math.min(138, Math.min((width - 24) / 4, (height - 90) / 2));
-        inner = outer / 3;
-        leftX = width / 2 - outer - 5;
-        rightX = width / 2 + outer + 5;
-        cy = height / 2 - 5;
+        int outer = RadialWheel.fitRadius((width - 24) / 2, height - 90);
+        leftRing = new RadialWheel(width / 2 - outer - 5, height / 2 - 5, outer);
+        rightRing = new RadialWheel(width / 2 + outer + 5, height / 2 - 5, outer);
         leftWheel.clear();
         rightWheel.clear();
         shapeButtons.clear();
@@ -107,7 +106,7 @@ public final class HammerMenuScreen extends Screen {
             details.put(slice, Component.translatable("mining_shape.hammer." + shape.getSerializedName()));
             if (!stage.allows(shape)) hints.put(slice, requires(HammerStage.required(shape)));
         }
-        addRenderableWidget(new HubButton(leftX, CommonComponents.GUI_DONE, tool, ignored -> onClose()));
+        addRenderableWidget(new HubButton(leftRing, CommonComponents.GUI_DONE, tool, ignored -> onClose()));
         if (settingsOpen) {
             var earned = HammerEnchantments.unlocks(tool);
             var drops = setting("enchantment", Items.ENCHANTED_BOOK, () -> config.fortune()
@@ -145,7 +144,7 @@ public final class HammerMenuScreen extends Screen {
                 }
             }
         }
-        rightHub = addRenderableWidget(new HubButton(rightX, settingsOpen ? CommonComponents.GUI_BACK : label("settings"),
+        rightHub = addRenderableWidget(new HubButton(rightRing, settingsOpen ? CommonComponents.GUI_BACK : label("settings"),
                 new ItemStack(settingsOpen ? Items.COMPASS : Items.COMPARATOR), ignored -> toggleSettings()));
         rightHub.active = config != null && (!settingsOpen || action != null);
     }
@@ -158,7 +157,8 @@ public final class HammerMenuScreen extends Screen {
 
     private RadialButton wedge(List<RadialButton> wheel, int count, Component label, Component caption, Item icon,
                                Button.OnPress select, Runnable alternate) {
-        var slice = new RadialButton(wheel == leftWheel ? leftX : rightX, cy, outer, inner, wheel.size(), count,
+        var ring = wheel == leftWheel ? leftRing : rightRing;
+        var slice = new RadialButton(ring.wedge(wheel.size(), count), count,
                 label, caption, new ItemStack(icon), select, alternate);
         wheel.add(addRenderableWidget(slice));
         return slice;
@@ -261,6 +261,7 @@ public final class HammerMenuScreen extends Screen {
         super.extractRenderState(g);
         int mouseX = g.mouseX(), mouseY = g.mouseY();
     *///?}
+        int leftX = leftRing.cx(), rightX = rightRing.cx(), cy = leftRing.cy(), outer = leftRing.outer();
         int headingY = cy - outer - 25;
         int detailY = cy + outer + 7;
         if (isHammer(tool)) g.centeredText(font, stage.label(), width / 2, headingY - 10, 0xfff4e9ff);
@@ -286,18 +287,19 @@ public final class HammerMenuScreen extends Screen {
     }
 
     private final class HubButton extends Button {
-        private final int centerX;
+        private final RadialWheel ring;
         private final ItemStack icon;
 
-        HubButton(int x, Component label, ItemStack icon, OnPress press) {
-            super(x - inner, cy - inner, 2 * inner, 2 * inner, label, press, DEFAULT_NARRATION);
-            this.centerX = x;
+        HubButton(RadialWheel ring, Component label, ItemStack icon, OnPress press) {
+            super(ring.cx() - ring.inner(), ring.cy() - ring.inner(), 2 * ring.inner(), 2 * ring.inner(),
+                    label, press, DEFAULT_NARRATION);
+            this.ring = ring;
             this.icon = icon;
         }
 
         @Override
         public boolean isMouseOver(double x, double y) {
-            return Math.hypot(x - centerX, y - cy) < inner;
+            return ring.containsHub(x, y);
         }
 
         //? if <26.1 {
@@ -314,7 +316,7 @@ public final class HammerMenuScreen extends Screen {
         /*protected void extractContents(GuiGraphicsExtractor g) {
             int mouseX = g.mouseX(), mouseY = g.mouseY();
         *///?}
-            int radius = inner - 2;
+            int centerX = ring.cx(), cy = ring.cy(), radius = ring.inner() - 2;
             int edge = isMouseOver(mouseX, mouseY) || isFocused() ? 0xffffdf94 : 0xffa88c69;
             RadialButton.drawHub(g, centerX, cy, radius, 0xff251d2d, edge);
             g.item(icon, centerX - 8, cy - 12);

@@ -4,6 +4,7 @@ import static net.j40climb.hammer.common.item.hammer.HammerItem.isHammer;
 
 import net.j40climb.hammer.common.item.abilities.networking.CycleMiningModePayload;
 import net.j40climb.hammer.common.item.abilities.networking.ChargedThrowPayload;
+import net.j40climb.hammer.internal.toolkit.input.TapHoldGesture;
 import net.j40climb.hammer.setup.ClientSetup;
 import net.j40climb.hammer.setup.HammerKey;
 import net.j40climb.hammer.setup.HammerRegistry;
@@ -86,10 +87,9 @@ public class KeyInputEvents {
         ClientSetup.sendToServer(new ChargedThrowPayload(action));
     }
 
-    private static final HammerControlGesture gesture = new HammerControlGesture();
+    private static final TapHoldGesture gesture = new TapHoldGesture();
     private static Player gesturePlayer;
     private static int gestureSlot = -1;
-    private static boolean wasDown;
     private static boolean waitForRelease;
     private static boolean menuHold;
 
@@ -138,7 +138,6 @@ public class KeyInputEvents {
 
     private static void resetMenuHold() {
         menuHold = false;
-        wasDown = false;
         waitForRelease = false;
         gesture.reset();
     }
@@ -166,13 +165,12 @@ public class KeyInputEvents {
         //?} else {
         /*if (player != gesturePlayer || slot != gestureSlot || mc.gui.screen() != null || !usable) {
         *///?}
-            gesture.reset();
             //? if <26.3 {
-            waitForRelease = down && (wasDown || mc.screen != null || !usable);
+            waitForRelease = down && (gesture.isDown() || mc.screen != null || !usable);
             //?} else {
-            /*waitForRelease = down && (wasDown || mc.gui.screen() != null || !usable);
+            /*waitForRelease = down && (gesture.isDown() || mc.gui.screen() != null || !usable);
             *///?}
-            wasDown = false;
+            gesture.reset();
             gesturePlayer = player;
             gestureSlot = slot;
         }
@@ -183,27 +181,14 @@ public class KeyInputEvents {
         /*if (mc.gui.screen() != null || !usable || waitForRelease) return;
         *///?}
 
-        long now = System.nanoTime() / 1_000_000L;
-        if (wasDown && !down) dispatch(mc, gesture.release(now));
-        // A quick physical press and release can both occur between client ticks.
-        if (!down) {
-            for (int i = 0; i < clicks; i++) {
-                dispatch(mc, gesture.press(now));
-                dispatch(mc, gesture.release(now));
-            }
-        } else if (!wasDown) {
-            dispatch(mc, gesture.press(now));
-        }
-        dispatch(mc, gesture.advance(now));
-        wasDown = down;
+        gesture.update(down, clicks, System.nanoTime() / 1_000_000L, action -> dispatch(mc, action));
     }
 
-    private static void dispatch(Minecraft mc, HammerControlGesture.Action action) {
+    private static void dispatch(Minecraft mc, TapHoldGesture.Action action) {
         switch (action) {
-            case NONE -> { }
-            case CYCLE -> ClientSetup.sendToServer(CycleMiningModePayload.INSTANCE);
-            case SINGLE -> ClientSetup.sendToServer(new SelectMiningModePayload(gestureSlot, MiningShape.SINGLE, false));
-            case MENU -> {
+            case TAP -> ClientSetup.sendToServer(CycleMiningModePayload.INSTANCE);
+            case DOUBLE_TAP -> ClientSetup.sendToServer(new SelectMiningModePayload(gestureSlot, MiningShape.SINGLE, false));
+            case HOLD -> {
                 menuHold = true;
                 //? if <26.3 {
                 mc.setScreen(new HammerMenuScreen(gestureSlot, mc.player.getMainHandItem()));

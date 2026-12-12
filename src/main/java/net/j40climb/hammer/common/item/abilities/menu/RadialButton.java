@@ -7,6 +7,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 *///?}
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.j40climb.hammer.internal.toolkit.radial.RadialWedge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -38,15 +39,14 @@ final class RadialButton extends Button {
     private @Nullable Component caption;
     private boolean selected, favorite;
 
-    RadialButton(int cx, int cy, int outer, int inner, int index, int count, Component label,
+    RadialButton(RadialWedge wedge, int count, Component label,
                  @Nullable Component caption, ItemStack icon, OnPress press, @Nullable Runnable alternate) {
-        super(0, 0, 16, 16, label, press, DEFAULT_NARRATION);
-        wedge = RadialWedge.at(cx, cy, inner, outer, index, count);
+        super(wedge.labelX() - 8, wedge.labelY() - 8, 16, 16, label, press, DEFAULT_NARRATION);
+        this.wedge = wedge;
         this.caption = caption;
         this.icon = icon;
-        compact = outer < 95 && count >= 7 && !icon.isEmpty();
+        compact = wedge.outer() < 95 && count >= 7 && !icon.isEmpty();
         this.alternate = alternate;
-        setPosition(wedge.labelX() - 8, wedge.labelY() - 8);
     }
 
     void setSelected(boolean value) { selected = value; }

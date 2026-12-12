@@ -1,5 +1,7 @@
 package net.j40climb.hammer.common.item.abilities.menu;
 
+import net.j40climb.hammer.internal.toolkit.radial.RadialWedge;
+import net.j40climb.hammer.internal.toolkit.radial.RadialWheel;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -8,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RadialWedgeTest {
     private static RadialWedge wedge(int index, int count) {
-        return RadialWedge.at(160, 120, 30, 90, index, count);
+        return new RadialWheel(160, 120, 90).wedge(index, count);
     }
 
     @ParameterizedTest

@@ -1,65 +1,36 @@
 package net.j40climb.hammer.client;
 
+import java.util.ArrayList;
+import java.util.List;
+import net.j40climb.hammer.internal.toolkit.input.TapHoldGesture;
 import org.junit.jupiter.api.Test;
 
-import static net.j40climb.hammer.client.HammerControlGesture.Action.*;
+import static net.j40climb.hammer.internal.toolkit.input.TapHoldGesture.Action.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class HammerControlGestureTest {
-    private final HammerControlGesture gesture = new HammerControlGesture();
+    private final TapHoldGesture gesture = new TapHoldGesture();
+    private final List<TapHoldGesture.Action> actions = new ArrayList<>();
 
     @Test
-    void shortTapCyclesExactlyOnceAfterDoubleTapWindow() {
-        assertEquals(NONE, gesture.press(0));
-        assertEquals(NONE, gesture.release(30));
-        assertEquals(NONE, gesture.advance(280));
-        assertEquals(CYCLE, gesture.advance(281));
-        assertEquals(NONE, gesture.advance(600));
+    void physicalEdgesAndClientTicksDoNotDoubleCountTheSamePress() {
+        gesture.update(true, 1, 0, actions::add);
+        gesture.update(true, 0, 1, actions::add);
+        gesture.update(false, 0, 30, actions::add);
+        gesture.update(false, 0, 280, actions::add);
+        assertEquals(List.of(), actions);
+        gesture.update(false, 0, 281, actions::add);
+        gesture.update(false, 2, 310, actions::add);
+        assertEquals(List.of(TAP, DOUBLE_TAP), actions);
     }
 
     @Test
-    void secondPressInsideWindowClaimsFirstTap() {
-        gesture.press(0);
-        gesture.release(30);
-        assertEquals(NONE, gesture.press(280));
-        assertEquals(NONE, gesture.advance(350));
-        assertEquals(SINGLE, gesture.release(360));
-        assertEquals(NONE, gesture.advance(900));
-    }
-
-    @Test
-    void secondPressOutsideWindowStartsIndependentGesture() {
-        gesture.press(0);
-        gesture.release(10);
-        assertEquals(CYCLE, gesture.press(261));
-        assertEquals(NONE, gesture.release(270));
-        assertEquals(CYCLE, gesture.advance(521));
-    }
-
-    @Test
-    void holdingOpensOnceAndReleaseDoesNotCycle() {
-        gesture.press(0);
-        assertEquals(NONE, gesture.advance(299));
-        assertEquals(MENU, gesture.advance(300));
-        assertEquals(NONE, gesture.press(380));
-        assertEquals(NONE, gesture.release(470));
-        assertEquals(NONE, gesture.advance(920));
-    }
-
-    @Test
-    void releasingBeforeTheFirstHoldTickDoesNotOpenTheWheelOrSelectSingle() {
-        gesture.press(0);
-        gesture.release(20);
-        gesture.press(110);
-        assertEquals(NONE, gesture.release(422));
-        assertEquals(NONE, gesture.advance(900));
-    }
-
-    @Test
-    void changingContextDropsPendingTaps() {
-        gesture.press(0);
-        gesture.release(40);
+    void openingTheScreenAndClearingItsKeyMappingNeverCycles() {
+        gesture.update(true, 1, 0, actions::add);
+        gesture.update(true, 0, 300, actions::add);
         gesture.reset();
-        assertEquals(NONE, gesture.advance(350));
+        gesture.update(false, 0, 400, actions::add);
+        gesture.update(false, 0, 800, actions::add);
+        assertEquals(List.of(HOLD), actions);
     }
 }

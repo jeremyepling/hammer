@@ -13,3 +13,7 @@ For wheel input or stair mining across gaps, use the matching [player action che
 - For controls, rendering and save/reload, run `./scripts/test_hammer.ps1 -Target 26.1.2 -SourceWorld <closed-save-directory>` under PowerShell 7. After a headless test you can use its generated `versions/26.1.2-neoforge/run/gameTestServer/gametestserver/gametestworld`. The runner makes a disposable copy.
 - For a release or combined change, run `./gradlew :26.1.2-neoforge:build :26.1.2-neoforge:runGameTestServer` and repeat for the other seven Minecraft and loader combinations in the CI matrix, or use the verified CI run for the same revision. On Windows use `gradlew.bat`. Check the selected test names and result count.
 - Keep worlds, screenshots, generated test output and local settings out of source control. Commit models, tags and other shipped resources under `src/main/resources`. The client quarry fixture and automation belong to `src/playtest`.
+
+## Shared Minecraft Toolkit
+
+Read the workspace minecraft-toolkit skill when changing shared code. Check module selection and revision in `gradle/toolkit/toolkit.properties`. Edit shared Java in `minecraft-toolkit` and use its `Sync-Toolkit.ps1` to refresh the checked-in snapshot. The build generates private classes per target. Run final tests and packaging without the local `toolkitDir` override. Players need no separate toolkit jar.
