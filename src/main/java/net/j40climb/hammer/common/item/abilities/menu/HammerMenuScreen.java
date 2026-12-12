@@ -1,6 +1,7 @@
 package net.j40climb.hammer.common.item.abilities.menu;
 
 import static net.j40climb.hammer.common.item.hammer.HammerItem.isHammer;
+import static net.j40climb.hammer.common.item.hammer.HammerItem.matchesIgnoringCharge;
 
 import net.j40climb.hammer.common.item.hammer.HammerStage;
 import java.util.ArrayList;
@@ -53,6 +54,7 @@ public final class HammerMenuScreen extends Screen {
 
     private final int slot;
     private final ItemStack tool;
+    private final List<ItemStack> expectedTools = new ArrayList<>();
     private final HammerStage stage;
     private final List<RadialButton> leftWheel = new ArrayList<>();
     private final List<RadialButton> rightWheel = new ArrayList<>();
@@ -74,6 +76,7 @@ public final class HammerMenuScreen extends Screen {
         super(Component.translatable("item.hammer.hammer"));
         this.slot = slot;
         tool = stack.copy();
+        expectedTools.add(tool);
         stage = HammerStage.of(stack);
         mining = stack.has(HammerRegistry.MULTI_BLOCK_MINING.get()) ? MiningModeData.effective(stack) : null;
         action = stack.get(HammerRegistry.HAMMER_ACTION.get());
@@ -163,26 +166,34 @@ public final class HammerMenuScreen extends Screen {
     }
 
     private void chooseShape(MiningShape shape) {
+        if (!stillHoldingTool()) return;
         mining = mining.withShape(shape);
+        nextTool().set(HammerRegistry.MULTI_BLOCK_MINING.get(), mining);
         shapeButtons.forEach((candidate, button) -> button.setSelected(candidate == shape));
         ClientSetup.sendToServer(new SelectMiningModePayload(slot, shape, false));
     }
 
     private void favorite(MiningShape shape) {
+        if (!stillHoldingTool()) return;
         mining = mining.toggleFavorite(shape);
+        nextTool().set(HammerRegistry.MULTI_BLOCK_MINING.get(), mining);
         shapeButtons.get(shape).setFavorite(mining.isFavorite(shape));
         ClientSetup.sendToServer(new SelectMiningModePayload(slot, shape, true));
     }
 
     private void chooseAction(HammerAction choice) {
+        if (!stillHoldingTool()) return;
         action = choice;
+        nextTool().set(HammerRegistry.HAMMER_ACTION.get(), action);
         actionButtons.forEach((candidate, button) -> button.setSelected(candidate == choice));
         ClientSetup.sendToServer(new SelectHammerActionPayload(slot, choice));
     }
 
     private RadialButton setting(String name, WheelIcon icon, Supplier<String> value, UnaryOperator<ToolConfig> change) {
         return wedge(rightWheel, 4, Component.translatable(CONFIG + value.get()), Component.translatable(CONFIG + name), icon, button -> {
+            if (!stillHoldingTool()) return;
             config = change.apply(config);
+            HammerEnchantments.select(nextTool(), config);
             button.setMessage(Component.translatable(CONFIG + value.get()));
             ClientSetup.sendToServer(new UpdateToolConfigPayload(slot, config));
         }, null);
@@ -483,10 +494,29 @@ public final class HammerMenuScreen extends Screen {
         *///?}
     }
 
+    // Inventory synchronization replaces the client stack even for our own clicks. Accept those
+    // intermediate results in order, plus charge regeneration, without accepting a different tool.
+    private ItemStack nextTool() {
+        var next = expectedTools.getLast().copy();
+        expectedTools.add(next);
+        return next;
+    }
+
+    private boolean stillHoldingTool() {
+        if (minecraft.player == null || minecraft.player.getInventory().getSelectedSlot() != slot) return false;
+        var held = minecraft.player.getMainHandItem();
+        for (int i = expectedTools.size() - 1; i >= 0; i--) {
+            if (matchesIgnoringCharge(expectedTools.get(i), held)) {
+                if (i > 0) expectedTools.subList(0, i).clear();
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public void tick() {
-        if (minecraft.player == null || minecraft.player.getInventory().getSelectedSlot() != slot
-                || !minecraft.player.getMainHandItem().is(tool.getItem()) || HammerStage.of(minecraft.player.getMainHandItem()) != stage) onClose();
+        if (!stillHoldingTool()) onClose();
     }
 
     @Override

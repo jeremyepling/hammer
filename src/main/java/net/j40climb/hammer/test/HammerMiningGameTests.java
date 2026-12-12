@@ -51,6 +51,7 @@ final class HammerMiningGameTests {
         }
         HammerGameTests.registerStructureTest(tests, "hammer_ore_drops", MINE, 100, HammerMiningGameTests::oreDrops);
         HammerGameTests.registerStructureTest(tests, "hammer_delayed_mining_face", MINE, 100, HammerMiningGameTests::delayedMiningFace);
+        HammerGameTests.registerStructureTest(tests, "hammer_mining_cross_dimension", MINE, 420, HammerMiningTransferTest::run);
         HammerGameTests.registerStructureTest(tests, "hammer_repeated_excavation", MINE, 100, HammerMiningGameTests::repeat);
         HammerGameTests.registerStructureTest(tests, "hammer_vein_limit_and_connectivity", MINE, 100, HammerMiningGameTests::vein);
         HammerGameTests.registerStructureTest(tests, "hammer_vein_material_pairs", MINE, 100, HammerMiningGameTests::veinMaterialPairs);

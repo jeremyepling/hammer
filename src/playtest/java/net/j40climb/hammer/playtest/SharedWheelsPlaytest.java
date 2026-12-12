@@ -17,6 +17,7 @@ import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
@@ -41,14 +42,25 @@ final class SharedWheelsPlaytest {
         t.screenshot("shared-wheels-hammer");
         releaseC(t, "Hammer");
 
-        t.server("Equip the Workshop Mallet in the same slot", p -> {
+        holdC(t, "Hammer");
+        t.awaitClient("Reopen the Hammer wheels before swapping tools", mc -> Playtest.screen(mc) instanceof HammerMenuScreen);
+        t.client("Keep C down across the swap without a new press", mc -> KeyMapping.set(C, true));
+        ItemStack[] parked = {ItemStack.EMPTY};
+        t.server("Park the Hammer and equip the Workshop Mallet in the same slot", p -> {
             var mallet = BuiltInRegistries.ITEM.getOptional(MALLET)
                     .orElseThrow(() -> new AssertionError("Workshop did not register " + MALLET));
+            parked[0] = p.getMainHandItem().copy();
+            p.getInventory().setItem(1, p.getMainHandItem());
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(mallet));
             p.inventoryMenu.broadcastChanges();
+            checkTools(p, parked[0], "wall");
         });
         t.awaitClient("Receive the Mallet", mc ->
                 MALLET.equals(BuiltInRegistries.ITEM.getKey(mc.player.getMainHandItem().getItem())));
+        HammerRadialPlaytest.releaseCanceledHold(t, C);
+        t.server("The old Hammer hold must leave the Mallet in Wall mode", p -> checkTools(p, parked[0], "wall"));
+        t.client("No Roof confirmation before fresh input", mc ->
+                Playtest.require(!roofConfirmed(mc), "Roof was selected by the previous gesture"));
         holdC(t, "Mallet");
         t.awaitClient("Show the Mallet wheel", mc -> Playtest.screen(mc) != null
                 && Playtest.screen(mc).getTitle().equals(mc.player.getMainHandItem().getHoverName()));
@@ -57,6 +69,25 @@ final class SharedWheelsPlaytest {
         t.awaitClient("Receive the server's Roof mode confirmation", SharedWheelsPlaytest::roofConfirmed);
         t.screenshot("shared-wheels-mallet");
         releaseC(t, "Mallet");
+        t.server("Only the fresh Mallet gesture selected Roof", p -> checkTools(p, parked[0], "roof"));
+    }
+
+    private static void checkTools(ServerPlayer player, ItemStack hammer, String expectedMode) {
+        var inventory = player.getInventory();
+        var held = player.getMainHandItem();
+        Playtest.require(inventory.getSelectedSlot() == 0 && MALLET.equals(BuiltInRegistries.ITEM.getKey(held.getItem()))
+                && ItemStack.matches(held, new ItemStack(held.getItem())) && inventory.countItem(held.getItem()) == 1
+                && inventory.countItem(hammer.getItem()) == 1 && ItemStack.matches(hammer, inventory.getItem(1)),
+                "Changed hotbar slot, Mallet, parked Hammer or charge");
+        try {
+            // Workshop keeps this choice per player, outside the Mallet stack.
+            var mode = held.getItem().getClass().getDeclaredMethod("mode", ServerPlayer.class);
+            mode.setAccessible(true);
+            var actual = mode.invoke(held.getItem(), player);
+            Playtest.require(expectedMode.equals(actual), "Expected Mallet " + expectedMode + ", got " + actual);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("Could not inspect Workshop's server mode", e);
+        }
     }
 
     private static void holdC(Playtest t, String tool) {

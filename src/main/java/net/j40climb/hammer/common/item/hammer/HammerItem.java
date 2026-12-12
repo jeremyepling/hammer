@@ -245,7 +245,7 @@ public class HammerItem extends Item {
     }
     *///?}
 
-    private static boolean matchesIgnoringCharge(ItemStack oldStack, ItemStack newStack) {
+    public static boolean matchesIgnoringCharge(ItemStack oldStack, ItemStack newStack) {
         //? if >=26.1 {
         return ItemStack.matchesIgnoringComponents(oldStack, newStack, type -> type == HammerRegistry.HAMMER_CHARGE.get());
         //?} else {

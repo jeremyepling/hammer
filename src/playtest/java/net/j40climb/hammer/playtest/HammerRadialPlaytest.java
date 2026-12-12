@@ -6,7 +6,11 @@ import net.j40climb.hammer.common.item.abilities.data.HammerAction;
 import net.j40climb.hammer.common.item.abilities.data.MiningShape;
 import net.j40climb.hammer.common.item.abilities.data.MiningSpeed;
 import net.j40climb.hammer.common.item.abilities.menu.HammerMenuScreen;
+import net.j40climb.hammer.client.KeyInputEvents;
+import net.j40climb.hammer.setup.ClientSetup;
+import net.j40climb.hammer.setup.HammerKey;
 import net.j40climb.hammer.setup.HammerRegistry;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 //? if >=26.1 {
@@ -15,6 +19,8 @@ import net.minecraft.client.input.MouseButtonInfo;
 //?}
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
 import com.mojang.blaze3d.platform.InputConstants;
 //? if <26.3 {
 import org.lwjgl.glfw.GLFW;
@@ -26,6 +32,7 @@ final class HammerRadialPlaytest {
     static void steps(Playtest t) {
         t.server("Equip a Tempest Hammer with Efficiency V in the test plot", HammerPlaytest::prepare);
         t.awaitClient("Receive the Hammer", mc -> isHammer(mc.player.getMainHandItem()));
+        replaceWhileOpen(t);
         HammerPlaytest.openMenu(t);
         t.client("Verify ten mining choices on the left and eight abilities on the right", HammerRadialPlaytest::checkBothWheels);
         t.client("Releasing the default C key leaves the remapped V hold active", mc -> {
@@ -127,6 +134,58 @@ final class HammerRadialPlaytest {
         t.client("Select Throw at narrow width", mc -> HammerPlaytest.click(mc, HammerPlaytest.button(mc, actionLabel(HammerAction.THROW))));
         t.awaitServer("Apply Throw from the narrow right wheel", p -> p.getMainHandItem().get(HammerRegistry.HAMMER_ACTION.get()) == HammerAction.THROW);
         releaseOver(t, "narrow layout", shapeLabel(MiningShape.SINGLE), MiningShape.BORE, HammerAction.THROW);
+    }
+
+    private static void replaceWhileOpen(Playtest t) {
+        var key = ClientSetup.boundKey(HammerKey.CYCLE_MINING_MODE.mapping());
+        var name = Component.literal("Second Tempest");
+        ItemStack[] original = {ItemStack.EMPTY};
+        HammerPlaytest.openMenu(t);
+        t.client("Keep the remapped key down without a second press", mc -> KeyMapping.set(key, true));
+        t.server("Replace a Tempest with another in the same slot while held", p -> {
+            original[0] = p.getMainHandItem().copy();
+            var replacement = original[0].copy();
+            replacement.set(DataComponents.CUSTOM_NAME, name);
+            p.getInventory().setItem(1, p.getMainHandItem());
+            p.getInventory().setItem(0, replacement);
+            p.inventoryMenu.broadcastChanges();
+        });
+        t.awaitClient("Receive the second Tempest", mc -> name.equals(mc.player.getMainHandItem().get(DataComponents.CUSTOM_NAME)));
+        releaseCanceledHold(t, key);
+        t.server("Neither Tempest changed on canceled release", p -> {
+            var replacement = original[0].copy();
+            replacement.set(DataComponents.CUSTOM_NAME, name);
+            Playtest.require(p.getInventory().getSelectedSlot() == 0 && p.getInventory().countItem(original[0].getItem()) == 2
+                    && ItemStack.matches(original[0], p.getInventory().getItem(1))
+                    && ItemStack.matches(replacement, p.getMainHandItem()), "Changed slot, count, charge or tool settings");
+        });
+    }
+
+    static void releaseCanceledHold(Playtest t, InputConstants.Key key) {
+        long[] since = {0};
+        t.client("Replacing the held tool closed the wheel before release", mc -> {
+            Playtest.require(Playtest.screen(mc) == null, "Old wheel survived replacement");
+            since[0] = System.nanoTime();
+        });
+        t.awaitClient("No new wheel during the original hold", mc -> closed(mc, since[0]));
+        t.client("Release the original binding after cancellation", mc -> {
+            KeyMapping.set(key, false);
+            // The old screen is gone, so deliver the physical edge through the input callback.
+            //? if >=26.1 {
+            KeyInputEvents.onControlKey(Playtest.keyEvent(key.getValue()), InputConstants.RELEASE);
+            //?} else {
+            /*KeyInputEvents.onControlKey(key.getValue(), 0, InputConstants.RELEASE);
+            *///?}
+            since[0] = System.nanoTime();
+        });
+        t.awaitClient("No late wheel or camera switch on release", mc -> closed(mc, since[0]));
+    }
+
+    private static boolean closed(Minecraft mc, long since) {
+        Playtest.require(Playtest.screen(mc) == null && mc.player.getInventory().getSelectedSlot() == 0
+                && mc.getCameraEntity() == mc.player && mc.options.getCameraType().isFirstPerson(),
+                "Old gesture opened a wheel, switched slots or moved the camera");
+        return System.nanoTime() - since >= 500_000_000L;
     }
 
     private static void resize(Minecraft mc, int width, int height) {

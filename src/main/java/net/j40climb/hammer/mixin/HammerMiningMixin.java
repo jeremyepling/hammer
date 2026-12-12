@@ -12,6 +12,7 @@ import net.j40climb.hammer.setup.HammerRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
 import org.jspecify.annotations.Nullable;
@@ -29,7 +30,12 @@ import java.util.function.Supplier;
 @Mixin(ServerPlayerGameMode.class)
 abstract class HammerMiningMixin {
     @Shadow @Final protected ServerPlayer player;
+    @Shadow protected ServerLevel level;
     @Shadow private boolean isDestroyingBlock;
+    @Shadow private boolean hasDelayedDestroy;
+    @Shadow private BlockPos destroyPos;
+    @Unique private boolean hammer$activeMining;
+    @Unique private boolean hammer$delayedMining;
     @Unique private @Nullable Direction hammer$activeFace;
     @Unique private @Nullable Direction hammer$delayedFace;
     @Unique private @Nullable BlockPos hammer$patternTarget;
@@ -42,6 +48,24 @@ abstract class HammerMiningMixin {
     private void hammer$rememberActiveFace(BlockPos pos, ServerboundPlayerActionPacket.Action action, Direction face,
                                            int maxY, int sequence, CallbackInfo ci) {
         hammer$activeFace = face;
+        hammer$activeMining = player.getMainHandItem().has(HammerRegistry.MULTI_BLOCK_MINING.get());
+    }
+
+    // Vanilla retains both positions across setLevel. A Hammer hit belongs to the level it started in,
+    // even when a later tick or STOP would find another block at those exact coordinates.
+    @Inject(method = "setLevel", at = @At("HEAD"))
+    private void hammer$cancelTransferredHits(ServerLevel destination, CallbackInfo ci) {
+        if (destination == level) return;
+        if (hammer$activeMining) {
+            isDestroyingBlock = false;
+            // STOP checks the position even after isDestroyingBlock was cleared.
+            destroyPos = new BlockPos(0, Integer.MIN_VALUE, 0);
+        }
+        if (hammer$delayedMining) hasDelayedDestroy = false;
+        hammer$activeFace = null;
+        hammer$delayedFace = null;
+        hammer$activeMining = false;
+        hammer$delayedMining = false;
     }
 
     @Inject(method = "handleBlockBreakAction", at = @At(value = "FIELD",
@@ -49,6 +73,7 @@ abstract class HammerMiningMixin {
             opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
     private void hammer$rememberDelayedFace(CallbackInfo ci) {
         hammer$delayedFace = hammer$activeFace;
+        hammer$delayedMining = hammer$activeMining;
         hammer$activeFace = null;
     }
 

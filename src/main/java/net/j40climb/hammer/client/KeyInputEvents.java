@@ -4,6 +4,7 @@ import static net.j40climb.hammer.common.item.hammer.HammerItem.isHammer;
 
 import net.j40climb.hammer.common.item.abilities.networking.CycleMiningModePayload;
 import net.j40climb.hammer.common.item.abilities.networking.ChargedThrowPayload;
+import net.j40climb.hammer.common.item.hammer.HammerItem;
 import net.j40climb.hammer.internal.toolkit.input.TapHoldGesture;
 import net.j40climb.hammer.setup.ClientSetup;
 import net.j40climb.hammer.setup.HammerKey;
@@ -90,6 +91,7 @@ public class KeyInputEvents {
     private static final TapHoldGesture gesture = new TapHoldGesture();
     private static Player gesturePlayer;
     private static int gestureSlot = -1;
+    private static ItemStack gestureTool = ItemStack.EMPTY;
     private static boolean waitForRelease;
     private static boolean menuHold;
 
@@ -158,12 +160,14 @@ public class KeyInputEvents {
 
         int slot = player == null ? -1 : player.getInventory().getSelectedSlot();
         var held = player == null ? ItemStack.EMPTY : player.getMainHandItem();
+        boolean changed = held != gestureTool && !HammerItem.matchesIgnoringCharge(gestureTool, held);
+        gestureTool = held;
         boolean usable = held.has(HammerRegistry.MULTI_BLOCK_MINING.get()) || held.has(HammerRegistry.HAMMER_ACTION.get())
                 || held.has(HammerRegistry.TOOL_CONFIG.get());
         //? if <26.3 {
-        if (player != gesturePlayer || slot != gestureSlot || mc.screen != null || !usable) {
+        if (player != gesturePlayer || slot != gestureSlot || changed || mc.screen != null || !usable) {
         //?} else {
-        /*if (player != gesturePlayer || slot != gestureSlot || mc.gui.screen() != null || !usable) {
+        /*if (player != gesturePlayer || slot != gestureSlot || changed || mc.gui.screen() != null || !usable) {
         *///?}
             //? if <26.3 {
             waitForRelease = down && (gesture.isDown() || mc.screen != null || !usable);
