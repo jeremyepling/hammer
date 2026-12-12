@@ -1,6 +1,6 @@
 # Hammer
 
-**Carve a staircase across a ravine. Spot lava before you swing. Throw your Hammer at a vein on the far wall and catch it on the way back, ore and all.**
+**Carve a staircase into the ground. Spot lava before you swing. Throw your Hammer at a vein on the far wall and catch it on the way back, ore and all.**
 
 One unbreakable multi-tool takes you from your first branch mine to a full underground base. Start with four iron ingots, a diamond and two sticks. Upgrade twice to unlock all **10 mining shapes**, **Seismic Scan** and **Surface Teleport**.
 
