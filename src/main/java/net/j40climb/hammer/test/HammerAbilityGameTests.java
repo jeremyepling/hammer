@@ -228,9 +228,9 @@ final class HammerAbilityGameTests {
         helper.assertTrue(ItemStack.matches(expected, player.getMainHandItem()), "Spectator selected 5×5 mining");
         SelectHammerActionPayload.onServerReceived(new SelectHammerActionPayload(slot, HammerAction.THROW), player);
         helper.assertTrue(ItemStack.matches(expected, player.getMainHandItem()), "Spectator selected Throw");
-        var silk = new ToolConfig(false, true, MiningSpeed.STANDARD);
-        UpdateToolConfigPayload.onServerReceived(new UpdateToolConfigPayload(slot, silk), player);
-        helper.assertTrue(ItemStack.matches(expected, player.getMainHandItem()), "Spectator changed enchantment or speed");
+        var lighting = ToolConfig.DEFAULT.withToggledTunnelLighting();
+        UpdateToolConfigPayload.onServerReceived(new UpdateToolConfigPayload(slot, lighting), player);
+        helper.assertTrue(ItemStack.matches(expected, player.getMainHandItem()), "Spectator changed the Hammer settings");
         helper.succeed();
     }
 
@@ -240,7 +240,8 @@ final class HammerAbilityGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
         var fortune = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
         var silk = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
-        helper.assertTrue(hammer.getEnchantments().getLevel(fortune) == 3, "Fresh Hammer must already have Fortune III");
+        var efficiency = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY);
+        helper.assertTrue(hammer.getEnchantments().isEmpty(), "Fresh Hammer has free enchantments");
         var stone = Blocks.STONE.defaultBlockState();
         var pos = player.blockPosition();
         var speedWithoutConfig = hammer.copy();
@@ -248,6 +249,14 @@ final class HammerAbilityGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, speedWithoutConfig);
         float originalSpeed = TestPlatform.destroySpeed(player, stone, pos);
         player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
+        for (int level = 1; level <= 5; level++) {
+            hammer.enchant(efficiency, level);
+            UpdateToolConfigPayload.applyToHeldItem(player, ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.EFFICIENCY));
+            helper.assertTrue(TestPlatform.destroySpeed(player, stone, pos) == originalSpeed + 1 + level * level,
+                    "Wrong mining bonus for Efficiency " + level);
+        }
+        hammer.enchant(fortune, 3);
+        hammer.enchant(silk, 1);
         for (MiningShape shape : MiningShape.values()) {
             var mode = new MiningModeData(shape, shape.getRadius(), 64, true);
             hammer.set(HammerRegistry.MULTI_BLOCK_MINING.get(), mode);
@@ -255,14 +264,15 @@ final class HammerAbilityGameTests {
                 for (boolean useFortune : new boolean[]{false, true}) {
                     ToolConfig config = new ToolConfig(useFortune, !useFortune, speed);
                     UpdateToolConfigPayload.applyToHeldItem(player, config);
-                    String description = shape + " / " + speed + " / " + config.getEnchantmentType();
+                    String description = shape + " / " + speed + " / " + (useFortune ? "Fortune III" : "Silk Touch");
                     helper.assertTrue(config.equals(hammer.get(HammerRegistry.TOOL_CONFIG.get())), description);
                     helper.assertTrue(mode.equals(hammer.get(HammerRegistry.MULTI_BLOCK_MINING.get())), "Config changed shape: " + description);
                     helper.assertTrue(hammer.getEnchantments().getLevel(fortune) == (useFortune ? 3 : 0)
-                            && hammer.getEnchantments().getLevel(silk) == (useFortune ? 0 : 1), description);
+                            && hammer.getEnchantments().getLevel(silk) == (useFortune ? 0 : 1)
+                            && hammer.getEnchantments().getLevel(efficiency) == (speed == MiningSpeed.STANDARD ? 0 : 5), description);
                     float expected = switch (speed) {
                         case STANDARD -> originalSpeed;
-                        case EFFICIENCY -> 35;
+                        case EFFICIENCY -> originalSpeed + 26;
                         case INSTABREAK -> 100;
                     };
                     helper.assertTrue(TestPlatform.destroySpeed(player, stone, pos) == expected, "Effective speed: " + description);
@@ -496,6 +506,7 @@ final class HammerAbilityGameTests {
         hammer.set(HammerRegistry.THROWABLE_ABILITY.get(), ThrowableAbilityData.DEFAULT.withBreakBlocks(true).withMaxRange(6));
         hammer.set(HammerRegistry.MULTI_BLOCK_MINING.get(), new MiningModeData(MiningShape.SHAPELESS, 1, 64, true));
         player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
+        hammer.enchant(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
         UpdateToolConfigPayload.applyToHeldItem(player, new ToolConfig(false, true, MiningSpeed.STANDARD));
         var expected = hammer.copy();
         helper.assertTrue(TestPlatform.clickAir(player, InteractionHand.MAIN_HAND), "Throw action was not accepted");

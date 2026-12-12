@@ -62,8 +62,9 @@ final class HammerProgressionPlaytest {
                 Playtest.require(hammers.stream().map(HammerStage::of).toList().equals(List.of(HammerStage.values())),
                         "Creative tools did not contain exactly one of each stage: " + hammers);
                 for (var stack : hammers) {
-                    Playtest.require(stack.getCount() == 1 && HammerItem.charge(stack) == HammerStage.of(stack).capacity(),
-                            "Incorrect Creative Hammer stack count or charge: " + stack);
+                    Playtest.require(stack.getCount() == 1 && HammerItem.charge(stack) == HammerStage.of(stack).capacity()
+                                    && stack.getEnchantments().isEmpty() && !stack.has(HammerRegistry.INACTIVE_ENCHANTMENTS.get()),
+                            "Incorrect Creative Hammer stack count, charge or starting enchantments: " + stack);
                 }
                 //? if >=26.1 {
                 var ingredients = tabs.getValueOrThrow(CreativeModeTabs.INGREDIENTS).getDisplayItems();

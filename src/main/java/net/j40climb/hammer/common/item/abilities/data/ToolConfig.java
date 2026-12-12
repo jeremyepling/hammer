@@ -3,18 +3,17 @@ package net.j40climb.hammer.common.item.abilities.data;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
-import net.j40climb.hammer.common.item.hammer.HammerStage;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
  * Per-tool enchantment, mining speed, vein matching and tunnel lighting settings.
- * Note: fortune and silkTouch are mutually exclusive - exactly one must be true at all times.
+ * Both flags off means normal drops.
  */
 public record ToolConfig(boolean fortune, boolean silkTouch, MiningSpeed miningSpeed, boolean exactVein, boolean tunnelLighting) {
 
-    public static final ToolConfig DEFAULT = new ToolConfig(true, false, MiningSpeed.EFFICIENCY);
+    public static final ToolConfig DEFAULT = new ToolConfig(false, false, MiningSpeed.STANDARD);
 
     public ToolConfig(boolean fortune, boolean silkTouch, MiningSpeed miningSpeed) {
         this(fortune, silkTouch, miningSpeed, false, false);
@@ -24,12 +23,9 @@ public record ToolConfig(boolean fortune, boolean silkTouch, MiningSpeed miningS
         this(fortune, silkTouch, miningSpeed, exactVein, false);
     }
 
-    /**
-     * Ensures exactly one of fortune or silkTouch is enabled.
-     */
     public ToolConfig {
-        if (fortune == silkTouch) {
-            throw new IllegalArgumentException("Exactly one of Fortune or Silk Touch must be enabled");
+        if (fortune && silkTouch) {
+            throw new IllegalArgumentException("Fortune and Silk Touch cannot both be active");
         }
     }
 
@@ -58,10 +54,10 @@ public record ToolConfig(boolean fortune, boolean silkTouch, MiningSpeed miningS
     );
 
     /**
-     * Toggles between Fortune 3 and Silk Touch
+     * Cycles Normal, Fortune, Silk Touch.
      */
     public ToolConfig withToggledEnchantment() {
-        return new ToolConfig(!fortune, !silkTouch, miningSpeed, exactVein, tunnelLighting);
+        return new ToolConfig(!fortune && !silkTouch, fortune, miningSpeed, exactVein, tunnelLighting);
     }
 
     public ToolConfig withToggledVeinMatching() {
@@ -70,15 +66,6 @@ public record ToolConfig(boolean fortune, boolean silkTouch, MiningSpeed miningS
 
     public ToolConfig withToggledTunnelLighting() {
         return new ToolConfig(fortune, silkTouch, miningSpeed, exactVein, !tunnelLighting);
-    }
-
-    /**
-     * Gets the current enchantment type as a string.
-     */
-    public String getEnchantmentType() {
-        if (fortune) return "Fortune III";
-        if (silkTouch) return "Silk Touch";
-        return "None";
     }
 
     /**
@@ -115,9 +102,5 @@ public record ToolConfig(boolean fortune, boolean silkTouch, MiningSpeed miningS
     public Component speedDescription() {
         return Component.translatable("tooltip.hammer.hammer.speed",
                 Component.translatable("gui.hammer.tool_config.speed." + miningSpeed.getSerializedName()));
-    }
-
-    public MiningSpeed effectiveSpeed(HammerStage stage) {
-        return stage.allows(miningSpeed) ? miningSpeed : MiningSpeed.EFFICIENCY;
     }
 }

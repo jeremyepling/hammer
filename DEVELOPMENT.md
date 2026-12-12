@@ -21,7 +21,8 @@ For development, Creative players and operators with gamemaster permission can u
 | Component | Purpose |
 |-----------|---------|
 | `MULTI_BLOCK_MINING` | Selected mining shape, pattern parameters and favorite shapes |
-| `TOOL_CONFIG` | Enchantment, mining speed, vein matching and auto torches |
+| `TOOL_CONFIG` | Selected drops, speed, vein matching and auto torches |
+| `INACTIVE_ENCHANTMENTS` | Earned levels switched off in Settings. Vanilla enchantments hold only the active effects. |
 | `LIGHTNING_ABILITY` | Spawn lightning at target |
 | `TELEPORT_SURFACE_ABILITY` | Teleport to surface |
 | `THROWABLE_ABILITY` | Throw item as projectile |
@@ -105,6 +106,8 @@ Both loaders write a GameTest XML report to `versions/<target>/run/gameTestServe
 For client checks, run `./scripts/test_hammer.ps1 -Target 26.1.2 -SourceWorld <closed-save-directory>` in PowerShell 7. Add `-Loader fabric` to run against Fabric. Choose a save from the same Minecraft version. All four game versions and both loaders support the quarry and stair-outline scenarios. You can also select `-Scenario powers`, `radial`, `throw-input` or `progression`. Disposable saves, screenshots and logs are under `.tmp/world-playtests/`.
 
 ### Player action checks
+
+Run `hammer:hammer_progression_enchantments` for Survival anvil costs, switching earned levels and grinding an inactive Hammer. Use `hammer:hammer_give_stages` for table eligibility and `hammer:hammer_progression_locks` for server-side unlock checks.
 
 Use the [client runner](#build-and-test) with the indicated `-Scenario`, target, loader and a closed save for that Minecraft version.
 

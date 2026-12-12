@@ -34,8 +34,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 //?}
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.state.BlockState;
 //? if neoforge && <26.3 {
 import net.neoforged.neoforge.common.ItemAbilities;
@@ -56,25 +54,19 @@ import java.util.function.Consumer;
 public class HammerItem extends Item {
     private static final Identifier THROW_ABILITY = Identifier.fromNamespaceAndPath(HammerMod.MOD_ID, "throwable_ability");
     public static final int MAX_CHARGE = HammerStage.TEMPEST.capacity();
-    /**
-     * The tool material configuration for the Energy Hammer.
-     * Note: Durability and enchantability are unused since the hammer is unbreakable and not enchantable.
-     * Attack damage and speed are set via .tool() in HammerRegistry.
-     * Mining speed is controlled by ToolAbilityEventHandlers via the TOOL_CONFIG component.
-     */
     //? if >=26.1 {
     public static final ToolMaterial HAMMER_MATERIAL = new ToolMaterial(
             BlockTags.INCORRECT_FOR_NETHERITE_TOOL, // What can't be mined (netherite tier)
             1, // Durability (unused - item is unbreakable)
             1.0F, // Base mining speed (modified by ToolAbilityEventHandlers)
             0.0F, // Attack damage bonus (base damage set in .tool())
-            1, // Enchantability (minimum required, but ENCHANTABLE component is removed)
+            14, // Iron-tier enchantability
             ItemTags.NETHERITE_TOOL_MATERIALS // Repair ingredient (unused - item is unbreakable)
     );
     //?}
 
     /**
-     * Constructs a new EnergyHammerItem with the specified properties.
+     * Constructs a Forged Hammer with the specified properties.
      * Automatically adds mining mode and mining speed data components with default values.
      *
      * @param properties the item properties to configure this hammer
@@ -84,21 +76,10 @@ public class HammerItem extends Item {
     }
 
     public HammerItem(Properties properties, HammerStage stage) {
-        //? if >=26.1 {
-        super(stageDefaults(removeEnchantable(properties), stage)
-        //?} else {
-        /*super(stageDefaults(properties, stage)
-        *///?}
+        super(stageDefaults(properties, stage)
                 // Tool ability components (composable - these enable the abilities)
                 .component(HammerRegistry.MULTI_BLOCK_MINING.get(), MiningModeData.DEFAULT)
                 .component(HammerRegistry.TOOL_CONFIG.get(), ToolConfig.DEFAULT)
-                //? if >=26.1 {
-                .delayedComponent(DataComponents.ENCHANTMENTS, registries -> {
-                    var enchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-                    enchantments.set(registries.getOrThrow(Enchantments.FORTUNE), 3);
-                    return enchantments.toImmutable();
-                })
-                //?}
                 .component(HammerRegistry.LIGHTNING_ABILITY.get(), Unit.INSTANCE)
                 .component(HammerRegistry.TELEPORT_SURFACE_ABILITY.get(), Unit.INSTANCE)
                 .component(HammerRegistry.THROWABLE_ABILITY.get(), ThrowableAbilityData.DEFAULT)
@@ -137,39 +118,25 @@ public class HammerItem extends Item {
         return super.useOn(context);
     }
 
-    /**
-     * Removes the ENCHANTABLE component from properties to prevent enchanting via table/anvil.
-     * This is called before the parent constructor to strip out the enchantability added by .tool().
-     *
-     * @param properties the item properties
-     * @return properties with ENCHANTABLE component removed
-     */
-    //? if >=26.1 {
-    private static Properties removeEnchantable(Properties properties) {
-        return properties.component(DataComponents.ENCHANTABLE, null);
-    }
-    //?}
+    //? if <26.1 {
+    /*@Override
+    public boolean isEnchantable(ItemStack stack) { return true; }
 
-    /**
-     * Prevents any enchantments from being applied to the Energy Hammer.
-     * This blocks the /enchant command and other programmatic enchantment attempts.
-     * The hammer has its own built-in Fortune/Silk Touch toggle instead.
-     *
-     * @param stack the item stack
-     * @param enchantment the enchantment being checked
-     * @return false to reject all enchantments
-     */
+    @Override
+    public int getEnchantmentValue() { return 14; }
+    *///?}
+
     //? if neoforge {
     @Override
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-        return false;
+        return HammerEnchantments.supported(enchantment);
     }
 
     //?} else {
     /*@Override
     public boolean canBeEnchantedWith(ItemStack stack, Holder<Enchantment> enchantment,
                                       net.fabricmc.fabric.api.item.v1.EnchantingContext context) {
-        return false;
+        return HammerEnchantments.supported(enchantment);
     }
     *///?}
 
@@ -239,8 +206,7 @@ public class HammerItem extends Item {
         HammerStage stage = HammerStage.of(itemStack);
         MiningModeData miningModeData = MiningModeData.effective(itemStack);
         tooltipComponents.accept(miningModeData.modeDescription());
-        ToolConfig toolConfig = itemStack.getOrDefault(HammerRegistry.TOOL_CONFIG.get(), ToolConfig.DEFAULT);
-        tooltipComponents.accept(toolConfig.withMiningSpeed(toolConfig.effectiveSpeed(stage)).speedDescription());
+        tooltipComponents.accept(HammerEnchantments.current(itemStack).speedDescription());
         if (stage.capacity() > 0) {
             tooltipComponents.accept(Component.translatable("tooltip.hammer.hammer.charge", charge(itemStack), stage.capacity()));
             tooltipComponents.accept(Component.translatable("tooltip.hammer.hammer.ore_strike", Component.keybind("key.use")));
@@ -297,13 +263,6 @@ public class HammerItem extends Item {
     /*public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level level, Entity owner, int slotIndex, boolean selected) {
         if (level.isClientSide()) return;
         EquipmentSlot slot = selected ? EquipmentSlot.MAINHAND : owner instanceof Player player && player.getOffhandItem() == stack ? EquipmentSlot.OFFHAND : null;
-        var enchants = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-        if (enchants.isEmpty()) {
-            var config = stack.getOrDefault(HammerRegistry.TOOL_CONFIG.get(), ToolConfig.DEFAULT);
-            var key = config.silkTouch() ? Enchantments.SILK_TOUCH : Enchantments.FORTUNE;
-            stack.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-                    .getOrThrow(key), config.silkTouch() ? 1 : 3);
-        }
     *///?}
         int capacity = HammerStage.of(stack).capacity();
         if (capacity == 0) {

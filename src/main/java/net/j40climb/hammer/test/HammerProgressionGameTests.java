@@ -9,6 +9,7 @@ import net.j40climb.hammer.common.item.abilities.data.ToolConfig;
 import net.j40climb.hammer.common.item.abilities.networking.ChargedThrowPayload;
 import net.j40climb.hammer.common.item.abilities.networking.CycleMiningModePayload;
 import net.j40climb.hammer.common.item.abilities.networking.UpdateToolConfigPayload;
+import net.j40climb.hammer.common.item.hammer.HammerEnchantments;
 import net.j40climb.hammer.common.item.hammer.HammerItem;
 import net.j40climb.hammer.common.item.hammer.HammerStage;
 import net.j40climb.hammer.setup.HammerRegistry;
@@ -16,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -26,12 +28,14 @@ import net.minecraft.world.level.block.Blocks;
 
 import java.util.EnumSet;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 final class HammerProgressionGameTests {
     private static final InteractionHand HAND = InteractionHand.MAIN_HAND;
 
     static void register(HammerGameTests.Registrar tests) {
         HammerGameTests.registerTest(tests, "hammer_progression_recipes", HammerProgressionGameTests::recipes);
+        HammerGameTests.registerTest(tests, "hammer_progression_enchantments", HammerProgressionGameTests::enchantments);
         HammerGameTests.registerTest(tests, "hammer_give_stages", HammerProgressionGameTests::giveStages);
         HammerGameTests.registerTest(tests, "hammer_progression_locks", HammerProgressionGameTests::locks);
         HammerGameTests.registerTest(tests, "hammer_progression_charge_meter", HammerProgressionGameTests::chargeMeter);
@@ -52,6 +56,18 @@ final class HammerProgressionGameTests {
             HammerSurvivalFixture.reject(p, HammerRegistry.RESONANCE_CORE.get());
             HammerSurvivalFixture.reject(p, HammerRegistry.TEMPEST_CORE.get());
             HammerSurvivalFixture.checkResonantUpgradeCompatibility(p);
+        } finally {
+            h.getLevel().getServer().getPlayerList().remove(p);
+        }
+        h.succeed();
+    }
+
+    private static void enchantments(GameTestHelper h) {
+        var p = h.makeMockServerPlayerInLevel();
+        try {
+            p.setGameMode(GameType.SURVIVAL);
+            p.getInventory().clearContent();
+            HammerSurvivalFixture.checkBooksAndGrindstone(p);
         } finally {
             h.getLevel().getServer().getPlayerList().remove(p);
         }
@@ -81,7 +97,7 @@ final class HammerProgressionGameTests {
             var completions = suggestions
                     .orTimeout(5, TimeUnit.SECONDS).join().getList().stream()
                     .map(suggestion -> suggestion.apply(input)).toList();
-            var fortune = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+            var registry = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
             for (var stage : HammerStage.values()) {
                 inventory.clearContent();
                 String itemId = switch (stage) {
@@ -92,7 +108,6 @@ final class HammerProgressionGameTests {
                 String command = "give @s " + itemId;
                 h.assertTrue(completions.contains(command), "Missing /give completion for " + itemId + ": " + completions);
                 server.getCommands().performPrefixedCommand(source, command);
-                // Minecraft 1.21.1 initializes registry-backed enchantments on the first inventory tick.
                 inventory.tick();
                 var given = inventory.getItem(0);
                 h.assertTrue(itemId.equals(BuiltInRegistries.ITEM.getKey(given.getItem()).toString())
@@ -103,8 +118,22 @@ final class HammerProgressionGameTests {
                 h.assertTrue(HammerAction.SCAN.availableOn(given) == (stage != HammerStage.FORGED)
                                 && HammerAction.LIGHTNING.availableOn(given) == (stage == HammerStage.TEMPEST),
                         "/give produced the wrong Scan or Lightning availability for " + itemId);
-                h.assertTrue(given.has(DataComponents.UNBREAKABLE) && given.getEnchantments().getLevel(fortune) == 3,
-                        "/give omitted Unbreakable or Fortune III on " + itemId);
+                h.assertTrue(given.has(DataComponents.UNBREAKABLE) && HammerEnchantments.all(given).isEmpty()
+                                && new ToolConfig(false, false, MiningSpeed.STANDARD).equals(given.get(HammerRegistry.TOOL_CONFIG.get())),
+                        "/give should yield an unbreakable, unenchanted Standard Hammer for " + itemId);
+                h.assertTrue(given.isEnchantable(), "Enchanting table rejected " + itemId);
+                for (var key : java.util.List.of(Enchantments.FORTUNE, Enchantments.SILK_TOUCH, Enchantments.EFFICIENCY)) {
+                    var enchantment = registry.getOrThrow(key);
+                    int cost = enchantment.value().getMinCost(1);
+                    h.assertTrue(!EnchantmentHelper.getAvailableEnchantmentResults(cost, given, Stream.of(enchantment)).isEmpty(),
+                            "No enchanting table offer for " + key + " on " + itemId);
+                }
+                for (var key : java.util.List.of(Enchantments.MENDING, Enchantments.UNBREAKING)) {
+                    var enchantment = registry.getOrThrow(key);
+                    int cost = enchantment.value().getMinCost(1);
+                    h.assertTrue(EnchantmentHelper.getAvailableEnchantmentResults(cost, given, Stream.of(enchantment)).isEmpty(),
+                            "Unexpected enchanting table offer for " + key + " on " + itemId);
+                }
             }
         } finally {
             server.getPlayerList().remove(player);
@@ -140,6 +169,20 @@ final class HammerProgressionGameTests {
                 hammer.getItem().inventoryTick(hammer, p.level(), p, EquipmentSlot.MAINHAND);
                 h.assertTrue(HammerItem.charge(hammer) == expectedCapacity, "Incorrect " + stage + " recharge cap");
             }
+            for (var request : java.util.List.of(new ToolConfig(true, false, MiningSpeed.STANDARD),
+                    new ToolConfig(false, true, MiningSpeed.STANDARD), ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.EFFICIENCY),
+                    ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.INSTABREAK))) {
+                UpdateToolConfigPayload.onServerReceived(new UpdateToolConfigPayload(p.getInventory().getSelectedSlot(), request), p);
+                h.assertTrue(ToolConfig.DEFAULT.equals(hammer.get(HammerRegistry.TOOL_CONFIG.get()))
+                                && HammerEnchantments.all(hammer).isEmpty(), "Unearned setting accepted on " + stage + ": " + request);
+            }
+            var efficiency = p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY);
+            hammer.enchant(efficiency, 4);
+            UpdateToolConfigPayload.applyToHeldItem(p, ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.EFFICIENCY));
+            UpdateToolConfigPayload.applyToHeldItem(p, ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.INSTABREAK));
+            h.assertTrue(hammer.get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == MiningSpeed.EFFICIENCY,
+                    "Instabreak available with only Efficiency IV on " + stage);
+            hammer.enchant(efficiency, 5);
             UpdateToolConfigPayload.applyToHeldItem(p, ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.INSTABREAK));
             h.assertTrue((hammer.get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == MiningSpeed.INSTABREAK) == (stage == HammerStage.TEMPEST),
                     "Instabreak tier bypass on " + stage);

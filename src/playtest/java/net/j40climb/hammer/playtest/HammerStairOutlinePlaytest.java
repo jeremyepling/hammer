@@ -3,8 +3,6 @@ package net.j40climb.hammer.playtest;
 import net.j40climb.hammer.setup.ClientSetup;
 import net.j40climb.hammer.common.item.abilities.data.MiningModeData;
 import net.j40climb.hammer.common.item.abilities.data.MiningShape;
-import net.j40climb.hammer.common.item.abilities.data.MiningSpeed;
-import net.j40climb.hammer.common.item.abilities.data.ToolConfig;
 import net.j40climb.hammer.common.item.abilities.multiblock.MultiBlockOutlineRenderer;
 import net.j40climb.hammer.setup.HammerRegistry;
 import net.minecraft.client.KeyMapping;
@@ -38,7 +36,6 @@ final class HammerStairOutlinePlaytest {
             p.level().setBlockAndUpdate(WALL, Blocks.DEEPSLATE.defaultBlockState());
             var hammer = new ItemStack(HammerRegistry.HAMMER.get());
             hammer.set(HammerRegistry.MULTI_BLOCK_MINING.get(), new MiningModeData(MiningShape.TUNNEL_DOWN, 0, 64, true));
-            hammer.set(HammerRegistry.TOOL_CONFIG.get(), new ToolConfig(true, false, MiningSpeed.STANDARD));
             p.getInventory().setSelectedSlot(0);
             p.getInventory().setItem(0, hammer);
             //? if >=26.1 {

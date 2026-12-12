@@ -14,6 +14,8 @@ import net.j40climb.hammer.common.item.abilities.data.HammerAction;
 import net.j40climb.hammer.common.item.abilities.data.MiningModeData;
 import net.j40climb.hammer.common.item.abilities.data.MiningShape;
 import net.j40climb.hammer.common.item.abilities.data.ToolConfig;
+import net.j40climb.hammer.common.item.abilities.data.MiningSpeed;
+import net.j40climb.hammer.common.item.hammer.HammerEnchantments;
 import net.j40climb.hammer.common.item.abilities.networking.SelectHammerActionPayload;
 import net.j40climb.hammer.common.item.abilities.networking.SelectMiningModePayload;
 import net.j40climb.hammer.common.item.abilities.networking.UpdateToolConfigPayload;
@@ -77,7 +79,7 @@ public final class HammerMenuScreen extends Screen {
         mining = stack.has(HammerRegistry.MULTI_BLOCK_MINING.get()) ? MiningModeData.effective(stack) : null;
         action = stack.get(HammerRegistry.HAMMER_ACTION.get());
         config = stack.get(HammerRegistry.TOOL_CONFIG.get());
-        if (config != null) config = config.withMiningSpeed(config.effectiveSpeed(stage));
+        if (config != null) config = HammerEnchantments.current(stack);
         settingsOpen = action == null && config != null;
     }
 
@@ -107,14 +109,20 @@ public final class HammerMenuScreen extends Screen {
         }
         addRenderableWidget(new HubButton(leftX, CommonComponents.GUI_DONE, tool, ignored -> onClose()));
         if (settingsOpen) {
-            setting("enchantment", Items.ENCHANTED_BOOK, () -> config.fortune() ? "enchantment.fortune" : "enchantment.silk_touch",
-                    ToolConfig::withToggledEnchantment);
-            var speed = setting("mining_speed", Items.GOLDEN_PICKAXE, () -> "speed." + config.miningSpeed().getSerializedName(),
-                    current -> {
-                        var next = current.withNextMiningSpeed();
-                        return stage.allows(next.miningSpeed()) ? next : next.withNextMiningSpeed();
-                    });
-            if (stage != HammerStage.TEMPEST) details.put(speed, label("speed_locked"));
+            var earned = HammerEnchantments.unlocks(tool);
+            var drops = setting("enchantment", Items.ENCHANTED_BOOK, () -> config.fortune()
+                    ? "enchantment.fortune." + earned.fortune()
+                    : config.silkTouch() ? "enchantment.silk_touch" : "enchantment.normal", earned::nextDrops);
+            drops.active = earned.fortune() > 0 || earned.silk();
+            if (earned.fortune() == 0 || !earned.silk()) {
+                details.put(drops, label(!drops.active ? "drops_locked" : earned.silk() ? "fortune_locked" : "silk_locked"));
+                hints.put(drops, label("enchant_hint"));
+            }
+            var speed = setting("mining_speed", Items.GOLDEN_PICKAXE, () -> config.miningSpeed() == MiningSpeed.EFFICIENCY
+                    ? "speed.efficiency." + earned.efficiency() : "speed." + config.miningSpeed().getSerializedName(), earned::nextSpeed);
+            speed.active = earned.efficiency() > 0;
+            if (!earned.allowsSpeed(MiningSpeed.INSTABREAK)) details.put(speed, label("speed_locked"));
+            if (!speed.active) hints.put(speed, label("efficiency_locked"));
             var vein = setting("vein_matching", Items.RAW_IRON, () -> config.exactVein() ? "vein.exact" : "vein.same_ore",
                     ToolConfig::withToggledVeinMatching);
             if (stage == HammerStage.FORGED) {
