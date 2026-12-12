@@ -662,8 +662,11 @@ final class HammerMiningGameTests {
         player.setYRot(heading.toYRot());
         player.gameMode.handleBlockBreakAction(target, ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
                 face, player.level().getMaxY(), 0);
-        if (!player.getAbilities().instabuild) {
-            for (int tick = 0; tick < 20; tick++) player.gameMode.tick();
+        var level = player.level();
+        if (!player.getAbilities().instabuild && !level.getBlockState(target).isAir()) {
+            float progress = level.getBlockState(target).getDestroyProgress(player, level, target);
+            int miningTicks = (int) Math.min(250, Math.ceil(1.0 / progress));
+            for (int tick = 0; tick < miningTicks; tick++) player.gameMode.tick();
             player.gameMode.handleBlockBreakAction(target, ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK,
                     face, player.level().getMaxY(), 1);
         }

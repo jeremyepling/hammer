@@ -69,15 +69,6 @@ public record ToolConfig(boolean fortune, boolean silkTouch, MiningSpeed miningS
     }
 
     /**
-     * Gets the current enchantment type as a string.
-     */
-    public String getEnchantmentType() {
-        if (fortune) return "Fortune";
-        if (silkTouch) return "Silk Touch";
-        return "Normal";
-    }
-
-    /**
      * Creates a new config with the specified mining speed.
      */
     public ToolConfig withMiningSpeed(MiningSpeed speed) {

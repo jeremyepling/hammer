@@ -66,7 +66,7 @@ public class HammerItem extends Item {
     //?}
 
     /**
-     * Constructs a new EnergyHammerItem with the specified properties.
+     * Constructs a Forged Hammer with the specified properties.
      * Automatically adds mining mode and mining speed data components with default values.
      *
      * @param properties the item properties to configure this hammer

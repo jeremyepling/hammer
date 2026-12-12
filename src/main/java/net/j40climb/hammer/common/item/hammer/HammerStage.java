@@ -57,7 +57,7 @@ public enum HammerStage implements StringRepresentable {
         });
     }
 
-    /** Create a fully initialized stack when the world's dynamic enchantment registry is available. */
+    /** Compatibility overload for callers that supplied a registry to initialize free enchantments. */
     public ItemStack createStack(net.minecraft.core.HolderLookup.Provider registries) {
         return createStack();
     }

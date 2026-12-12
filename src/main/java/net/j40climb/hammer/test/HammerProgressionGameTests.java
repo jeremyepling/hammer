@@ -128,6 +128,12 @@ final class HammerProgressionGameTests {
                     h.assertTrue(!EnchantmentHelper.getAvailableEnchantmentResults(cost, given, Stream.of(enchantment)).isEmpty(),
                             "No enchanting table offer for " + key + " on " + itemId);
                 }
+                for (var key : java.util.List.of(Enchantments.MENDING, Enchantments.UNBREAKING)) {
+                    var enchantment = registry.getOrThrow(key);
+                    int cost = enchantment.value().getMinCost(1);
+                    h.assertTrue(EnchantmentHelper.getAvailableEnchantmentResults(cost, given, Stream.of(enchantment)).isEmpty(),
+                            "Unexpected enchanting table offer for " + key + " on " + itemId);
+                }
             }
         } finally {
             server.getPlayerList().remove(player);

@@ -76,6 +76,7 @@ public final class HammerSurvivalFixture {
         player.setItemInHand(InteractionHand.MAIN_HAND, fresh);
         player.giveExperienceLevels(100);
         applyBook(player, registry.getOrThrow(Enchantments.MENDING), 1, 0);
+        applyBook(player, registry.getOrThrow(Enchantments.UNBREAKING), 1, 0);
         applyBook(player, fortune, 1, 1);
         UpdateToolConfigPayload.applyToHeldItem(player, ToolConfig.DEFAULT);
         applyBook(player, fortune, 1, 2);
@@ -130,7 +131,7 @@ public final class HammerSurvivalFixture {
             check(menu.getCarried().isEmpty() && !menu.getSlot(2).hasItem() && player.experienceLevel == before
                             && ItemStack.matches(originalHammer, menu.getSlot(0).getItem())
                             && ItemStack.matches(originalBook, menu.getSlot(1).getItem()),
-                    "Rejected book changed the Hammer, book or experience");
+                    "Rejected " + enchantment + " book changed the Hammer, book or experience");
             menu.clicked(0, 0, ContainerInput.PICKUP, player);
             player.setItemInHand(InteractionHand.MAIN_HAND, takeCursor(menu));
             menu.clicked(1, 0, ContainerInput.PICKUP, player);

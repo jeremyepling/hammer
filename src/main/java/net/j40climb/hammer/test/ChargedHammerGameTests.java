@@ -165,6 +165,7 @@ final class ChargedHammerGameTests {
         p.setXRot(0);
         var hammer = p.getMainHandItem();
         hammer.set(DataComponents.CUSTOM_NAME, Component.literal("Returning Vein Hammer"));
+        hammer.enchant(p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), 2);
         hammer.enchant(p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
         UpdateToolConfigPayload.applyToHeldItem(p, new ToolConfig(false, true, MiningSpeed.STANDARD));
         var expected = hammer.copy();
