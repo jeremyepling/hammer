@@ -1,260 +1,88 @@
 # Hammer
 
-**Mine a staircase across a cave, light the tunnel behind you, then throw your Hammer at an exposed vein to bring the ore back.** Start with one unbreakable Forged Hammer and upgrade it twice at a smithing table. Each Hammer remembers its own mining shape, favorites, ability and settings.
+**Carve a staircase across a ravine. Spot lava before you swing. Throw your Hammer at a vein on the far wall and catch it on the way back, ore and all.**
 
-**Minecraft Java 1.21.1, 26.1.2, 26.3 and 26.4 · Fabric and NeoForge**
+One unbreakable multi-tool takes you from your first branch mine to a full underground base. Start with four iron ingots, a diamond and two sticks. Upgrade twice to unlock all **10 mining shapes**, **Seismic Scan** and **Surface Teleport**.
 
-Install the Hammer jar for your Minecraft version and loader on both the client and server. Fabric also requires Fabric API. If you're on 26.1 or 26.1.1, update to 26.1.2 first. Back up older worlds before upgrading from a build that predates the `hammer` namespace.
+**Minecraft Java Edition** · 1.21.1, 26.1.2, 26.3 and 26.4 · **Fabric & NeoForge**
 
-[Crafting](#survival-progression) · [Controls](#hammer-controls) · [Mining shapes](#mining-shapes) · [Abilities and charge](#abilities-and-charge) · [Commands](#commands) · [Build and test](#build-and-test)
+[Craft your Hammer](#craft-your-hammer) · [Controls](#controls) · [Installation](#installation)
 
-## Your first tunnel
+## Dig your first tunnel
 
-1. Craft the [Forged Hammer](#survival-progression) with four iron ingots, a diamond and two sticks. It starts in **Single Block** mode with **Fortune III** and **Efficiency**.
-2. Hold **C**. Click **Walkable** on the left wheel, then click the center of the right wheel to open **Settings**. Turn on **Auto torches** and release **C**.
-3. Carry regular torches. Aim at the bottom block of a wall. Violet lines preview the cut, and orange faces warn where it would expose lava.
-4. Mine the block to cut a passage one block wide, three high and five deep. The Hammer can place a torch on the right wall if the passage is dark enough.
-5. Double-tap **C** to return to **Single Block** for precision work.
+Your **Forged Hammer** starts with **Fortune III** and **Efficiency**.
 
-## Survival progression
+1. Hold **C** and click **Walkable** on the left wheel. Click the center of the right wheel, turn on **Auto torches** and release **C**.
+2. Aim at the bottom block of a wall. **Violet** outlines preview the cut. **Orange** marks faces touching lava.
+3. Break the block to carve a passage three blocks high and five deep. In the dark, the Hammer can place a regular torch from your offhand or inventory on the right wall.
 
-Use a crafting table for the Hammer and both cores. Each row below runs from left to right. A centered ingredient occupies the middle slot with both sides empty.
+On the way home, keep those torches on your left.
 
-| Craft | Top row | Middle row | Bottom row |
+## Pick a shape for the job
+
+| Job | Mining shape |
+|---|---|
+| Staircases | Choose **Stairs Up** or **Stairs Down** to cut five steps, clear headroom and lay cobblestone stairs across gaps. Teal outlines show where each step will go. |
+| Tunnels | **Walkable** cuts a 1×3×5 passage. **Large** opens it up to 3×3×5. Use **Bore** to scout seven blocks ahead with a 1×1 shaft. |
+| Excavation | Aim at the center of a wall, floor or ceiling to clear a **3×3**, **5×5** or **7×7** square. Use **Single Block** to tidy the edges. |
+| Ore mining | **Vein** follows up to 64 connected blocks, even around corners. **Same ore** follows iron into deepslate. **Exact block** stops at the change. |
+
+**Back at the base?** Pair **3×3** with **Till** and right-click to prepare a field. Use the same shape to **Strip** logs or turn grass into a **Path**. **Auto** picks the tool action for you and falls back to a throw when there's nothing to use or change.
+
+## Find ore and bring it home
+
+Upgrade to a **Resonant Hammer** to unlock **5×5**, **7×7**, **Large**, **Vein** and charged ore strikes. Pair a strike with **Seismic Scan** to reach ore high in a cave wall.
+
+1. **Find a deposit.** Select **Seismic Scan** on the right wheel and right-click while standing on the ground. The scan marks up to 24 deposits within 24 blocks. Only you see the markers, and they fade after five seconds.
+2. **Expose one block.** Dig toward a marker. Pick **Fortune III** for extra drops or **Silk Touch** to bring the blocks home.
+3. **Bring back the vein.** Select **Throw**, aim at the exposed ore and hold right-click until **Ore strike ready** appears. Release to mine connected ore from a distance. The Hammer returns the drops to your inventory. Overflow lands at your feet and XP stays at the vein.
+
+Tap right-click for a free quick throw at any tier. A charged strike costs **1 charge per ore block mined**. Misses are free. Each scan costs **16 charge**, even if it finds nothing, and takes eight seconds to cool down.
+
+## Unleash the Tempest
+
+The **Tempest Hammer** unlocks **Instabreak**, the fastest mining setting. Hard blocks can still take a few swings. You also gain three abilities.
+
+- **Lightning** calls down a bolt where you aim.
+- **Kinetic Ground Slam** sends nearby hostile mobs flying without damaging your build. Right-click in midair and keep the Hammer equipped until you land. It costs 12 charge, has a five-second cooldown and cushions only two blocks of fall distance.
+- **Surface Teleport** takes you to the first safe spot directly overhead. That might be another cavern. If there's no room to land, you stay put.
+
+## Craft your Hammer
+
+Use a crafting table for all three recipes. A single ingredient in a row goes in the center slot.
+
+| Recipe | Top row | Middle row | Bottom row |
 |---|---|---|---|
-| Forged Hammer | Iron ingot · Diamond · Iron ingot | Iron ingot · Stick · Iron ingot | Centered stick |
-| Resonance Core | Centered amethyst shard | Redstone dust · Diamond · Redstone dust | Centered Nether quartz |
-| Tempest Core | Centered blaze rod | Eye of Ender · Netherite ingot · Eye of Ender | Centered blaze rod |
+| **Forged Hammer** | Iron ingot · Diamond · Iron ingot | Iron ingot · Stick · Iron ingot | Stick |
+| **Resonance Core** | Amethyst shard | Redstone dust · Diamond · Redstone dust | Nether quartz |
+| **Tempest Core** | Blaze rod | Eye of Ender · Netherite ingot · Eye of Ender | Blaze rod |
 
-At a **smithing table**, leave the template slot empty. Place the Hammer in the middle and the next core on the right. Upgrades keep the name, enchantments, settings and favorites.
+At a **smithing table**, leave the template slot empty. Put your Hammer in the middle and the core on the right. Your Hammer keeps its name, enchantments, favorites and settings.
 
-| Stage | How to get it | What it unlocks |
-|---|---|---|
-| Forged | Craft the Hammer | Single Block, 3×3, Walkable, Bore, Stairs Up and Down, Strip, Path, Till, quick throws, previews and auto torches |
-| Resonant | Forged + Resonance Core | 5×5, 7×7, Large, Vein, Seismic Scan and charged ore strikes. Starts at 64/64 charge. |
-| Tempest | Resonant + Tempest Core | Lightning, Surface Teleport, Kinetic Ground Slam and Instabreak. Keeps your remaining charge and raises capacity to 96. |
+- **Forged + Resonance Core** gives you a Resonant Hammer with **64/64 charge**.
+- **Resonant + Tempest Core** raises capacity to **96** and keeps your remaining charge.
 
-Hover over a locked wedge to see the required core. All three stages share the Hammer model. Check the item name or wheel header to see your stage.
+Hold the Hammer in either hand to recover **one charge per second**. The purple bar shows your reserves. Mining, tool actions, Lightning and Surface Teleport are free.
 
-## Hammer controls
+Playing in Creative? Find all three Hammers under **Tools & Utilities**.
 
-| Default input | What happens |
+## Controls
+
+| Default input | Action |
 |---|---|
-| Tap **C** | Cycle through unlocked shapes, or just your favorites when any are starred. |
-| Double-tap **C** within 250 ms | Switch to Single Block without clearing favorites. |
-| Hold **C** for 300 ms | Open both wheels. Keep holding while you choose. |
-| Click a wedge | Apply the choice immediately. Pick a mining shape on the left and an ability on the right, in either order. |
-| Right-click a shape or press **F** over it | Add or remove a favorite. Remove the last star to cycle through every unlocked shape again. |
-| Release **C** or press **Esc** | Close the wheels. Hovering alone leaves your choices unchanged. |
-| **Use** (right-click) | Activate the selected ability while grounded. In the air, a Tempest Hammer attempts a Ground Slam. |
-| **Use Hammer** (unassigned) | Optional second binding for the same action. |
+| Hold **C** for 300 ms | Click a shape on the left wheel and an ability on the right. Each click saves immediately. Release **C** to close. |
+| Right-click a shape or press **F** over it | Star or unstar a favorite. Each Hammer remembers its own choices. |
+| Tap **C** | Cycle through favorites, or all unlocked shapes if you haven't starred any. |
+| Double-tap **C** within 250 ms | Return to **Single Block** without losing your favorites. |
+| Click the center of the right wheel | Switch between abilities and settings for enchantments, speed, vein matching and auto torches. |
+| Right-click while grounded | Use your selected ability. |
 
-For keyboard navigation, use **Tab** to reach a wheel, the arrow keys to move between wedges and **Enter** to select. Click the center of the right wheel to switch between **Abilities** and **Settings**.
+Prefer the keyboard? Use **Tab** to switch wheels, the **arrow keys** to move and **Enter** to choose. You can also bind **Use Hammer** in Minecraft's controls.
 
-### Tool Config
+## Installation
 
-| Setting | Default | Other choices |
-|---|---|---|
-| Enchantment | Fortune III | Silk Touch |
-| Mining Speed | Efficiency | Standard or Instabreak (Tempest) |
-| Vein matching | Same ore | Exact block |
-| Auto torches | Off | On |
+Install the Hammer file matching your Minecraft version and loader on both the client and server. **Fabric** also needs **Fabric API**. **NeoForge** needs no additional mods.
 
-Standard uses the original mining speed. Efficiency sets it to 35 and Instabreak to 100. Harder blocks can still take time to break. You can switch between Fortune III and Silk Touch at any stage.
+Use Java 21 for Minecraft 1.21.1 and Java 25 for 26.1.2, 26.3 and 26.4. If you're on 26.1 or 26.1.1, update to 26.1.2 first. Back up older worlds before upgrading from a version that predates the `hammer` namespace.
 
-## Mining shapes
-
-| Wheel choice | Where to aim | Result |
-|---|---|---|
-| Single | Any block | Break just that block. |
-| 3×3, 5×5 or 7×7 | Center of the area | Cut a flat square parallel to the face you hit. |
-| Walkable | Bottom of a wall | Cut 1 wide × 3 high × 5 deep. |
-| Large | Center of a wall | Cut 3 wide × 3 high × 5 deep. |
-| Bore | Start of the bore | Cut 1 wide × 1 high × 7 deep. |
-| Stairs Up | Wall face | Ascend five steps. The first tread starts one block below the hit. |
-| Stairs Down | Wall face or floor | Descend five steps. A wall hit starts two blocks below the hit. A floor hit follows your heading. |
-| Vein | One matching block | Follow connected blocks through faces, edges and corners, up to 64 blocks including the first. |
-
-**Vein matching.** With **Same ore**, an iron vein can cross from stone into deepslate without taking adjacent copper. Choose **Exact block** to stop at the boundary between the two iron variants. The same setting applies to charged ore strikes.
-
-### Multi-block mining
-
-- **Violet outlines** show the extra blocks in the cut. Cracks update as you mine, including when a neighbor changes mid-swing.
-- **Teal outlines** show where cobblestone stair treads will go, even through rock and across air gaps.
-- **Orange outlines** mark faces that touch flowing or source lava. Switch to Single Block to check just the targeted block.
-
-The face you first strike sets the cut direction. Walkable, Large and Bore can also cut vertically into a floor or ceiling. Stairs Up on a floor and either stair mode on a ceiling break just the targeted block.
-
-Stair cuts clear five blocks vertically in each column before placing the tread. Air gaps count toward the five-step length, so the Hammer can bridge a gap without extending the cut. A denied center break leaves neighboring blocks alone. Each extra block gets its own break check. Changing tools interrupts the remaining cut and stair placement.
-
-### Tunnel lighting
-
-**Auto torches** can place one regular torch per cut in a horizontal Walkable or Large Tunnel, or on either staircase. The Hammer waits for light levels to settle, then looks for a suitable wall on the right at light level 7 or below. It checks your offhand first, then your inventory. Survival consumes a torch on successful placement. Creative requires a torch and keeps it.
-
-## Abilities and charge
-
-A Resonant or Tempest Hammer recovers **one charge per second** while held in either hand. The purple inventory bar shows the remaining charge, even when full. Hover over the Hammer for the exact amount.
-
-| Action | Charge cost | Cooldown |
-|---|---|---|
-| Mining, Strip, Path, Till and quick throws | Free | None |
-| Seismic Scan | 16 per scan, even if empty | 8 seconds |
-| Charged ore strike | 1 per ore block successfully mined | Wait for the Hammer to return |
-| Kinetic Ground Slam | 12 on activation | 5 seconds |
-| Lightning and Surface Teleport | Free | None |
-
-### Auto, Strip, Path and Till
-
-**Auto** tries to strip wood, flatten a path or till soil using your current mining pattern. If no block changes, the default fallback is Throw. Usable blocks such as chests still get their normal interaction before that fallback.
-
-Select **Strip**, **Path** or **Till** to restrict the action to one job. For example, choose 3×3 and Till, then right-click the center of a patch of dirt to prepare a field. Each position respects Adventure placement rules and block-use protection. A protected neighbor stays intact while the rest of the pattern can proceed.
-
-### Seismic Scan
-
-Select **Seismic Scan**, stand on the ground and right-click. A violet pulse searches loaded terrain within 24 blocks. Only you see the markers for up to 24 nearby deposits. They fade after five seconds. Each marker indicates the approximate center of a deposit, so dig toward it to expose a block before throwing.
-
-### Charged Hammer Throw
-
-Select **Throw** and aim at exposed ore. Tap **Use** for a normal throw, or hold until **Ore strike ready** appears after 20 server ticks, then release. The Forged Hammer always throws normally. Switching away during the windup cancels it.
-
-A charged hit mines connected ore using the thrown Hammer’s Fortune III or Silk Touch, vein matching, block limit and available charge. Misses, non-ore hits and denied breaks cost nothing. A normal throw starts returning after 32 blocks if it hasn't hit anything sooner.
-
-The returning Hammer brings the drops to your inventory. Excess items land at your feet, and mining experience stays at the impact site. If a drop is blocked after the Hammer returns, the remaining loot can retry after a save and reload without returning a second Hammer.
-
-### Lightning and Surface Teleport
-
-With a Tempest Hammer, select **Lightning** to call down a bolt at the targeted block. Using it in open air aims along your view up to ten blocks away.
-
-**Surface Teleport** looks straight up for the first safe landing with two air blocks above it. In a cave system, that may be another cavern. If there's no safe landing, you stay where you are.
-
-### Kinetic Ground Slam
-
-Jump or fall with a Tempest Hammer and press **Use** in the air. Keep the same Hammer equipped until landing. The shockwave pushes nearby hostiles away and deals up to 4 HP of damage within 4.5 blocks. It spares terrain, friendly mobs and other players.
-
-A slam cushions two blocks of fall distance. Long drops can still hurt. Swimming, climbing, flying, gliding, riding and spectating prevent activation. An airborne attempt consumes the click even when the slam is unavailable.
-
-## Commands
-
-Find all three stages under **Tools & Utilities** in Creative. With cheats enabled or operator permissions, use these commands to get a fresh Hammer. Powered versions start fully charged.
-
-| Stage | Command |
-|---|---|
-| Forged | `/give @s hammer:hammer` |
-| Resonant | `/give @s hammer:resonant_hammer` |
-| Tempest | `/give @s hammer:tempest_hammer` |
-
-For development, Creative players and operators with gamemaster permission can use `/hammer ability` on the main-hand item. Use `lightning`, `teleport`, `throw`, `mining` or `config` to toggle one component. Use `all` to apply the default set or `clear` to remove it. Try these on a spare item because they change its saved settings.
-
-## Developer reference
-
-### Data Components
-
-| Component | Purpose |
-|-----------|---------|
-| `MULTI_BLOCK_MINING` | Selected mining shape, pattern parameters and favorite shapes |
-| `TOOL_CONFIG` | Enchantment, mining speed, vein matching and auto torches |
-| `LIGHTNING_ABILITY` | Spawn lightning at target |
-| `TELEPORT_SURFACE_ABILITY` | Teleport to surface |
-| `THROWABLE_ABILITY` | Throw item as projectile |
-| `HAMMER_ACTION` | Selected right-click action |
-| `HAMMER_STAGE` | Forged, Resonant or Tempest |
-| `HAMMER_CHARGE` | Shared charge for ore strikes, Seismic Scan and Ground Slam |
-| `RIGHT_CLICK_ACTION` | Fallback ability for Auto |
-| `MULTI_TOOL_ABILITY` | Enables axe/shovel/hoe actions (strip, path, till) |
-
-Saved mining modes clamp the radius to 0–3 and the vein limit to 1–64. Custom throws with a nonpositive or nonfinite return speed use the default of four blocks per tick. Enabling block breaking on an ordinary Hammer throw spends one charge per successful break.
-
-Seismic Scan uses the common `c:ores` tag, groups face-connected ore blocks and rounds each deposit center to a two-block grid. The server shares the search budget across players.
-
-### Right-Click Action
-
-In Auto, the `RIGHT_CLICK_ACTION` component configures the fallback after block transformations. It stores an Identifier referencing one of the ability components.
-
-| Ability ID | Effect |
-|------------|--------|
-| `hammer:throwable_ability` | Throw the item as a projectile |
-| `hammer:multi_block_mining` | Cycle mining mode |
-| `hammer:lightning_ability` | Spawn lightning at target block |
-| `hammer:teleport_surface_ability` | Teleport to surface |
-
-### Multi-Tool Ability
-
-The `MULTI_TOOL_ABILITY` component enables tool modifications on right-click:
-
-| Setting | Effect |
-|---------|--------|
-| `strip` | Strip logs/wood (like axe) |
-| `flatten` | Create grass paths (like shovel) |
-| `till` | Till dirt to farmland (like hoe) |
-
-In Auto, a successful tool action takes priority over the configured fallback. On NeoForge 1.21.1 and 26.1.2, items need to declare their supported tool actions through `canPerformAction()`.
-
-### Adding Abilities to Items
-
-```java
-// In item registration
-ItemStack stack = new ItemStack(myItem);
-stack.set(HammerRegistry.MULTI_BLOCK_MINING.get(), MiningModeData.DEFAULT);
-stack.set(HammerRegistry.TOOL_CONFIG.get(), ToolConfig.DEFAULT);
-stack.set(HammerRegistry.THROWABLE_ABILITY.get(), ThrowableAbilityData.DEFAULT);
-stack.set(HammerRegistry.RIGHT_CLICK_ACTION.get(), new RightClickAction(Identifier.fromNamespaceAndPath("hammer", "throwable_ability")));
-stack.set(HammerRegistry.MULTI_TOOL_ABILITY.get(), MultiToolAbilityData.DEFAULT);
-```
-
-### Event Handlers
-
-Mining uses a server game-mode mixin for the completed center break. Other abilities use loader-specific events and mixins. The table lists the NeoForge hooks.
-
-| Event | Handler |
-|-------|---------|
-| Server player mining action | Retain the hit face and complete multi-block mining once the center is removed |
-| `PlayerEvent.BreakSpeed` | Mining speed modification |
-| `PlayerInteractEvent.LeftClickBlock` | Visual feedback |
-| `PlayerInteractEvent.RightClickBlock` | Right-click abilities and multi-tool |
-| `PlayerInteractEvent.RightClickItem` | Right-click abilities (in air) |
-| `ExtractBlockOutlineRenderStateEvent` | Block outline rendering |
-
-## Build and test
-
-Stonecutter builds eight targets from this checkout, with 26.1.2 NeoForge as the editable default. Gameplay and UI live in `src/main`. Loader entrypoints, event adapters, and loader-specific resources live in `src/fabric` and `src/neoforge`. ModDevGradle builds the NeoForge targets and Loom builds the Fabric targets. Run the Gradle wrapper with Java 25. The 1.21.1 jars run on Java 21 and the 26.x jars run on Java 25. Stonecutter evaluates loader conditions such as `//? if neoforge {` and Minecraft version conditions such as `//? if <26.3 {` before Java compilation. For example, both loaders use the same mining-speed calculation, with a NeoForge break-speed event and a Fabric mixin calling it.
-
-```sh
-./gradlew :1.21.1-fabric:build :1.21.1-fabric:runGameTestServer
-./gradlew :1.21.1-neoforge:build :1.21.1-neoforge:runGameTestServer
-./gradlew :26.1.2-fabric:build :26.1.2-fabric:runGameTestServer
-./gradlew :26.3-fabric:build :26.3-fabric:runGameTestServer
-./gradlew :26.4-fabric:build :26.4-fabric:runGameTestServer
-./gradlew :26.1.2-neoforge:build :26.1.2-neoforge:runGameTestServer
-./gradlew :26.3-neoforge:build :26.3-neoforge:runGameTestServer
-./gradlew :26.4-neoforge:build :26.4-neoforge:runGameTestServer
-```
-
-Use `gradlew.bat` on Windows. Each target writes `hammer-<minecraft>-<loader>-<mod-version>.jar` to `versions/<minecraft>-<loader>/build/libs/`. Set the Hammer version for all targets with `mod_version` in the root `gradle.properties`. To run a single server test, pass `-PgameTestFilter=hammer:hammer_tunnel_gaps` to the version's GameTest task.
-
-Both loaders write a GameTest XML report to `versions/<target>/run/gameTestServer/gametest.xml`. Each CI target uploads that report, its server log, any crash report, and the JUnit XML available from the run in the `tests-<target>` artifact.
-
-For client checks, run `./scripts/test_hammer.ps1 -Target 26.1.2 -SourceWorld <closed-save-directory>` in PowerShell 7. Add `-Loader fabric` to run against Fabric. Choose a save from the same Minecraft version. All four game versions and both loaders support the quarry and stair-outline scenarios. You can also select `-Scenario powers`, `radial`, `throw-input` or `progression`. Disposable saves, screenshots and logs are under `.tmp/world-playtests/`.
-
-### Player action checks
-
-Use the [client runner](#build-and-test) with the indicated `-Scenario`, target, loader and a closed save for that Minecraft version.
-
-- **Choose both wheels in one hold** (`-Scenario radial`). With Seismic Scan unlocked, hold **C**, click Walkable Tunnel on the left, click Seismic Scan on the right, hover over Throw, then release. The wheels close and the held Hammer keeps Walkable and Scan on the server. The scripted client remaps **C** to **V** and also checks the reverse click order and a hover-only release.
-- **Preview all nine blocks before a swing** (`-Scenario hammer`, GameTest `hammer:hammer_flat_3x3_all_faces`). Select 3×3 and aim at the center of a stone wall. The scripted client checks violet lines on the eight neighboring outlines and along the seams around the targeted block before mining. During a slow swing the fixture replaces one neighbor with bedrock and verifies the crack count drops from nine to eight, then to zero when interrupted. The headless test covers all six faces.
-- **Match the descending stair preview across air** (`-Scenario stair-outline`). Start mining the wall face, then aim at the top of the same block during the swing. The client preview must retain the five original wall-facing tread positions across the gap. The server must place a north-facing cobblestone stair at each previewed position. To check the visible teal outline through rock, use `-Scenario hammer`. Its quarry also checks the five treads, cleared headroom and intact stone around the cut.
-- **Cut across a two-column cave** (GameTest `hammer:hammer_tunnel_gaps`). Strike the wall in ascending and descending stair modes. The swing bridges the two empty columns, preserves bedrock in its path and ends at the fifth column. This headless case checks the resulting blocks. Use the client checks above for the preview.
-
-- **Return a named Hammer** (`-Scenario throw-input`). Throw the Hammer, wait for the catch and verify the original item returns once. The server test `hammer:hammer_charged_survival_reload` also covers a partially full inventory. On NeoForge it rejects an overflow drop and reloads the projectile before retrying.
-- **Respect protected blocks** (GameTest `hammer:hammer_block_action_dispatch`). Veto one neighbor, allow another and check both positions after Auto, Strip, Path and Till.
-
-### Publishing
-
-Set the registry project IDs in [`.github/mod-publishing.json`](.github/mod-publishing.json) after registering each project. Use separate Modrinth projects for testing and production. Add the release notes to [CHANGELOG.md](CHANGELOG.md) and follow the [shared publishing setup](https://github.com/jeremyepling/minecraft-workspace/blob/1b8576868ec11aedd06df143a5afbd9c98b3a7b1/ci/README.md).
-
-## Agent skills for Hammer
-
-Start with the [Hammer agent guide](AGENTS.md) in the active checkout for tool controls, loader boundaries, and test conventions. Install shared skills through the [Minecraft workspace setup](https://github.com/jeremyepling/minecraft-workspace/blob/main/README.md).
-
-- Use [minecraft-model-iteration](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/skills/minecraft-model-iteration/SKILL.md) for item models and textures and [minecraft-item-custody](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/skills/minecraft-item-custody/SKILL.md) for thrown-Hammer recovery, mining drops, and item components.
-- Use [minecraft-mod-playtest](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/skills/minecraft-mod-playtest/SKILL.md) for mining, controls, and abilities. Use [minecraft-scenario-authoring](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/skills/minecraft-scenario-authoring/SKILL.md) when a regression needs a repeatable player-action check.
-- Use [minecraft-mod-compatibility](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/skills/minecraft-mod-compatibility/SKILL.md) for cross-mod interactions. Use [minecraft-version-parity](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/skills/minecraft-version-parity/SKILL.md) for behavior across Stonecutter targets and loaders.
+[Changelog](CHANGELOG.md) · [Developer guide](DEVELOPMENT.md)

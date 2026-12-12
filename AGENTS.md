@@ -6,7 +6,7 @@ Run the checked-in Gradle wrapper with Java 25. The 1.21.1 targets use a Java 21
 
 Test the behavior affected by each edit. JUnit, headless GameTests and the scripted quarry or action-wheel client can overlap independent work in other worktrees. The scripted client sends input inside Minecraft. Reserve the desktop only for steps that use real input or focus.
 
-For wheel input or stair mining across gaps, use the matching [player action check](README.md#player-action-checks) and its selector.
+For wheel input or stair mining across gaps, use the matching [player action check](DEVELOPMENT.md#player-action-checks) and its selector.
 
 - For shape cycling or configuration, use `./gradlew :26.1.2-neoforge:test --tests '*HammerConfigTest'` or the relevant JUnit class.
 - For world behavior, run one GameTest or group, for example `./gradlew "-PgameTestFilter=hammer:hammer_tunnel_gaps" :26.1.2-neoforge:runGameTestServer`.
