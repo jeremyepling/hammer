@@ -5,7 +5,7 @@
       "id": "1.21.1-neoforge",
       "minecraft": "1.21.1",
       "loader": "neoforge",
-      "java": 25,
+      "java": "21\n25",
       "tasks": [
         ":1.21.1-neoforge:build"
       ],
@@ -27,7 +27,7 @@
       "id": "1.21.1-fabric",
       "minecraft": "1.21.1",
       "loader": "fabric",
-      "java": 25,
+      "java": "21\n25",
       "tasks": [
         ":1.21.1-fabric:build"
       ],
@@ -175,6 +175,50 @@
         "versions/26.3-fabric/run/gameTestServer/gametest.xml",
         "versions/26.3-fabric/run/gameTestServer/logs/latest.log",
         "versions/26.3-fabric/run/gameTestServer/crash-reports/*.txt"
+      ]
+    },
+    {
+      "id": "26.4-neoforge",
+      "minecraft": "26.4",
+      "loader": "neoforge",
+      "java": 25,
+      "tasks": [
+        ":26.4-neoforge:build"
+      ],
+      "server_tasks": [
+        ":26.4-neoforge:runGameTestServer"
+      ],
+      "client_start_task": ":26.4-neoforge:runClient",
+      "server_report": "versions/26.4-neoforge/run/gameTestServer/gametest.xml",
+      "jar": "versions/26.4-neoforge/build/libs/hammer-26.4-neoforge-{version}.jar",
+      "version_property": "mod_version",
+      "diagnostics": [
+        "versions/26.4-neoforge/build/test-results/**/*.xml",
+        "versions/26.4-neoforge/run/gameTestServer/gametest.xml",
+        "versions/26.4-neoforge/run/gameTestServer/logs/latest.log",
+        "versions/26.4-neoforge/run/gameTestServer/crash-reports/*.txt"
+      ]
+    },
+    {
+      "id": "26.4-fabric",
+      "minecraft": "26.4",
+      "loader": "fabric",
+      "java": 25,
+      "tasks": [
+        ":26.4-fabric:build"
+      ],
+      "server_tasks": [
+        ":26.4-fabric:runGameTestServer"
+      ],
+      "client_start_task": ":26.4-fabric:runClient",
+      "server_report": "versions/26.4-fabric/run/gameTestServer/gametest.xml",
+      "jar": "versions/26.4-fabric/build/libs/hammer-26.4-fabric-{version}.jar",
+      "version_property": "mod_version",
+      "diagnostics": [
+        "versions/26.4-fabric/build/test-results/**/*.xml",
+        "versions/26.4-fabric/run/gameTestServer/gametest.xml",
+        "versions/26.4-fabric/run/gameTestServer/logs/latest.log",
+        "versions/26.4-fabric/run/gameTestServer/crash-reports/*.txt"
       ]
     }
   ]
