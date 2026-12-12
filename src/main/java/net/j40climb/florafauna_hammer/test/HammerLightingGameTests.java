@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -20,12 +21,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 import static net.j40climb.florafauna_hammer.test.HammerMiningGameTests.*;
 
 final class HammerLightingGameTests {
+    private static final int ROCK_RADIUS = 7;
+
     static void register(HammerGameTests.Registrar tests, Identifier mine) {
         for (MiningShape shape : new MiningShape[]{MiningShape.WALKABLE_TUNNEL, MiningShape.LARGE_TUNNEL,
                 MiningShape.TUNNEL_UP, MiningShape.TUNNEL_DOWN}) {
@@ -56,8 +62,27 @@ final class HammerLightingGameTests {
 
     private static BlockPos rock(GameTestHelper h, ServerPlayer player) {
         BlockPos c = h.absolutePos(new BlockPos(8, 12, 8));
-        fill(player, c.offset(-7, -7, -7), c.offset(7, 8, 7), Blocks.STONE);
+        fill(player, c.offset(-ROCK_RADIUS, -7, -ROCK_RADIUS), c.offset(ROCK_RADIUS, 8, ROCK_RADIUS), Blocks.STONE);
         return c;
+    }
+
+    private static GameTestSequence afterRockLighting(GameTestHelper h, BlockPos center) {
+        return afterLighting(h, center.offset(-ROCK_RADIUS, 0, -ROCK_RADIUS), center.offset(ROCK_RADIUS, 0, ROCK_RADIUS));
+    }
+
+    private static GameTestSequence afterLighting(GameTestHelper h, BlockPos min, BlockPos max) {
+        var engine = h.getLevel().getChunkSource().getLightEngine();
+        List<CompletableFuture<?>> updates = new ArrayList<>();
+        // A fill can cross chunk boundaries. Wait for each chunk's setup updates, including light propagation.
+        for (int x = SectionPos.blockToSectionCoord(min.getX()); x <= SectionPos.blockToSectionCoord(max.getX()); x++) {
+            for (int z = SectionPos.blockToSectionCoord(min.getZ()); z <= SectionPos.blockToSectionCoord(max.getZ()); z++) {
+                updates.add(engine.waitForPendingTasks(x, z));
+            }
+        }
+        var lighting = CompletableFuture.allOf(updates.toArray(CompletableFuture<?>[]::new));
+        return h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(lighting.isDone(), "Fixture lighting did not settle"))
+                .thenExecute(lighting::join);
     }
 
     private static void supported(GameTestHelper h, MiningShape shape) {
@@ -88,15 +113,15 @@ final class HammerLightingGameTests {
             // No free slots, and the only torch stack is in the backpack.
             for (int i = 1; i < 36; i++) if (i != 12) player.getInventory().setItem(i, new ItemStack(Items.COBBLESTONE, 64));
         }
-        h.runAfterDelay(8, () -> {
-            swing(player, c, face, face == Direction.UP ? travel : travel.getOpposite());
-            h.succeedWhen(() -> {
-                check(h, expected, Blocks.WALL_TORCH, "right wall torch");
-                var state = player.level().getBlockState(expected);
-                h.assertTrue(state.getValue(WallTorchBlock.FACING) == travel.getCounterClockWise(), "Incorrect torch attachment");
-                h.assertTrue(count(player) == 2 && player.getMainHandItem() == hammer, "Torch consumption or held Hammer changed");
-            });
-        });
+        afterRockLighting(h, c)
+                .thenExecute(() -> swing(player, c, face, face == Direction.UP ? travel : travel.getOpposite()))
+                .thenWaitUntil(() -> {
+                    check(h, expected, Blocks.WALL_TORCH, "right wall torch");
+                    var state = player.level().getBlockState(expected);
+                    h.assertTrue(state.getValue(WallTorchBlock.FACING) == travel.getCounterClockWise(), "Incorrect torch attachment");
+                    h.assertTrue(count(player) == 2 && player.getMainHandItem() == hammer, "Torch consumption or held Hammer changed");
+                })
+                .thenSucceed();
     }
 
     private static void withheld(GameTestHelper h, String condition) {
@@ -115,7 +140,7 @@ final class HammerLightingGameTests {
         }
         int supply = count(player);
         boolean[] attempted = {false};
-        h.runAfterDelay(8, () -> {
+        afterRockLighting(h, c).thenExecute(() -> {
             Runnable releaseCenter = condition.equals("cancel_center") ? TestPlatform.vetoBreak(player, c::equals) : () -> {};
             Runnable releasePlace = condition.equals("cancel_place") ? TestPlatform.vetoPlacement(player, (pos, block) -> {
                 if (block != Blocks.WALL_TORCH) return false;
@@ -124,6 +149,9 @@ final class HammerLightingGameTests {
             }) : () -> {};
             try {
                 swing(player, c, condition.equals("vertical") ? Direction.UP : Direction.WEST, Direction.EAST);
+            } catch (RuntimeException | Error failure) {
+                releasePlace.run();
+                throw failure;
             } finally {
                 releaseCenter.run();
             }
@@ -175,31 +203,35 @@ final class HammerLightingGameTests {
         // Two parallel passages have a solid wall between them.
         BlockPos other = c.above().south(2);
         player.level().setBlockAndUpdate(other, Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.NORTH));
-        h.runAfterDelay(8, () -> {
-            swing(player, c, Direction.WEST, Direction.NORTH);
-            h.succeedWhen(() -> {
-                check(h, c.above(), Blocks.WALL_TORCH, "dark passage behind the solid wall");
-                check(h, other, Blocks.WALL_TORCH, "separate light source");
-                h.assertTrue(count(player) == 2, "Incorrect torch consumption");
-            });
-        });
+        afterRockLighting(h, c)
+                .thenExecute(() -> swing(player, c, Direction.WEST, Direction.NORTH))
+                .thenWaitUntil(() -> {
+                    check(h, c.above(), Blocks.WALL_TORCH, "dark passage behind the solid wall");
+                    check(h, other, Blocks.WALL_TORCH, "separate light source");
+                    h.assertTrue(count(player) == 2, "Incorrect torch consumption");
+                })
+                .thenSucceed();
     }
 
     private static void spacing(GameTestHelper h) {
         ServerPlayer player = equipped(h, MiningShape.WALKABLE_TUNNEL);
         player.setGameMode(GameType.CREATIVE);
         BlockPos c = h.absolutePos(new BlockPos(2, 12, 6));
-        fill(player, c.offset(-1, -1, -2), c.offset(11, 4, 2), Blocks.STONE);
-        h.runAfterDelay(8, () -> {
-            swing(player, c, Direction.WEST, Direction.NORTH);
-            swing(player, c.east(5), Direction.WEST, Direction.NORTH);
-            h.succeedWhen(() -> {
-                check(h, c.above(), Blocks.WALL_TORCH, "first lit passage");
-                check(h, c.east(7).above(), Blocks.WALL_TORCH, "next dark cell");
-                for (int x = 1; x < 7; x++) check(h, c.east(x).above(), Blocks.AIR, "recently lit cell");
-                h.assertTrue(count(player) == 3, "Creative placement consumed a torch");
-            });
-        });
+        BlockPos min = c.offset(-1, -1, -2);
+        BlockPos max = c.offset(11, 4, 2);
+        fill(player, min, max, Blocks.STONE);
+        afterLighting(h, min, max)
+                .thenExecute(() -> {
+                    swing(player, c, Direction.WEST, Direction.NORTH);
+                    swing(player, c.east(5), Direction.WEST, Direction.NORTH);
+                })
+                .thenWaitUntil(() -> {
+                    check(h, c.above(), Blocks.WALL_TORCH, "first lit passage");
+                    check(h, c.east(7).above(), Blocks.WALL_TORCH, "next dark cell");
+                    for (int x = 1; x < 7; x++) check(h, c.east(x).above(), Blocks.AIR, "recently lit cell");
+                    h.assertTrue(count(player) == 3, "Creative placement consumed a torch");
+                })
+                .thenSucceed();
     }
 
     private static int count(ServerPlayer player) {
