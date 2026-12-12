@@ -14,10 +14,6 @@
       "modrinth": [],
       "curseforge": []
     },
-    "26.1-neoforge": {
-      "modrinth": [],
-      "curseforge": []
-    },
     "26.1.2-neoforge": {
       "modrinth": [],
       "curseforge": []
@@ -31,21 +27,6 @@
       "curseforge": []
     },
     "1.21.1-fabric": {
-      "modrinth": [
-        {
-          "project_id": "P7dR8mSH",
-          "dependency_type": "required"
-        }
-      ],
-      "curseforge": [
-        {
-          "slug": "fabric-api",
-          "type": "requiredDependency",
-          "projectID": "306612"
-        }
-      ]
-    },
-    "26.1-fabric": {
       "modrinth": [
         {
           "project_id": "P7dR8mSH",

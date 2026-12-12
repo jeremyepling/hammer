@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory)] [string]$SourceWorld,
     [ValidateSet('hammer','stair-outline','powers','radial','progression','throw-input')][string]$Scenario = 'hammer',
     [switch]$Offline,
-    [ValidateSet('1.21.1','26.1','26.1.2','26.3','26.4')][string]$Target = '26.1',
+    [ValidateSet('1.21.1','26.1.2','26.3','26.4')][string]$Target = '26.1.2',
     [ValidateSet('neoforge','fabric')][string]$Loader = 'neoforge'
 )
 $ErrorActionPreference = 'Stop'
@@ -49,7 +49,6 @@ try {
         Set-Content -LiteralPath (Join-Path $gameDir '.florafauna-playtest') -Value $Scenario
         $optionsVersion = switch ($Target) {
             '1.21.1' { 3955 }
-            '26.1' { 4786 }
             '26.1.2' { 4790 }
             '26.3' { 5023 }
             '26.4' { 5136 }

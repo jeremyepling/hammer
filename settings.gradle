@@ -23,7 +23,7 @@ rootProject.name = 'hammer'
 stonecutter {
     centralScript = 'build.gradle'
     create(rootProject) {
-        def gameVersions = ['26.1', '26.1.2', '26.3', '26.4']
+        def gameVersions = ['26.1.2', '26.3', '26.4']
         version('1.21.1-neoforge', '1.21.1')
         gameVersions.each { game -> version(game + '-neoforge', game) }
         // A FloraFauna NeoForge composite can include Hammer using its older Gradle wrapper.
@@ -31,6 +31,6 @@ stonecutter {
             version('1.21.1-fabric', '1.21.1').buildscript('fabric-remap.gradle')
             gameVersions.each { game -> version(game + '-fabric', game).buildscript('fabric.gradle') }
         }
-        vcsVersion = '26.1-neoforge'
+        vcsVersion = '26.1.2-neoforge'
     }
 }
