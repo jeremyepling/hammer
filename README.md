@@ -183,6 +183,8 @@ The `MULTI_TOOL_ABILITY` component enables tool modifications on right-click:
 | `flatten` | Create grass paths (like shovel) |
 | `till` | Till dirt to farmland (like hoe) |
 
+Strip, Path and Till respect Adventure mode’s placement rules for each block. A block-use veto on one neighbor skips that block while allowing the rest of the pattern to proceed. Switching tools interrupts the remaining cut and stair placement.
+
 **Priority**: Multi-tool actions take priority over `RIGHT_CLICK_ACTION`. If a block can be modified (stripped, pathed, or tilled), only that action occurs. Otherwise, the right-click ability executes.
 
 **Note**: On NeoForge 26.1.2, the multi-tool ability requires the item to override `canPerformAction()` to declare support for the tool actions. Currently only `HammerItem` implements this - other items with the component will not perform tool modifications until they add the override.

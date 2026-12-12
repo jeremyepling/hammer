@@ -1,6 +1,11 @@
 package net.j40climb.florafauna_hammer.common.item.abilities;
 
-import net.minecraft.world.item.AxeItem;
+//? if <26.3 {
+//? if >=26.1 {
+import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
+//?} else {
+/*import net.minecraft.world.item.AxeItem;
+*///?}
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MultiToolAbilityData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -15,7 +20,11 @@ final class BlockToolActions {
         var state = level.getBlockState(pos);
 
         if (multiTool.strip()) {
-            var stripped = ((AxeItem) Items.IRON_AXE).getStripped(state).orElse(null);
+            //? if >=26.1 {
+            var stripped = StrippableBlockRegistry.getStrippedBlockState(state);
+            //?} else {
+            /*var stripped = ((AxeItem) Items.IRON_AXE).getStripped(state).orElse(null);
+            *///?}
             if (stripped != null && level.setBlock(pos, stripped, 11)) {
                 level.playSound(null, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1, 1);
                 return true;
@@ -27,3 +36,4 @@ final class BlockToolActions {
         return multiTool.till() && Items.IRON_HOE.useOn(context).consumesAction();
     }
 }
+//?}

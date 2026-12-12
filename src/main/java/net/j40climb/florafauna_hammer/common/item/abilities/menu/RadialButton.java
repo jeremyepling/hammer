@@ -31,8 +31,7 @@ import org.jspecify.annotations.Nullable;
 
 /** A focusable widget whose pointer target follows its annular sector. */
 final class RadialButton extends Button {
-    private final int cx, cy, inner, outer;
-    private final double direction, halfAngle;
+    private final RadialWedge wedge;
     private final ItemStack icon;
     private final boolean compact;
     private final @Nullable Runnable alternate;
@@ -42,19 +41,12 @@ final class RadialButton extends Button {
     RadialButton(int cx, int cy, int outer, int inner, int index, int count, Component label,
                  @Nullable Component caption, ItemStack icon, OnPress press, @Nullable Runnable alternate) {
         super(0, 0, 16, 16, label, press, DEFAULT_NARRATION);
-        this.cx = cx;
-        this.cy = cy;
-        this.outer = outer;
-        this.inner = inner;
+        wedge = RadialWedge.at(cx, cy, inner, outer, index, count);
         this.caption = caption;
         this.icon = icon;
         compact = outer < 95 && count >= 7 && !icon.isEmpty();
         this.alternate = alternate;
-        direction = -Math.PI / 2 + Math.TAU * index / count;
-        halfAngle = Math.PI / count;
-        double radius = (outer + inner) / 2.0;
-        setPosition(cx + (int)Math.round(radius * Math.cos(direction)) - 8,
-                cy + (int)Math.round(radius * Math.sin(direction)) - 8);
+        setPosition(wedge.labelX() - 8, wedge.labelY() - 8);
     }
 
     void setSelected(boolean value) { selected = value; }
@@ -68,11 +60,7 @@ final class RadialButton extends Button {
     }
 
     boolean contains(double x, double y) {
-        double dx = x - cx, dy = y - cy;
-        double r2 = dx * dx + dy * dy;
-        if (r2 < inner * inner || r2 >= outer * outer) return false;
-        double angle = Math.IEEEremainder(Math.atan2(dy, dx) - direction, Math.TAU);
-        return angle >= -halfAngle && angle < halfAngle;
+        return wedge.contains(x, y);
     }
 
     @Override
@@ -99,19 +87,18 @@ final class RadialButton extends Button {
         int mouseX = gui.mouseX(), mouseY = gui.mouseY();
     *///?}
         isHovered = contains(mouseX, mouseY);
+        int cx = wedge.cx(), cy = wedge.cy(), inner = wedge.inner(), outer = wedge.outer();
         boolean highlighted = active && (isHovered || isFocused());
         int rim = !active ? 0xff514958 : selected ? 0xffffcc72 : highlighted ? 0xffdfb8ff : 0xff79678e;
         int face = !active ? 0xed25232c : highlighted ? 0xf7563c6d : selected ? 0xf548374b : 0xee302836;
         var pose = new Matrix3x2f(gui.pose());
         var bounds = new ScreenRectangle(cx - outer, cy - outer, outer * 2, outer * 2).transformMaxBounds(pose);
-        double gap = 0.9 / ((outer + inner) * 0.5);
         ClientSetup.submit(gui, new Sector(pose, bounds, cx, cy, inner, outer,
-                direction - halfAngle + gap, direction + halfAngle - gap, face, rim));
+                wedge.start(), wedge.end(), face, rim));
 
         var font = Minecraft.getInstance().font;
         int x = getX() + 8;
-        int width = Math.max(30, (int)Math.min(outer - inner + 8,
-                (outer + inner) * Math.sin(Math.min(halfAngle, Math.PI / 2)) - 7));
+        int width = wedge.labelWidth();
         // A short unbroken name can extend past the conservative wrap width at the label radius.
         String label = getMessage().getString();
         int labelWidth = width;

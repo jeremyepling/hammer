@@ -8,19 +8,14 @@ import net.j40climb.florafauna_hammer.common.item.abilities.multiblock.RemoteOre
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundEvent;
-//? if >=26.3 {
-/*import net.minecraft.util.Prediction;
-*///?}
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -30,16 +25,11 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 //?} else {
 /*import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 *///?}
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * A throwable item entity that can be configured to either return like a trident with loyalty
@@ -61,10 +51,7 @@ public class ThrownItemEntity extends AbstractArrow {
     private static final EntityDataAccessor<Float> DATA_RETURN_SPEED =
             SynchedEntityData.defineId(ThrownItemEntity.class, EntityDataSerializers.FLOAT);
 
-    private static final int RECOVERY_RETRY_TICKS = 20;
-    private int recoveryRetryTicks;
-    private final List<ItemStack> minedDrops = new ArrayList<>();
-    private boolean toolDelivered;
+    private final ThrownItemRecovery recovery = new ThrownItemRecovery();
 
     // State tracking
     private boolean oreStrike;
@@ -122,7 +109,7 @@ public class ThrownItemEntity extends AbstractArrow {
             this.dealtDamage = true;
         }
 
-        if (recoveryRetryTicks > 0) recoveryRetryTicks--;
+        recovery.tick();
         Entity owner = this.getOwner();
         boolean autoReturn = getAutoReturn();
         float maxRange = getMaxRange();
@@ -164,70 +151,12 @@ public class ThrownItemEntity extends AbstractArrow {
         }
 
         setDeltaMovement(Vec3.ZERO);
-        if (recoveryRetryTicks > 0) return;
-
-        if (!toolDelivered) {
-            ItemStack tool = getThrownItem().copy();
-            toolDelivered = player != null ? returnToPlayer(level, player, tool) : dropAt(level, position(), tool);
-            if (toolDelivered) entityData.set(DATA_ITEM, ItemStack.EMPTY);
-        }
-        if (toolDelivered) {
-            var iterator = minedDrops.iterator();
-            while (iterator.hasNext()) {
-                ItemStack stack = iterator.next();
-                if (player != null) insertIntoInventory(player, stack);
-                if (!stack.isEmpty() && !dropAt(level, player != null ? player.position() : position(), stack.copy())) break;
-                iterator.remove();
-            }
-            if (minedDrops.isEmpty()) {
-                discard();
-                return;
-            }
-        }
-        recoveryRetryTicks = RECOVERY_RETRY_TICKS;
+        if (recovery.deliver(level, this, player)) discard();
     }
 
-    private static boolean dropAt(ServerLevel level, Vec3 position, ItemStack stack) {
-        ItemEntity drop = new ItemEntity(level, position.x, position.y, position.z, stack);
-        drop.setDefaultPickUpDelay();
-        return level.addFreshEntity(drop);
-    }
-
-    private static void insertIntoInventory(Player player, ItemStack stack) {
-        var inventory = player.getInventory();
-        while (!stack.isEmpty()) {
-            int slot = inventory.getSlotWithRemainingSpace(stack);
-            if (slot < 0) slot = inventory.getFreeSlot();
-            if (slot < 0) break;
-            int space = inventory.getMaxStackSize(stack) - inventory.getItem(slot).getCount();
-            int count = Math.min(space, stack.getCount());
-            if (count <= 0) break;
-            ItemStack portion = stack.copyWithCount(count);
-            inventory.add(slot, portion);
-            int accepted = count - portion.getCount();
-            if (accepted <= 0) break;
-            stack.shrink(accepted);
-            if (player instanceof ServerPlayer serverPlayer) {
-                //? if >=26.1 {
-                serverPlayer.connection.send(inventory.createInventoryUpdatePacket(slot));
-                //?} else {
-                /*serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(-2, 0, slot, inventory.getItem(slot)));
-                *///?}
-            }
-        }
-    }
-
-    private static boolean returnToPlayer(ServerLevel level, Player player, ItemStack stack) {
-        insertIntoInventory(player, stack);
-        if (stack.isEmpty()) return true;
-
-        // The toss hook may cancel, or entity admission may reject the returned entity.
-        //? if <26.3 {
-        ItemEntity drop = player.drop(stack, false);
-        //?} else {
-        /*ItemEntity drop = player.drop(stack, false, Prediction.SERVER_ONLY);
-        *///?}
-        return drop != null && level.getEntity(drop.getId()) == drop;
+    // AbstractArrow saves its own pickup stack. ToolDelivered keeps that copy out of subsequent returns.
+    void clearThrownItem() {
+        entityData.set(DATA_ITEM, ItemStack.EMPTY);
     }
 
     @Override
@@ -293,7 +222,7 @@ public class ThrownItemEntity extends AbstractArrow {
             oreStrike = false;
             if (!returning && !dealtDamage && getOwner() instanceof ServerPlayer owner && owner.level() == level()) {
                 ItemStack tool = getPickupItem();
-                RemoteOreStrike.hit(owner, tool, result.getBlockPos(), minedDrops);
+                RemoteOreStrike.hit(owner, tool, result.getBlockPos(), recovery.minedDrops());
                 setPickupItemStack(tool);
             }
             returning = true;
@@ -310,7 +239,7 @@ public class ThrownItemEntity extends AbstractArrow {
             // Older Creative saves may carry a copy of a configured Hammer instead of the owner's actual item.
             boolean copiedHammer = pickup == Pickup.CREATIVE_ONLY && isHammer(tool);
             boolean brokeBlock = !copiedHammer && RemoteOreStrike.breakThrownBlock(level, owner, tool,
-                    result.getBlockPos(), autoReturn ? minedDrops : null);
+                    result.getBlockPos(), autoReturn ? recovery.minedDrops() : null);
             if (tool.isEmpty()) {
                 discard();
                 return;
@@ -373,10 +302,8 @@ public class ThrownItemEntity extends AbstractArrow {
     //? if >=26.1 {
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        minedDrops.clear();
-        input.listOrEmpty("MinedDrops", ItemStack.CODEC).forEach(minedDrops::add);
-        toolDelivered = input.getBooleanOr("ToolDelivered", false);
-        if (toolDelivered) entityData.set(DATA_ITEM, ItemStack.EMPTY);
+        recovery.read(input);
+        if (recovery.toolDelivered()) clearThrownItem();
         oreStrike = input.getBooleanOr("OreStrike", false);
         this.dealtDamage = input.getBooleanOr("DealtDamage", false);
         this.returning = input.getBooleanOr("Returning", false);
@@ -392,17 +319,13 @@ public class ThrownItemEntity extends AbstractArrow {
         this.entityData.set(DATA_MAX_RANGE, input.getFloatOr("MaxRange", 32.0f));
         this.entityData.set(DATA_BREAK_BLOCKS, input.getBooleanOr("BreakBlocks", false));
         this.entityData.set(DATA_AUTO_RETURN, input.getBooleanOr("AutoReturn", true));
-        this.entityData.set(DATA_RETURN_SPEED, input.getFloatOr("ReturnSpeed", 1.0f));
+        this.entityData.set(DATA_RETURN_SPEED, ThrowableAbilityData.safeReturnSpeed(input.getFloatOr("ReturnSpeed", 1.0f)));
     }
     //?} else {
     /*public void readAdditionalSaveData(CompoundTag input) {
         super.readAdditionalSaveData(input);
-        minedDrops.clear();
-        for (Tag savedDrop : input.getList("MinedDrops", Tag.TAG_COMPOUND)) {
-            ItemStack.parse(registryAccess(), savedDrop).ifPresent(minedDrops::add);
-        }
-        toolDelivered = input.getBoolean("ToolDelivered");
-        if (toolDelivered) entityData.set(DATA_ITEM, ItemStack.EMPTY);
+        recovery.read(input, registryAccess());
+        if (recovery.toolDelivered()) clearThrownItem();
         oreStrike = input.getBoolean("OreStrike");
         this.dealtDamage = input.getBoolean("DealtDamage");
         this.returning = input.getBoolean("Returning");
@@ -418,7 +341,7 @@ public class ThrownItemEntity extends AbstractArrow {
         this.entityData.set(DATA_MAX_RANGE, input.contains("MaxRange") ? input.getFloat("MaxRange") : 32.0f);
         this.entityData.set(DATA_BREAK_BLOCKS, input.getBoolean("BreakBlocks"));
         this.entityData.set(DATA_AUTO_RETURN, input.contains("AutoReturn") ? input.getBoolean("AutoReturn") : true);
-        this.entityData.set(DATA_RETURN_SPEED, input.contains("ReturnSpeed") ? input.getFloat("ReturnSpeed") : 1.0f);
+        this.entityData.set(DATA_RETURN_SPEED, ThrowableAbilityData.safeReturnSpeed(input.contains("ReturnSpeed") ? input.getFloat("ReturnSpeed") : 1.0f));
     }
     *///?}
 
@@ -429,17 +352,11 @@ public class ThrownItemEntity extends AbstractArrow {
     /*public void addAdditionalSaveData(CompoundTag output) {
     *///?}
         super.addAdditionalSaveData(output);
-        if (!minedDrops.isEmpty()) {
-            //? if >=26.1 {
-            var drops = output.list("MinedDrops", ItemStack.CODEC);
-            minedDrops.forEach(drops::add);
-            //?} else {
-            /*var drops = new ListTag();
-            minedDrops.forEach(stack -> drops.add(stack.save(registryAccess())));
-            output.put("MinedDrops", drops);
-            *///?}
-        }
-        output.putBoolean("ToolDelivered", toolDelivered);
+        //? if >=26.1 {
+        recovery.write(output);
+        //?} else {
+        /*recovery.write(output, registryAccess());
+        *///?}
         output.putBoolean("OreStrike", oreStrike);
         output.putBoolean("DealtDamage", this.dealtDamage);
         output.putBoolean("Returning", this.returning);

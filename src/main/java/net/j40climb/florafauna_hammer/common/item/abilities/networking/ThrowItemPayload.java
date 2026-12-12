@@ -2,6 +2,7 @@ package net.j40climb.florafauna_hammer.common.item.abilities.networking;
 
 import io.netty.buffer.ByteBuf;
 import net.j40climb.florafauna_hammer.HammerMod;
+import net.j40climb.florafauna_hammer.common.item.abilities.HammerAuthorization;
 import net.j40climb.florafauna_hammer.common.item.projectile.ThrownItemEntity;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.ThrowableAbilityData;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
@@ -46,12 +47,8 @@ public record ThrowItemPayload(boolean mainHand) implements CustomPacketPayload 
     }
 
     static void throwItem(ServerPlayer player, InteractionHand hand, boolean charged) {
+        if (!HammerAuthorization.canAct(player)) return;
         ItemStack stack = player.getItemInHand(hand);
-
-        // Check if item has throwable ability
-        if (!stack.has(HammerRegistry.THROWABLE_ABILITY.get())) {
-            return;
-        }
 
         ThrowableAbilityData abilityData = stack.get(HammerRegistry.THROWABLE_ABILITY.get());
         if (abilityData == null) {

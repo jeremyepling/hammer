@@ -52,9 +52,10 @@ public class RightClickActionHandler {
     /**
      * Handle right-click on a block.
      */
-    @SubscribeEvent
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (handleRightClick(event.getEntity(), event.getHand(), event.getPos(), event.getHitVec())) {
+        if (NeoForgeBlockUse.shouldHandle(event)
+                && handleRightClick(event.getEntity(), event.getHand(), event.getPos(), event.getHitVec())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
         }
@@ -105,22 +106,13 @@ public class RightClickActionHandler {
     }
 
     public static boolean attemptAirborneSlam(Player player, InteractionHand hand) {
-        if (player.onGround() || !isHammer(player.getItemInHand(hand))) return false;
+        if (!HammerAuthorization.canAct(player) || player.onGround() || !isHammer(player.getItemInHand(hand))) return false;
         if (player instanceof ServerPlayer serverPlayer) GroundSlam.activate(serverPlayer, hand);
         return true;
     }
 
-    static boolean allowsNeighborUse(Player player, InteractionHand hand, BlockHitResult original, BlockPos pos) {
-        //? if fabric {
-        /*if (player instanceof ServerPlayer serverPlayer) {
-            var hit = new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), original.getDirection(), pos, original.isInside());
-            return FabricHammerEvents.allowsBlockUse(serverPlayer, hand, hit);
-        }
-        *///?}
-        return true;
-    }
-
     public static boolean handleRightClick(Player player, InteractionHand hand, @Nullable BlockPos clickedPos, @Nullable BlockHitResult hitResult) {
+        if (!HammerAuthorization.canAct(player)) return false;
         if (attemptAirborneSlam(player, hand)) return true;
         ItemStack stack = player.getItemInHand(hand);
         HammerAction selected = stack.getOrDefault(HammerRegistry.HAMMER_ACTION.get(), HammerAction.AUTO);

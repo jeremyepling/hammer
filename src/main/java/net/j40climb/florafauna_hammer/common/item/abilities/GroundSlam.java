@@ -110,7 +110,7 @@ public final class GroundSlam {
     }
 
     private static boolean canDescend(ServerPlayer player) {
-        return player.isAlive() && !player.isSpectator() && !player.getAbilities().flying && !player.isFallFlying()
+        return HammerAuthorization.canAct(player) && !player.getAbilities().flying && !player.isFallFlying()
                 && !player.isPassenger() && !player.isInWater() && !player.isInLava() && !player.isSwimming() && !player.onClimbable();
     }
 

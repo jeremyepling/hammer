@@ -189,8 +189,13 @@ public final class HammerPlaytest {
     }
 
     private static void interruptSwing(Playtest t) {
-        t.server("Prepare a Standard-speed swing on the 3×3 stone wall", p -> setSpeed(p, MiningSpeed.STANDARD));
+        var neighbor = WALL.east();
+        t.server("Give the wall an obsidian center for a slow Standard-speed swing", p -> {
+            p.level().setBlockAndUpdate(WALL, Blocks.OBSIDIAN.defaultBlockState());
+            setSpeed(p, MiningSpeed.STANDARD);
+        });
         t.awaitClient("Aim at the wall with Standard speed selected", mc -> aimedAt(mc, WALL, Direction.NORTH)
+                && mc.level.getBlockState(WALL).is(Blocks.OBSIDIAN)
                 && mc.player.getMainHandItem().get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == MiningSpeed.STANDARD);
         t.client("Hold attack to begin mining", mc -> {
             observingCracks = true;
@@ -202,17 +207,27 @@ public final class HammerPlaytest {
             for (int y = -1; y <= 1; y++) expected.add(WALL.offset(x, y, 0));
         }
         t.awaitClient("Render cracks at all nine target positions", mc -> cracks.equals(expected));
+        t.server("Replace a cracked neighbor with bedrock mid-swing", p ->
+                p.level().setBlockAndUpdate(neighbor, Blocks.BEDROCK.defaultBlockState()));
+        var remaining = new HashSet<>(expected);
+        remaining.remove(neighbor);
+        t.awaitClient("Clear only the bedrock crack while mining continues", mc -> mc.gameMode.isDestroying()
+                && mc.level.getBlockState(neighbor).is(Blocks.BEDROCK) && cracks.equals(remaining));
         t.client("Interrupt the swing", mc -> mc.options.keyAttack.setDown(false));
         t.awaitClient("Clear all cracks when the swing is interrupted", mc -> !mc.gameMode.isDestroying() && cracks.isEmpty());
         t.client("Finish observing the interrupted swing", mc -> observingCracks = false);
         t.server("Verify every block survived the interrupted swing", p -> {
             for (BlockPos pos : expected) {
-                Playtest.require(p.level().getBlockState(pos).is(Blocks.STONE), "Interrupted swing broke " + pos);
+                var block = pos.equals(WALL) ? Blocks.OBSIDIAN : pos.equals(neighbor) ? Blocks.BEDROCK : Blocks.STONE;
+                Playtest.require(p.level().getBlockState(pos).is(block), "Interrupted swing broke " + pos);
             }
+            p.level().setBlockAndUpdate(WALL, Blocks.STONE.defaultBlockState());
+            p.level().setBlockAndUpdate(neighbor, Blocks.STONE.defaultBlockState());
             setSpeed(p, MiningSpeed.INSTABREAK);
         });
-        t.awaitClient("Receive Instabreak before the completed wall strike", mc ->
-                mc.player.getMainHandItem().get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == MiningSpeed.INSTABREAK);
+        t.awaitClient("Receive Instabreak and the restored stone wall", mc ->
+                mc.level.getBlockState(WALL).is(Blocks.STONE) && mc.level.getBlockState(neighbor).is(Blocks.STONE)
+                        && mc.player.getMainHandItem().get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == MiningSpeed.INSTABREAK);
     }
 
     private static void setSpeed(ServerPlayer player, MiningSpeed speed) {

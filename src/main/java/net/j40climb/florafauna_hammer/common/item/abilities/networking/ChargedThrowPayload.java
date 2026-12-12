@@ -4,6 +4,7 @@ import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHam
 
 import io.netty.buffer.ByteBuf;
 import net.j40climb.florafauna_hammer.HammerMod;
+import net.j40climb.florafauna_hammer.common.item.abilities.HammerAuthorization;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.minecraft.network.chat.Component;
@@ -26,7 +27,7 @@ public record ChargedThrowPayload(int action) implements CustomPacketPayload {
 
     public record Hold(ItemStack hammer, InteractionHand hand, int slot, ResourceKey<Level> dimension, long start) {
         boolean valid(ServerPlayer player) {
-            return player.isAlive() && !player.isSpectator() && dimension == player.level().dimension()
+            return HammerAuthorization.canAct(player) && dimension == player.level().dimension()
                     && slot == player.getInventory().getSelectedSlot() && hammer == player.getItemInHand(hand)
                     && hammer.has(HammerRegistry.THROWABLE_ABILITY.get());
         }
@@ -50,7 +51,7 @@ public record ChargedThrowPayload(int action) implements CustomPacketPayload {
 
     public static void begin(ServerPlayer player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
-        if (HammerRegistry.throwHold(player) == null && player.isAlive() && !player.isSpectator()
+        if (HammerRegistry.throwHold(player) == null && HammerAuthorization.canAct(player)
                 && isHammer(stack) && stack.has(HammerRegistry.THROWABLE_ABILITY.get())) {
             HammerRegistry.setThrowHold(player, new Hold(stack, hand, player.getInventory().getSelectedSlot(),
                     player.level().dimension(), player.level().getGameTime()));

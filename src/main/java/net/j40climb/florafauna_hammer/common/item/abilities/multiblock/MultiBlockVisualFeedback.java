@@ -1,7 +1,6 @@
 package net.j40climb.florafauna_hammer.common.item.abilities.multiblock;
 
 import net.j40climb.florafauna_hammer.HammerMod;
-import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningModeData;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -14,9 +13,8 @@ import java.util.List;
 public final class MultiBlockVisualFeedback {
     private static BlockPos target = BlockPos.ZERO;
     private static Direction hitFace = Direction.UP;
-    private static int ticksMining;
+    private static float progress;
     private static List<BlockPos> cracks = List.of();
-    private static MiningModeData crackMode;
 
     private MultiBlockVisualFeedback() {}
 
@@ -31,16 +29,16 @@ public final class MultiBlockVisualFeedback {
             clear(player);
             return;
         }
-        var mode = MiningModeData.effective(player.getMainHandItem());
-        if (ticksMining == 0 || !mode.equals(crackMode)) {
+        // Re-evaluate the same live footprint as the outline. Blocks, vein settings and
+        // the player's heading can all change during a single swing.
+        var next = MultiBlockPatterns.plan(player, player.getMainHandItem(), target, hitFace).blocks().stream()
+                .filter(neighbor -> !neighbor.equals(target)).toList();
+        if (!next.equals(cracks)) {
             draw(player, -1);
-            crackMode = mode;
-            cracks = MultiBlockPatterns.plan(player, player.getMainHandItem(), target, hitFace).blocks().stream()
-                    .filter(neighbor -> !neighbor.equals(target)).toList();
+            cracks = next;
         }
-        ticksMining++;
         var state = player.level().getBlockState(target);
-        float progress = state.getDestroyProgress(player, player.level(), target) * ticksMining;
+        progress += state.getDestroyProgress(player, player.level(), target);
         draw(player, Math.min(9, (int) (progress * 10)));
     }
 
@@ -62,7 +60,7 @@ public final class MultiBlockVisualFeedback {
     public static void clear(Player player) {
         draw(player, -1);
         cracks = List.of();
-        ticksMining = 0;
+        progress = 0;
     }
 
     private static void draw(Player player, int stage) {

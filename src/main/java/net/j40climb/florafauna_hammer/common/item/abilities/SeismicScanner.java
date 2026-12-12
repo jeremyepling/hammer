@@ -50,7 +50,7 @@ public final class SeismicScanner {
 
     public static boolean activate(ServerPlayer player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
-        if (!HammerAction.SCAN.availableOn(stack) || !player.isAlive() || player.isSpectator() || !player.onGround()) return false;
+        if (!HammerAction.SCAN.availableOn(stack) || !HammerAuthorization.canAct(player) || !player.onGround()) return false;
         long now = player.level().getServer().overworld().getGameTime();
         UUID id = player.getUUID();
         if (pending.contains(id) || cooldowns.getOrDefault(id, 0L) > now) {

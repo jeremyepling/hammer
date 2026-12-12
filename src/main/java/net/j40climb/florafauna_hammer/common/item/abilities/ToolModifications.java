@@ -19,6 +19,8 @@ final class ToolModifications {
         //? if <26.3 {
         if (!(player instanceof ServerPlayer)) return false;
         //?}
+        var tool = player.getItemInHand(hand);
+        if (!HammerAuthorization.canTransform(player, tool, center)) return false;
         //? if neoforge && <26.3 {
         // The NeoForge hook can simulate the original click before planning. Real edits run in pattern order.
         if (requireTarget && !BlockToolActions.canModifyTarget(new UseOnContext(player, hand, hit), actions)) return false;
@@ -26,26 +28,31 @@ final class ToolModifications {
         //?} else {
         /*boolean centerFirst = requireTarget;
         *///?}
-        var positions = MultiBlockPatterns.plan(player, player.getItemInHand(hand), center, hit.getDirection()).blocks();
+        var positions = MultiBlockPatterns.plan(player, tool, center, hit.getDirection()).blocks();
+        if (!HammerAuthorization.stillHolding(player, hand, tool)) return false;
         boolean modified = false;
         if (centerFirst) {
-            if (!positions.contains(center) || !modifyAt(player, hand, center, hit, actions)) return false;
+            if (!positions.contains(center) || !BlockToolActions.apply(new UseOnContext(player, hand, clickAt(hit, center)), actions)) return false;
             modified = true;
         }
         for (BlockPos pos : positions) {
-            if (pos.equals(center)) {
-                if (centerFirst) continue;
-            } else if (!RightClickActionHandler.allowsNeighborUse(player, hand, hit, pos)) {
-                continue;
+            if (!HammerAuthorization.stillHolding(player, hand, tool)) break;
+            boolean neighbor = !pos.equals(center);
+            if (!neighbor && centerFirst) continue;
+            if (!HammerAuthorization.canTransform(player, tool, pos)) continue;
+            var click = clickAt(hit, pos);
+            if (neighbor) {
+                if (!HammerAuthorization.allowsNeighborUse(player, hand, click)) continue;
+                // Listeners may change the hand or the block while processing this click.
+                if (!HammerAuthorization.stillHolding(player, hand, tool)) break;
+                if (!HammerAuthorization.canTransform(player, tool, pos)) continue;
             }
-            if (modifyAt(player, hand, pos, hit, actions)) modified = true;
+            if (BlockToolActions.apply(new UseOnContext(player, hand, click), actions)) modified = true;
         }
         return modified;
     }
 
-    private static boolean modifyAt(Player player, InteractionHand hand, BlockPos pos, BlockHitResult original,
-                                    MultiToolAbilityData actions) {
-        var hit = new BlockHitResult(Vec3.atCenterOf(pos), original.getDirection(), pos, original.isInside());
-        return BlockToolActions.apply(new UseOnContext(player, hand, hit), actions);
+    private static BlockHitResult clickAt(BlockHitResult original, BlockPos pos) {
+        return new BlockHitResult(Vec3.atCenterOf(pos), original.getDirection(), pos, original.isInside());
     }
 }

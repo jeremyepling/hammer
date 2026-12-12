@@ -12,6 +12,9 @@ import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningSpeed;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.ThrowableAbilityData;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.ToolConfig;
 import net.j40climb.florafauna_hammer.common.item.abilities.networking.ChargedThrowPayload;
+import net.j40climb.florafauna_hammer.common.item.abilities.networking.CycleMiningModePayload;
+import net.j40climb.florafauna_hammer.common.item.abilities.networking.SelectHammerActionPayload;
+import net.j40climb.florafauna_hammer.common.item.abilities.networking.SelectMiningModePayload;
 import net.j40climb.florafauna_hammer.common.item.abilities.networking.ThrowItemPayload;
 import net.j40climb.florafauna_hammer.common.item.abilities.networking.UpdateToolConfigPayload;
 import net.j40climb.florafauna_hammer.common.item.projectile.ThrownItemEntity;
@@ -57,6 +60,9 @@ final class HammerAbilityGameTests {
         HammerGameTests.registerTest(tests, "hammer_namespaced_saved_stack", HammerAbilityGameTests::namespacedSavedStack);
         HammerGameTests.registerTest(tests, "hammer_fresh_and_configured_loot", HammerAbilityGameTests::checkConfigurations);
         HammerGameTests.registerTest(tests, "hammer_block_action_dispatch", HammerAbilityGameTests::checkBlockActions);
+        HammerGameTests.registerTest(tests, "hammer_restricted_block_actions", HammerAbilityGameTests::restrictedBlockActions);
+        HammerGameTests.registerTest(tests, "hammer_spectator_throw", HammerAbilityGameTests::spectatorThrow);
+        HammerGameTests.registerTest(tests, "hammer_spectator_settings", HammerAbilityGameTests::spectatorSettings);
         HammerGameTests.registerTest(tests, "hammer_throw_single_item_and_reload", HammerAbilityGameTests::checkThrow);
         HammerGameTests.registerTest(tests, "hammer_throw_creative_quick_return", HammerAbilityGameTests::creativeQuickReturn);
         HammerGameTests.registerTest(tests, "hammer_throw_straight_flight", HammerAbilityGameTests::straightFlight);
@@ -119,17 +125,20 @@ final class HammerAbilityGameTests {
                 level.setBlockAndUpdate(pos.above(), Blocks.AIR.defaultBlockState());
             }
             boolean use;
-            //? if fabric {
-            /*var release = TestPlatform.vetoPlacement(player, (pos, block) -> pos.equals(protectedNeighbor));
+            var vetoes = new AtomicInteger();
+            var release = TestPlatform.vetoBlockUse(player, pos -> {
+                if (!pos.equals(protectedNeighbor)) return false;
+                vetoes.incrementAndGet();
+                return true;
+            });
             try {
                 use = TestPlatform.clickBlock(player, InteractionHand.MAIN_HAND, hit);
+                helper.assertTrue(vetoes.get() == (mode == HammerAction.THROW ? 0 : 1),
+                        mode + " dispatched an unexpected number of neighbor use events: " + vetoes.get());
                 helper.assertTrue(level.getBlockState(protectedNeighbor).is(original), mode + " changed a vetoed neighbor");
             } finally {
                 release.run();
             }
-            *///?} else {
-            use = TestPlatform.clickBlock(player, InteractionHand.MAIN_HAND, hit);
-            //?}
             var expected = switch (mode) {
                 case AUTO, PATH -> Blocks.DIRT_PATH;
                 case STRIP -> Blocks.STRIPPED_OAK_LOG;
@@ -160,6 +169,68 @@ final class HammerAbilityGameTests {
                         "An inapplicable explicit action consumed vanilla interaction or threw the tool");
             }
         }
+        helper.succeed();
+    }
+
+    private static void restrictedBlockActions(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var target = helper.absolutePos(new BlockPos(1, 1, 1));
+        var hit = new BlockHitResult(Vec3.atCenterOf(target), Direction.UP, target, false);
+        for (var gameMode : List.of(GameType.ADVENTURE, GameType.SPECTATOR)) {
+            var player = player(helper);
+            player.setGameMode(gameMode);
+            var hammer = HammerStage.FORGED.createStack(player.registryAccess());
+            hammer.set(HammerRegistry.MULTI_BLOCK_MINING.get(), new MiningModeData(MiningShape.FLAT_3X3, 1, 64, true));
+            player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
+            for (var mode : List.of(HammerAction.AUTO, HammerAction.STRIP, HammerAction.PATH, HammerAction.TILL)) {
+                hammer.set(HammerRegistry.HAMMER_ACTION.get(), mode);
+                var original = mode == HammerAction.STRIP ? Blocks.OAK_LOG : Blocks.DIRT;
+                for (var pos : List.of(target, target.east())) {
+                    level.setBlockAndUpdate(pos, original.defaultBlockState());
+                    level.setBlockAndUpdate(pos.above(), Blocks.AIR.defaultBlockState());
+                }
+                boolean used = TestPlatform.clickBlock(player, InteractionHand.MAIN_HAND, hit);
+                helper.assertTrue(!used && level.getBlockState(target).is(original)
+                                && level.getBlockState(target.east()).is(original) && HammerRegistry.throwHold(player) == null,
+                        gameMode + " used " + mode + " on a restricted block");
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void spectatorThrow(GameTestHelper helper) {
+        var player = player(helper);
+        player.setGameMode(GameType.SPECTATOR);
+        for (var hand : InteractionHand.values()) {
+            var expected = namedRecoveryHammer(player, "Spectator " + hand);
+            player.setItemInHand(hand, expected.copy());
+            helper.assertTrue(!TestPlatform.clickAir(player, hand) && HammerRegistry.throwHold(player) == null,
+                    "Spectator started a throw with " + hand);
+            ThrowItemPayload.onServerReceived(new ThrowItemPayload(hand == InteractionHand.MAIN_HAND), player);
+            helper.assertTrue(ItemStack.matches(expected, player.getItemInHand(hand))
+                            && helper.getLevel().getEntities(HammerRegistry.THROWN_ITEM.get(), e -> e.getOwner() == player).isEmpty(),
+                    "Spectator throw packet transferred the Hammer from " + hand);
+            player.setItemInHand(hand, ItemStack.EMPTY);
+        }
+        helper.succeed();
+    }
+
+    private static void spectatorSettings(GameTestHelper helper) {
+        var player = player(helper);
+        player.setGameMode(GameType.SPECTATOR);
+        var expected = HammerStage.TEMPEST.createStack(player.registryAccess());
+        player.setItemInHand(InteractionHand.MAIN_HAND, expected.copy());
+        int slot = player.getInventory().getSelectedSlot();
+
+        CycleMiningModePayload.onServerReceived(CycleMiningModePayload.INSTANCE, player);
+        helper.assertTrue(ItemStack.matches(expected, player.getMainHandItem()), "Spectator cycled the mining mode");
+        SelectMiningModePayload.onServerReceived(new SelectMiningModePayload(slot, MiningShape.FLAT_5X5, false), player);
+        helper.assertTrue(ItemStack.matches(expected, player.getMainHandItem()), "Spectator selected 5×5 mining");
+        SelectHammerActionPayload.onServerReceived(new SelectHammerActionPayload(slot, HammerAction.THROW), player);
+        helper.assertTrue(ItemStack.matches(expected, player.getMainHandItem()), "Spectator selected Throw");
+        var silk = new ToolConfig(false, true, MiningSpeed.STANDARD);
+        UpdateToolConfigPayload.onServerReceived(new UpdateToolConfigPayload(slot, silk), player);
+        helper.assertTrue(ItemStack.matches(expected, player.getMainHandItem()), "Spectator changed enchantment or speed");
         helper.succeed();
     }
 
@@ -539,6 +610,7 @@ final class HammerAbilityGameTests {
         /*var output = new net.minecraft.nbt.CompoundTag();
         *///?}
         thrown.saveWithoutId(output);
+        output.putFloat("ReturnSpeed", 0.0f);
         thrown.discard();
         //? if >=26.1 {
         var restored = HammerRegistry.THROWN_ITEM.get().create(helper.getLevel(), EntitySpawnReason.LOAD);
@@ -552,6 +624,8 @@ final class HammerAbilityGameTests {
         *///?}
         helper.assertTrue(restored.getThrownItem().getCount() == 1
                 && ItemStack.isSameItemSameComponents(stack, restored.getThrownItem()), "Reload lost item count or components");
+        helper.assertTrue(restored.getReturnSpeed() == ThrowableAbilityData.DEFAULT.returnSpeed(),
+                "A legacy zero return speed must load with the default homing speed");
         restored.setOwner(player);
         restored.setPos(player.position().add(40, 0, 0));
         restored.tick();

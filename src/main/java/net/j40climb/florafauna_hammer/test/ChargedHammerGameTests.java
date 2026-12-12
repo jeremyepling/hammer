@@ -10,6 +10,7 @@ import net.j40climb.florafauna_hammer.common.item.abilities.networking.ChargedTh
 import net.j40climb.florafauna_hammer.common.item.abilities.networking.UpdateToolConfigPayload;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerItem;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
+import net.j40climb.florafauna_hammer.common.item.projectile.ThrownItemEntity;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -130,6 +131,26 @@ final class ChargedHammerGameTests {
         h.succeed();
     }
 
+    private static ThrownItemEntity reload(ServerPlayer owner, ThrownItemEntity projectile) {
+        var level = owner.level();
+        //? if >=26.1 {
+        var save = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        //?} else {
+        /*var save = new net.minecraft.nbt.CompoundTag();
+        *///?}
+        projectile.saveWithoutId(save);
+        projectile.discard();
+        //? if >=26.1 {
+        var restored = HammerRegistry.THROWN_ITEM.get().create(level, EntitySpawnReason.LOAD);
+        restored.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), save.buildResult()));
+        //?} else {
+        /*var restored = HammerRegistry.THROWN_ITEM.get().create(level);
+        restored.load(save);
+        *///?}
+        restored.setOwner(owner);
+        return restored;
+    }
+
     private static void flight(GameTestHelper h, boolean creative) {
         var p = player(h, creative);
         var level = h.getLevel();
@@ -152,25 +173,7 @@ final class ChargedHammerGameTests {
             ChargedThrowPayload.key(p, ChargedThrowPayload.RELEASE);
             var entities = level.getEntities(HammerRegistry.THROWN_ITEM.get(), e -> e.getOwner() == p);
             h.assertTrue(entities.size() == 1 && p.getMainHandItem().isEmpty(), "The charged throw must transfer exactly one Hammer");
-            var projectile = entities.getFirst();
-            //? if >=26.1 {
-            var save = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, p.level().registryAccess());
-            //?} else {
-            /*var save = new net.minecraft.nbt.CompoundTag();
-            *///?}
-            projectile.saveWithoutId(save);
-            projectile.discard();
-            //? if >=26.1 {
-            var restored = HammerRegistry.THROWN_ITEM.get().create(p.level(), EntitySpawnReason.LOAD);
-            //?} else {
-            /*var restored = HammerRegistry.THROWN_ITEM.get().create(p.level());
-            *///?}
-            //? if >=26.1 {
-            restored.load(TagValueInput.create(ProblemReporter.DISCARDING, p.level().registryAccess(), save.buildResult()));
-            //?} else {
-            /*restored.load(save);
-            *///?}
-            restored.setOwner(p);
+            var restored = reload(p, entities.getFirst());
             restored.setPos(Vec3.atCenterOf(center.north(2)));
             restored.setDeltaMovement(0, 0, 2.5);
             var held = new ItemStack(Items.STICK, 4);
@@ -183,24 +186,7 @@ final class ChargedHammerGameTests {
                     "Charged impact spawned ground items before the catch");
             h.assertTrue(p.getInventory().countItem(Items.DIAMOND_ORE) == 0, "Charged impact delivered ore before the catch");
 
-            //? if >=26.1 {
-            var minedSave = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
-            //?} else {
-            /*var minedSave = new net.minecraft.nbt.CompoundTag();
-            *///?}
-            restored.saveWithoutId(minedSave);
-            restored.discard();
-            //? if >=26.1 {
-            var returning = HammerRegistry.THROWN_ITEM.get().create(level, EntitySpawnReason.LOAD);
-            //?} else {
-            /*var returning = HammerRegistry.THROWN_ITEM.get().create(level);
-            *///?}
-            //? if >=26.1 {
-            returning.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), minedSave.buildResult()));
-            //?} else {
-            /*returning.load(minedSave);
-            *///?}
-            returning.setOwner(p);
+            var returning = reload(p, restored);
             h.assertTrue(returning.isReturning() && ItemStack.matches(expected, returning.getThrownItem()),
                     "Reload after mining lost the return state or the debited Hammer");
 
@@ -216,16 +202,29 @@ final class ChargedHammerGameTests {
                 }
                 inventory.setItem(oreSlot, new ItemStack(Items.DIAMOND_ORE, 63));
                 //? if neoforge {
+                var initialReturn = returning;
                 int vetoes = TestPlatform.withRejectedRecoveryDrop(level, drop -> drop.getItem().is(Items.DIAMOND_ORE), () -> {
-                    for (int tick = 0; tick < 5 && inventory.countItem(Items.DIAMOND_ORE) == 63 && !returning.isRemoved(); tick++) {
-                        returning.tick();
+                    for (int tick = 0; tick < 5 && inventory.countItem(Items.DIAMOND_ORE) == 63 && !initialReturn.isRemoved(); tick++) {
+                        initialReturn.tick();
                     }
                 });
-                h.assertTrue(vetoes == 1 && !returning.isRemoved()
+                h.assertTrue(vetoes == 1 && !returning.isRemoved() && returning.getThrownItem().isEmpty()
+                                && inventory.countItem(expected.getItem()) == 1
                                 && ItemStack.matches(expected, inventory.getItem(hammerSlot))
                                 && inventory.countItem(Items.DIAMOND_ORE) == 64
                                 && level.getEntitiesOfClass(ItemEntity.class, flightArea).isEmpty(),
                         "A vetoed overflow drop must leave only the rejected remainder in flight");
+                returning = reload(p, returning);
+                // Give a stale vanilla pickup stack room to enter, then restore the overflow condition.
+                var filler = inventory.getItem(7);
+                inventory.setItem(7, ItemStack.EMPTY);
+                returning.playerTouch(p);
+                h.assertTrue(returning.isReturning() && !returning.isRemoved() && returning.getThrownItem().isEmpty()
+                                && inventory.getItem(7).isEmpty() && inventory.countItem(expected.getItem()) == 1
+                                && inventory.countItem(Items.DIAMOND_ORE) == 64
+                                && level.getEntitiesOfClass(ItemEntity.class, flightArea).isEmpty(),
+                        "Reload or pickup recreated the delivered Hammer or released pending ore before retry");
+                inventory.setItem(7, filler);
                 //?}
             }
             for (int tick = 0; tick < 40 && !returning.isRemoved(); tick++) returning.tick();
@@ -300,6 +299,15 @@ final class ChargedHammerGameTests {
                         && p.level().getEntities(HammerRegistry.THROWN_ITEM.get(), e -> e.getOwner() == p).isEmpty(),
                 "Switching Hammers must cancel the windup without launching");
         p.setItemInHand(InteractionHand.MAIN_HAND, hammer);
+        h.assertTrue(TestPlatform.clickAir(p, InteractionHand.MAIN_HAND) && HammerRegistry.throwHold(p) != null,
+                "Expected a new windup before swapping away and back");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        ChargedThrowPayload.tick(p);
+        p.setItemInHand(InteractionHand.MAIN_HAND, hammer);
+        ChargedThrowPayload.key(p, ChargedThrowPayload.RELEASE);
+        h.assertTrue(HammerRegistry.throwHold(p) == null && hammer.getCount() == 1 && HammerItem.charge(hammer) == 41
+                        && p.level().getEntities(HammerRegistry.THROWN_ITEM.get(), e -> e.getOwner() == p).isEmpty(),
+                "Switching back to the original Hammer revived a canceled windup");
         h.assertTrue(TestPlatform.clickAir(p, InteractionHand.MAIN_HAND) && p.getMainHandItem() == hammer,
                 "Quick right-click must keep the Hammer until release");
         ChargedThrowPayload.key(p, ChargedThrowPayload.RELEASE);

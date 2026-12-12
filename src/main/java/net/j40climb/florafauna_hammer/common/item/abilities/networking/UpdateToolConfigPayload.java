@@ -2,6 +2,7 @@ package net.j40climb.florafauna_hammer.common.item.abilities.networking;
 
 import io.netty.buffer.ByteBuf;
 import net.j40climb.florafauna_hammer.HammerMod;
+import net.j40climb.florafauna_hammer.common.item.abilities.HammerAuthorization;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.ToolConfig;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
@@ -36,7 +37,7 @@ public record UpdateToolConfigPayload(int slot, ToolConfig config) implements Cu
     );
 
     public static void onServerReceived(final UpdateToolConfigPayload data, final ServerPlayer player) {
-        if (player.getInventory().getSelectedSlot() == data.slot) {
+        if (HammerAuthorization.canConfigure(player, data.slot)) {
             applyToHeldItem(player, data.config);
         }
     }

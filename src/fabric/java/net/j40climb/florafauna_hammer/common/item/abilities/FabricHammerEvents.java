@@ -24,23 +24,23 @@ public final class FabricHammerEvents {
         SlamCooldown.initialize();
         UseBlockCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, USE_HAMMER);
         UseBlockCallback.EVENT.register(USE_HAMMER, (player, level, hand, hit) ->
-                CHECKING_USE.get() == null && !player.isSpectator()
+                CHECKING_USE.get() == null
                         && RightClickActionHandler.handleRightClick(player, hand, hit.getBlockPos(), hit)
                         ? InteractionResult.SUCCESS : InteractionResult.PASS);
         UseItemCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, USE_HAMMER);
         //? if >=26.1 {
         UseItemCallback.EVENT.register(USE_HAMMER, (player, level, hand) ->
-                !player.isSpectator() && RightClickActionHandler.handleRightClick(player, hand, null, null)
+                RightClickActionHandler.handleRightClick(player, hand, null, null)
                         ? InteractionResult.SUCCESS : InteractionResult.PASS);
         //?} else {
         /*UseItemCallback.EVENT.register(USE_HAMMER, (player, level, hand) ->
-                !player.isSpectator() && RightClickActionHandler.handleRightClick(player, hand, null, null)
+                RightClickActionHandler.handleRightClick(player, hand, null, null)
                         ? net.minecraft.world.InteractionResultHolder.success(player.getItemInHand(hand))
                         : net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand)));
         *///?}
         UseEntityCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, USE_HAMMER);
         UseEntityCallback.EVENT.register(USE_HAMMER, (player, level, hand, entity, hit) ->
-                !player.isSpectator() && RightClickActionHandler.attemptAirborneSlam(player, hand)
+                RightClickActionHandler.attemptAirborneSlam(player, hand)
                         ? InteractionResult.SUCCESS : InteractionResult.PASS);
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             for (ServerPlayer player : level.players()) {

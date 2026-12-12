@@ -2,6 +2,7 @@ package net.j40climb.florafauna_hammer.common.item.abilities.networking;
 
 import io.netty.buffer.ByteBuf;
 import net.j40climb.florafauna_hammer.HammerMod;
+import net.j40climb.florafauna_hammer.common.item.abilities.HammerAuthorization;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.HammerAction;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -19,7 +20,7 @@ public record SelectHammerActionPayload(int slot, HammerAction action) implement
 
     public static void onServerReceived(SelectHammerActionPayload payload, ServerPlayer player) {
         var stack = player.getMainHandItem();
-        if (player.getInventory().getSelectedSlot() == payload.slot && stack.has(HammerRegistry.HAMMER_ACTION.get())
+        if (HammerAuthorization.canConfigure(player, payload.slot) && stack.has(HammerRegistry.HAMMER_ACTION.get())
                 && payload.action.availableOn(stack)) {
             stack.set(HammerRegistry.HAMMER_ACTION.get(), payload.action);
         }

@@ -14,7 +14,7 @@ import net.minecraft.network.codec.StreamCodec;
  * @param maxRange Maximum distance before auto-return (only used if autoReturn=true)
  * @param breakBlocks Whether to break blocks on contact
  * @param autoReturn If true, returns like loyalty trident; if false, stays like arrow
- * @param returnSpeed Speed multiplier for return (1.0 = normal, only used if autoReturn=true)
+ * @param returnSpeed Return speed in blocks per tick
  */
 public record ThrowableAbilityData(
         float damage,
@@ -23,9 +23,19 @@ public record ThrowableAbilityData(
         boolean autoReturn,
         float returnSpeed
 ) {
-    // Default: 8 damage, 32 block range, no block break, auto-return enabled, 2x return speed
+    private static final float DEFAULT_RETURN_SPEED = 4.0f;
+
+    public ThrowableAbilityData {
+        // Charged throws can enable auto-return even on an arrow-style item.
+        returnSpeed = safeReturnSpeed(returnSpeed);
+    }
+
+    public static float safeReturnSpeed(float speed) {
+        return speed > 0 && Float.isFinite(speed) ? speed : DEFAULT_RETURN_SPEED;
+    }
+
     public static final ThrowableAbilityData DEFAULT =
-            new ThrowableAbilityData(8.0f, 32.0f, false, true, 4.0f);
+            new ThrowableAbilityData(8.0f, 32.0f, false, true, DEFAULT_RETURN_SPEED);
 
     // Preset for arrow-like behavior (no auto-return)
     public static final ThrowableAbilityData ARROW_STYLE =
@@ -37,7 +47,7 @@ public record ThrowableAbilityData(
                     Codec.FLOAT.fieldOf("maxRange").forGetter(ThrowableAbilityData::maxRange),
                     Codec.BOOL.fieldOf("breakBlocks").forGetter(ThrowableAbilityData::breakBlocks),
                     Codec.BOOL.fieldOf("autoReturn").forGetter(ThrowableAbilityData::autoReturn),
-                    Codec.FLOAT.fieldOf("returnSpeed").forGetter(ThrowableAbilityData::returnSpeed)
+                    Codec.FLOAT.fieldOf("returnSpeed").orElse(DEFAULT_RETURN_SPEED).forGetter(ThrowableAbilityData::returnSpeed)
             ).apply(instance, ThrowableAbilityData::new)
     );
 

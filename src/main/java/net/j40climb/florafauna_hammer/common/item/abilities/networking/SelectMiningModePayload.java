@@ -4,6 +4,7 @@ import static net.j40climb.florafauna_hammer.common.item.hammer.HammerItem.isHam
 
 import io.netty.buffer.ByteBuf;
 import net.j40climb.florafauna_hammer.HammerMod;
+import net.j40climb.florafauna_hammer.common.item.abilities.HammerAuthorization;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningShape;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
@@ -23,7 +24,7 @@ public record SelectMiningModePayload(int slot, MiningShape shape, boolean toggl
             ByteBufCodecs.BOOL, SelectMiningModePayload::toggleFavorite, SelectMiningModePayload::new);
 
     public static void onServerReceived(SelectMiningModePayload payload, ServerPlayer player) {
-        if (player.getInventory().getSelectedSlot() != payload.slot) return;
+        if (!HammerAuthorization.canConfigure(player, payload.slot)) return;
         var stack = player.getMainHandItem();
         var current = stack.get(HammerRegistry.MULTI_BLOCK_MINING.get());
         if (current == null || !HammerStage.of(stack).allows(payload.shape)) return;

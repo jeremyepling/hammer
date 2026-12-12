@@ -2,6 +2,7 @@ package net.j40climb.florafauna_hammer.common.item.abilities.multiblock;
 
 import net.j40climb.florafauna_hammer.common.item.abilities.data.ToolConfig;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
+import net.j40climb.florafauna_hammer.common.item.abilities.HammerAuthorization;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -57,7 +58,7 @@ final class TunnelLighting {
     }
 
     private static boolean enabled(ServerPlayer player, ItemStack tool) {
-        return player.getMainHandItem() == tool && !tool.isEmpty() && player.isAlive() && !player.isSpectator()
+        return HammerAuthorization.stillHolding(player, InteractionHand.MAIN_HAND, tool)
                 && tool.getOrDefault(HammerRegistry.TOOL_CONFIG.get(), ToolConfig.DEFAULT).tunnelLighting();
     }
 

@@ -8,6 +8,7 @@ import net.j40climb.florafauna_hammer.common.item.hammer.HammerItem;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.ToolConfig;
 import net.j40climb.florafauna_hammer.setup.HammerRegistry;
+import net.j40climb.florafauna_hammer.common.item.abilities.HammerAuthorization;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,7 +44,7 @@ public final class RemoteOreStrike {
         boolean hammer = isHammer(tool);
         int charge = hammer ? HammerItem.charge(tool) : 0;
         if (hammer && charge == 0) return false;
-        if (owner.level() != level || !owner.isAlive() || owner.isSpectator() || tool.isEmpty()
+        if (owner.level() != level || !HammerAuthorization.canAct(owner) || tool.isEmpty()
                 || !MultiBlockPatterns.canInteract(level, owner, pos)
                 || owner.blockActionRestricted(level, pos, owner.gameMode.getGameModeForPlayer())) return false;
 
@@ -71,7 +72,7 @@ public final class RemoteOreStrike {
     public static void hit(ServerPlayer owner, ItemStack hammer, BlockPos origin, @Nullable List<ItemStack> drops) {
         var level = owner.level();
         int charge = HammerItem.charge(hammer);
-        if (!owner.isAlive() || owner.isSpectator() || !isHammer(hammer) || HammerStage.of(hammer) == HammerStage.FORGED || charge == 0
+        if (!HammerAuthorization.canAct(owner) || !isHammer(hammer) || HammerStage.of(hammer) == HammerStage.FORGED || charge == 0
                 || !MultiBlockPatterns.canInteract(level, owner, origin) || !level.getBlockState(origin).is(OreTags.ORES)) return;
         var settings = hammer.getOrDefault(HammerRegistry.MULTI_BLOCK_MINING.get(), MiningModeData.DEFAULT);
         var vein = new MiningModeData(MiningShape.SHAPELESS, MiningShape.SHAPELESS.getRadius(),

@@ -1,5 +1,6 @@
 package net.j40climb.florafauna_hammer.common.item.abilities;
 
+//? if <26.3 {
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MultiToolAbilityData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -16,8 +17,7 @@ final class BlockToolActions {
         // Try each enabled tool action in order of priority
         if (multiTool.strip()) {
             BlockState modified = state.getToolModifiedState(context, ItemAbilities.AXE_STRIP, false);
-            if (modified != null && modified != state) {
-                level.setBlock(pos, modified, 11);
+            if (modified != null && modified != state && level.setBlock(pos, modified, 11)) {
                 level.playSound(null, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0f, 1.0f);
                 return true;
             }
@@ -25,8 +25,7 @@ final class BlockToolActions {
 
         if (multiTool.flatten()) {
             BlockState modified = state.getToolModifiedState(context, ItemAbilities.SHOVEL_FLATTEN, false);
-            if (modified != null && modified != state) {
-                level.setBlock(pos, modified, 11);
+            if (modified != null && modified != state && level.setBlock(pos, modified, 11)) {
                 level.playSound(null, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0f, 1.0f);
                 return true;
             }
@@ -34,8 +33,7 @@ final class BlockToolActions {
 
         if (multiTool.till()) {
             BlockState modified = state.getToolModifiedState(context, ItemAbilities.HOE_TILL, false);
-            if (modified != null && modified != state) {
-                level.setBlock(pos, modified, 11);
+            if (modified != null && modified != state && level.setBlock(pos, modified, 11)) {
                 level.playSound(null, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0f, 1.0f);
                 return true;
             }
@@ -53,3 +51,4 @@ final class BlockToolActions {
         return changed != null && changed != state;
     }
 }
+//?}

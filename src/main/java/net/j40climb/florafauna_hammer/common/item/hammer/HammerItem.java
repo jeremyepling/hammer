@@ -19,6 +19,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.server.level.ServerPlayer;
 import net.j40climb.florafauna_hammer.common.item.abilities.SeismicScanner;
+import net.j40climb.florafauna_hammer.common.item.abilities.HammerAuthorization;
 import net.j40climb.florafauna_hammer.common.item.abilities.RightClickActionHandler;
 import net.minecraft.world.item.Item;
 //? if >=26.1 && <26.3 {
@@ -120,7 +121,7 @@ public class HammerItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         var player = context.getPlayer();
-        if (player == null || !player.onGround()) return super.useOn(context);
+        if (player == null || !HammerAuthorization.canAct(player) || !player.onGround()) return super.useOn(context);
         var stack = context.getItemInHand();
         var selected = stack.getOrDefault(HammerRegistry.HAMMER_ACTION.get(), HammerAction.AUTO);
         if (selected == HammerAction.SCAN && selected.availableOn(stack)) {

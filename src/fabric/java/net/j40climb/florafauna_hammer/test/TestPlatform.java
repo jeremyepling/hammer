@@ -41,6 +41,7 @@ import java.util.Map;
 
 final class TestPlatform {
     private static final Map<Player, Predicate<BlockPos>> protectedBlocks = new IdentityHashMap<>();
+    private static final Map<Player, Predicate<BlockPos>> protectedUses = new IdentityHashMap<>();
     private static final Map<Player, BiPredicate<BlockPos, Block>> protectedPlacements = new IdentityHashMap<>();
 
     static {
@@ -51,6 +52,8 @@ final class TestPlatform {
         var phase = Identifier.fromNamespaceAndPath(HammerMod.MOD_ID, "test_protection");
         UseBlockCallback.EVENT.addPhaseOrdering(phase, Event.DEFAULT_PHASE);
         UseBlockCallback.EVENT.register(phase, (player, level, hand, hit) -> {
+            var protectedUse = protectedUses.get(player);
+            if (protectedUse != null && protectedUse.test(hit.getBlockPos())) return InteractionResult.FAIL;
             var denied = protectedPlacements.get(player);
             if (denied == null) return InteractionResult.PASS;
             // Treads target the empty cell. Torches target the solid wall face.
@@ -68,6 +71,11 @@ final class TestPlatform {
     static Runnable vetoBreak(ServerPlayer player, Predicate<BlockPos> denied) {
         protectedBlocks.put(player, denied);
         return () -> protectedBlocks.remove(player);
+    }
+
+    static Runnable vetoBlockUse(ServerPlayer player, Predicate<BlockPos> denied) {
+        protectedUses.put(player, denied);
+        return () -> protectedUses.remove(player);
     }
 
     static Runnable vetoPlacement(ServerPlayer player, BiPredicate<BlockPos, Block> denied) {

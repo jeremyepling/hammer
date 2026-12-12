@@ -54,6 +54,14 @@ final class TestPlatform {
         return () -> NeoForge.EVENT_BUS.unregister(veto);
     }
 
+    static Runnable vetoBlockUse(ServerPlayer player, Predicate<BlockPos> denied) {
+        Consumer<PlayerInteractEvent.RightClickBlock> veto = event -> {
+            if (event.getEntity() == player && denied.test(event.getPos())) event.setCanceled(true);
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PlayerInteractEvent.RightClickBlock.class, veto);
+        return () -> NeoForge.EVENT_BUS.unregister(veto);
+    }
+
     static Runnable vetoPlacement(ServerPlayer player, BiPredicate<BlockPos, Block> denied) {
         Consumer<BlockEvent.EntityPlaceEvent> veto = e -> {
             if (e.getEntity() == player && denied.test(e.getPos(), e.getPlacedBlock().getBlock())) e.setCanceled(true);

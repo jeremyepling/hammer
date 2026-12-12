@@ -6,6 +6,7 @@ import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningShape;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.MiningSpeed;
 import net.j40climb.florafauna_hammer.common.item.abilities.data.ToolConfig;
 import net.j40climb.florafauna_hammer.common.item.abilities.multiblock.LavaExposure;
+import net.j40climb.florafauna_hammer.common.item.abilities.multiblock.MultiBlockBreaker;
 import net.j40climb.florafauna_hammer.common.item.abilities.multiblock.MultiBlockPatterns;
 import net.j40climb.florafauna_hammer.common.item.abilities.networking.UpdateToolConfigPayload;
 import net.j40climb.florafauna_hammer.common.item.hammer.HammerStage;
@@ -56,6 +57,7 @@ final class HammerMiningGameTests {
         HammerGameTests.registerStructureTest(tests, "hammer_tunnel_gaps", MINE, 100, HammerMiningGameTests::gaps);
         HammerGameTests.registerStructureTest(tests, "hammer_stair_player_collision", MINE, 100, HammerMiningGameTests::stairPlayerCollision);
         HammerGameTests.registerStructureTest(tests, "hammer_stair_canceled_placement", MINE, 100, HammerMiningGameTests::stairCanceledPlacement);
+        HammerGameTests.registerStructureTest(tests, "hammer_stair_tool_swap", MINE, 100, HammerMiningGameTests::stairToolSwap);
         HammerGameTests.registerStructureTest(tests, "hammer_lava_exposure", MINE, 100, HammerMiningGameTests::lavaExposure);
         HammerGameTests.registerStructureTest(tests, "hammer_dimension_floor", MINE, 100, HammerMiningGameTests::buildFloor);
         HammerGameTests.registerStructureTest(tests, "hammer_single_is_per_tool", MINE, 100, HammerMiningGameTests::perToolMode);
@@ -513,6 +515,24 @@ final class HammerMiningGameTests {
         fill(miner, center.offset(-1, -7, -1), center.offset(5, 4, 1), Blocks.AIR);
         set(miner, center, Blocks.STONE);
         return center;
+    }
+
+    private static void stairToolSwap(GameTestHelper h) {
+        var miner = player(h, MiningShape.TUNNEL_DOWN);
+        var center = prepareDescendingGap(h, miner);
+        var tool = miner.getMainHandItem();
+        set(miner, center.above(), Blocks.STONE);
+        var plan = MultiBlockPatterns.plan(miner, tool, center, Direction.WEST);
+        h.assertTrue(plan.blocks().contains(center.above()) && plan.stairs().size() == 5,
+                "Expected headroom to mine and five air-gap treads");
+
+        // Simulate a center break callback replacing the Hammer before the rest of the cut.
+        set(miner, center, Blocks.AIR);
+        miner.setItemInHand(InteractionHand.MAIN_HAND, tool.copy());
+        MultiBlockBreaker.finish(miner, tool, MiningModeData.effective(tool), center, plan);
+        check(h, center.above(), Blocks.STONE, "Swapping Hammers mined extra headroom");
+        for (var tread : plan.stairs()) check(h, tread, Blocks.AIR, "Swapping Hammers placed a gap stair");
+        h.succeed();
     }
 
     private static void stairPlayerCollision(GameTestHelper h) {
