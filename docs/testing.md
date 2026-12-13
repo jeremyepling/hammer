@@ -9,3 +9,7 @@ Use JDK 25 and the local wrapper. Run `./gradlew :26.1.2-neoforge:test :26.1.2-n
 Check HammerDiagnosticsTest, then the FloraFauna companions fixture on both loaders. For shared controls run `./scripts/test_hammer.ps1 -Scenario shared-wheels -SourceWorld <closed-save> -WorkshopJar <matching-jar>` through the scripted launcher. Verify Hammer selection before switching the same slot to a Mallet.
 
 [Integration contracts](../INTEGRATIONS.md) · [Workspace verification](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/docs/testing.md)
+
+## Main builds
+
+The [shared patch action](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/docs/release-management.md) advances `mod_version` once per push that changes packaged content. Wait for **Main patch**, then fast-forward your local `main` before building playtest jars. An explicit version increase in the same push takes precedence.
