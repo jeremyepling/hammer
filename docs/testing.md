@@ -1,5 +1,7 @@
 # Verifying Hammer
 
+Run `./scripts/test_hammer.ps1 -Scenario hammer -Target 26.3 -Loader fabric` through the scripted client guard to use a fresh Field Day save. Pass a matching archive or a closed save directory with `-SourceWorld`. With `-WorkshopJar` the recipe must include Builder's Workshop. With arbitrary `-ExtraModJar` use an explicit closed save directory. Add `-PrepareOnly` to verify save preparation without launching Minecraft. [Build missing Field Day baselines with the workspace recipe.](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/docs/test-worlds.md)
+
 For wheel artwork, run `scripts/test_hammer.ps1 -Scenario radial -Target 26.1.2 -Loader neoforge -SourceWorld <closed-save>` with the scripted client guard. Repeat on Fabric. Compare the 1280×720 labeled wheels and Settings with the 960×540 compact view and the 680×480 narrow view. Check that favorites, locks and labels clear the rim. The narrow hub can show the gear alone. Clicking a wedge near its edge should still select it.
 
 Keep each `WheelIcon` as a 16×16 transparent PNG under `assets/hammer/textures/gui/wheel`. `WheelContent` scales the artwork and labels independently of the shared hit geometry. `WheelIconTest` checks distinct sprites and neutral wedge colors.

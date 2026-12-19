@@ -2,9 +2,10 @@
 # Run both Hammer client phases in a disposable copy of a closed Minecraft world.
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)] [string]$SourceWorld,
+    [string]$SourceWorld,
     [ValidateSet('hammer','stair-outline','powers','radial','shared-wheels','progression','throw-input')][string]$Scenario = 'hammer',
     [switch]$Offline,
+    [switch]$PrepareOnly,
     [ValidateSet('1.21.1','26.1.2','26.3','26.4')][string]$Target = '26.1.2',
     [ValidateSet('neoforge','fabric')][string]$Loader = 'neoforge',
     [string]$WorkshopJar,
@@ -22,11 +23,32 @@ $mods = foreach ($path in (@($WorkshopJar) + $ExtraModJar)) {
     if ($file.PSIsContainer -or $file.Extension -ne '.jar') { throw "Expected a mod jar: $path" }
     $file
 }
+$runId = [guid]::NewGuid().ToString('N')
+$runRoot = Join-Path $checkout ".tmp/world-playtests/$runId"
+if (!$SourceWorld -or [IO.Path]::GetExtension($SourceWorld) -eq '.zip') {
+    if ($ExtraModJar.Count) {
+        throw 'Pass a closed save directory with -SourceWorld when using -ExtraModJar.'
+    }
+    $resolver = $null
+    for ($directory = Get-Item -LiteralPath $checkout; $directory; $directory = $directory.Parent) {
+        $candidate = Join-Path $directory.FullName 'workspace/Resolve-FieldDay.ps1'
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+            $resolver = $candidate
+            break
+        }
+    }
+    if (!$resolver) { throw 'Install minecraft-workspace or pass -SourceWorld with a closed save.' }
+    $fieldDayMods = @('hammer')
+    if ($WorkshopJar) { $fieldDayMods += 'builders_workshop' }
+    $SourceWorld = & $resolver -Target $Target -Loader $Loader -Mods $fieldDayMods `
+        -SourceWorld $SourceWorld -Destination (Join-Path $runRoot 'baseline')
+    if (!$SourceWorld) {
+        throw "No matching Field Day baseline for $Target $Loader. Build one or pass -SourceWorld with a closed save."
+    }
+}
 $world = (Resolve-Path -LiteralPath $SourceWorld).Path
 $level = Join-Path $world 'level.dat'
 if (!(Test-Path -LiteralPath $level -PathType Leaf)) { throw "Missing level.dat in $world" }
-$runId = [guid]::NewGuid().ToString('N')
-$runRoot = Join-Path $checkout ".tmp/world-playtests/$runId"
 if ($runRoot.StartsWith($world + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
     throw 'The test output cannot be inside the source save.'
 }
@@ -75,6 +97,11 @@ try {
             $mod.CopyTo((Join-Path $modDir.FullName $mod.Name)) | Out-Null
             Write-Host "Testing with $($mod.FullName)"
         }
+    }
+
+    if ($PrepareOnly) {
+        (Join-Path $gameDir "saves/playtest")
+        return
     }
 
     $phases = if ($Scenario -in 'hammer', 'progression') { 1, 2 } else { 1 }
