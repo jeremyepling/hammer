@@ -6,7 +6,7 @@ For wheel artwork, run `scripts/test_hammer.ps1 -Scenario radial -Target 26.1.2 
 
 Keep each `WheelIcon` as a 16×16 transparent PNG under `assets/hammer/textures/gui/wheel`. `WheelContent` scales the artwork and labels independently of the shared hit geometry. `WheelIconTest` checks distinct sprites and neutral wedge colors.
 
-Use JDK 25 and the local wrapper. Run `./gradlew :26.1.2-neoforge:test :26.1.2-neoforge:assemble -PskipPlaytestSync` and repeat for Fabric. In the Minecraft workspace use Invoke-MinecraftCheck with Build for Gradle checks, Headless for server tests and ScriptedClient for the in-game fixtures. Use a private game directory and check the input guard.
+Start with 26.3 Fabric on JDK 25. In the Minecraft workspace, run `./Invoke-MinecraftParity.ps1 -Checkout <feature-checkout>` to test, assemble and compile scripted fixtures on every supported version and loader. Use Invoke-MinecraftCheck with Build for Gradle checks, Headless for server tests and ScriptedClient for the in-game fixtures. Use a private game directory and check the input guard.
 
 Check HammerDiagnosticsTest, then the FloraFauna companions fixture on both loaders. For shared controls run `./scripts/test_hammer.ps1 -Scenario shared-wheels -SourceWorld <closed-save> -WorkshopJar <matching-jar>` through the scripted launcher. Verify Hammer selection before switching the same slot to a Mallet.
 

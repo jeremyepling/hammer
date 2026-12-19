@@ -86,7 +86,7 @@ Mining uses a server game-mode mixin for the completed center break. Other abili
 
 ## Build and test
 
-Stonecutter builds eight targets from this checkout, with 26.1.2 NeoForge as the editable default. Gameplay and UI live in `src/main`. Loader entrypoints, event adapters, and loader-specific resources live in `src/fabric` and `src/neoforge`. ModDevGradle builds the NeoForge targets and Loom builds the Fabric targets. Run the Gradle wrapper with Java 25. The 1.21.1 jars run on Java 21 and the 26.x jars run on Java 25. Stonecutter evaluates loader conditions such as `//? if neoforge {` and Minecraft version conditions such as `//? if <26.3 {` before Java compilation. For example, both loaders use the same mining-speed calculation, with a NeoForge break-speed event and a Fabric mixin calling it.
+Stonecutter discovers each target from its `versions/<game>-<loader>/gradle.properties` from this checkout, with 26.1.2 NeoForge as the editable default. Gameplay and UI live in `src/main`. Loader entrypoints, event adapters, and loader-specific resources live in `src/fabric` and `src/neoforge`. ModDevGradle builds the NeoForge targets and Loom builds the Fabric targets. Run the Gradle wrapper with Java 25. The 1.21.1 jars run on Java 21 and the 26.x jars run on Java 25. Stonecutter evaluates loader conditions such as `//? if neoforge {` and Minecraft version conditions such as `//? if <26.3 {` before Java compilation. For example, both loaders use the same mining-speed calculation, with a NeoForge break-speed event and a Fabric mixin calling it.
 
 ```sh
 ./gradlew :1.21.1-fabric:build :1.21.1-fabric:runGameTestServer
@@ -94,16 +94,18 @@ Stonecutter builds eight targets from this checkout, with 26.1.2 NeoForge as the
 ./gradlew :26.1.2-fabric:build :26.1.2-fabric:runGameTestServer
 ./gradlew :26.3-fabric:build :26.3-fabric:runGameTestServer
 ./gradlew :26.4-fabric:build :26.4-fabric:runGameTestServer
+./gradlew :26.4.1-fabric:build :26.4.1-fabric:runGameTestServer
 ./gradlew :26.1.2-neoforge:build :26.1.2-neoforge:runGameTestServer
 ./gradlew :26.3-neoforge:build :26.3-neoforge:runGameTestServer
 ./gradlew :26.4-neoforge:build :26.4-neoforge:runGameTestServer
+./gradlew :26.4.1-neoforge:build :26.4.1-neoforge:runGameTestServer
 ```
 
 Use `gradlew.bat` on Windows. Each target writes `hammer-<minecraft>-<loader>-<mod-version>.jar` to `versions/<minecraft>-<loader>/build/libs/`. Set the Hammer version for all targets with `mod_version` in the root `gradle.properties`. To run a single server test, pass `-PgameTestFilter=hammer:hammer_tunnel_gaps` to the version's GameTest task.
 
 Both loaders write a GameTest XML report to `versions/<target>/run/gameTestServer/gametest.xml`. Each CI target uploads that report, its server log, any crash report, and the JUnit XML available from the run in the `tests-<target>` artifact.
 
-For client checks, run `./scripts/test_hammer.ps1 -Target 26.1.2 -SourceWorld <closed-save-directory>` in PowerShell 7. Add `-Loader fabric` to run against Fabric. Choose a save from the same Minecraft version. All four game versions and both loaders support the quarry and stair-outline scenarios. You can also select `-Scenario powers`, `radial`, `throw-input` or `progression`. Disposable saves, screenshots and logs are under `.tmp/world-playtests/`.
+For client checks, run `./scripts/test_hammer.ps1 -Target 26.3 -SourceWorld <closed-save-directory>` in PowerShell 7. Add `-Loader neoforge` to run against NeoForge. Choose a save from the same Minecraft version. All supported game versions and both loaders support the quarry and stair-outline scenarios. You can also select `-Scenario powers`, `radial`, `throw-input` or `progression`. Disposable saves, screenshots and logs are under `.tmp/world-playtests/`.
 
 ### Player action checks
 

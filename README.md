@@ -4,7 +4,7 @@
 
 One unbreakable multi-tool takes you from your first branch mine to a full underground base. Start with four iron ingots, a diamond and two sticks. Upgrade twice to unlock all **10 mining shapes**, **Seismic Scan** and **Surface Teleport**.
 
-**Minecraft Java Edition** · 1.21.1, 26.1.2, 26.3 and 26.4 · **Fabric & NeoForge**
+**Minecraft Java Edition** · 1.21.1, 26.1.2, 26.3, 26.4 and 26.4.1 · **Fabric & NeoForge**
 
 [Craft your Hammer](#craft-your-hammer) · [Controls](#controls) · [Installation](#installation)
 
@@ -92,7 +92,7 @@ Prefer the keyboard? Use **Tab** to switch wheels, the **arrow keys** to move an
 
 Install the Hammer file matching your Minecraft version and loader on both the client and server. **Fabric** also needs **Fabric API**. **NeoForge** needs no additional mods.
 
-Use Java 21 for Minecraft 1.21.1 and Java 25 for 26.1.2, 26.3 and 26.4. If you're on 26.1 or 26.1.1, update to 26.1.2 first. Back up older worlds before upgrading from a version that predates the `hammer` namespace.
+Use Java 21 for Minecraft 1.21.1 and Java 25 for 26.1.2, 26.3, 26.4 and 26.4.1. If you're on 26.1 or 26.1.1, update to 26.1.2 first. Back up older worlds before upgrading from a version that predates the `hammer` namespace.
 
 [Changelog](CHANGELOG.md) · [Developer guide](DEVELOPMENT.md)
 

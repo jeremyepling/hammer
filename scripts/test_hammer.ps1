@@ -6,8 +6,8 @@ param(
     [ValidateSet('hammer','stair-outline','powers','radial','shared-wheels','progression','throw-input')][string]$Scenario = 'hammer',
     [switch]$Offline,
     [switch]$PrepareOnly,
-    [ValidateSet('1.21.1','26.1.2','26.3','26.4')][string]$Target = '26.1.2',
-    [ValidateSet('neoforge','fabric')][string]$Loader = 'neoforge',
+    [ValidateSet('1.21.1','26.1.2','26.3','26.4','26.4.1')][string]$Target = '26.3',
+    [ValidateSet('neoforge','fabric')][string]$Loader = 'fabric',
     [string]$WorkshopJar,
     [string[]]$ExtraModJar = @()
 )
@@ -85,6 +85,7 @@ try {
             '26.1.2' { 4790 }
             '26.3' { 5023 }
             '26.4' { 5136 }
+            '26.4.1' { 5141 }
         }
         $gameOptions = @("version:$optionsVersion",'pauseOnLostFocus:false','skipMultiplayerWarning:true','onboardAccessibility:false','tutorialStep:none','autoJump:false','renderDistance:4','simulationDistance:5')
         if ($Scenario -eq 'radial') { $gameOptions += 'key_key.hammer.cycle_mining_mode:key.keyboard.v' }
