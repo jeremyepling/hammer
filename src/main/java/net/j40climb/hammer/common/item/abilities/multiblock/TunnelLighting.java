@@ -1,5 +1,6 @@
 package net.j40climb.hammer.common.item.abilities.multiblock;
 
+import com.mojang.logging.LogUtils;
 import net.j40climb.hammer.common.item.abilities.data.ToolConfig;
 import net.j40climb.hammer.setup.HammerRegistry;
 import net.j40climb.hammer.common.item.abilities.HammerAuthorization;
@@ -25,10 +26,27 @@ import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 final class TunnelLighting {
     private static final int DARK_LIGHT_LEVEL = 7;
     private static final WeakHashMap<ServerLevel, Set<BlockPos>> pendingLights = new WeakHashMap<>();
+    private static final WeakHashMap<ServerPlayer, PlacementOrder> placementOrders = new WeakHashMap<>();
+
+    // A completed light update can run inline on the server before an earlier queued
+    // placement. Keep excavation parallel, but commit each player's swings in order.
+    static final class PlacementOrder {
+        private CompletableFuture<Void> previous = CompletableFuture.completedFuture(null);
+
+        void submit(CompletableFuture<?> lighting, Executor server, Runnable place) {
+            previous = CompletableFuture.allOf(previous, lighting)
+                    .thenRunAsync(place, server)
+                    .exceptionally(failure -> {
+                        LogUtils.getLogger().warn("Could not light Hammer tunnel", failure);
+                        return null; // A failed cut must not cancel later swings.
+                    });
+        }
+    }
 
     /** First walkable foot cell and the same axes used to excavate the tunnel. */
     record Passage(BlockPos first, Direction travel, int rise, int halfWidth, int depth) {
@@ -50,11 +68,12 @@ final class TunnelLighting {
         // Newly excavated stone still has its old light value until propagation completes.
         var updates = cells.stream().map(ChunkPos::containing).distinct()
                 .map(chunk -> engine.waitForPendingTasks(chunk.x(), chunk.z())).toArray(CompletableFuture<?>[]::new);
-        CompletableFuture.allOf(updates).thenRunAsync(() -> {
+        var order = placementOrders.computeIfAbsent(player, ignored -> new PlacementOrder());
+        order.submit(CompletableFuture.allOf(updates), level.getServer(), () -> {
             if (!player.isRemoved() && player.level() == level && enabled(player, tool)) {
                 lightPassage(player, cells, passage.travel().getClockWise());
             }
-        }, level.getServer());
+        });
     }
 
     private static boolean enabled(ServerPlayer player, ItemStack tool) {
