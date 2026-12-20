@@ -6,6 +6,7 @@ param(
     [ValidateSet('hammer','stair-outline','powers','radial','shared-wheels','progression','throw-input')][string]$Scenario = 'hammer',
     [switch]$Offline,
     [switch]$PrepareOnly,
+    [ref]$OutputRoot,
     [ValidateSet('1.21.1','26.1.2','26.3','26.4.1')][string]$Target = '26.3',
     [ValidateSet('neoforge','fabric')][string]$Loader = 'fabric',
     [string]$WorkshopJar,
@@ -25,6 +26,7 @@ $mods = foreach ($path in (@($WorkshopJar) + $ExtraModJar)) {
 }
 $runId = [guid]::NewGuid().ToString('N')
 $runRoot = Join-Path $checkout ".tmp/world-playtests/$runId"
+if ($OutputRoot) { $OutputRoot.Value = $runRoot }
 if (!$SourceWorld -or [IO.Path]::GetExtension($SourceWorld) -eq '.zip') {
     if ($ExtraModJar.Count) {
         throw 'Pass a closed save directory with -SourceWorld when using -ExtraModJar.'
@@ -56,7 +58,7 @@ if ((Get-Item -LiteralPath $world).Attributes.HasFlag([IO.FileAttributes]::Repar
         (Get-ChildItem -LiteralPath $world -Recurse -Force -Attributes ReparsePoint | Select-Object -First 1)) {
     throw 'Choose a self-contained save without symbolic links or junctions.'
 }
-$options = @('--console=plain')
+$options = @('--console=plain', '-PskipPlaytestSync')
 if ($Offline) { $options += '--offline' }
 $hash = (Get-FileHash -LiteralPath $level).Hash
 Write-Host "Source save: $world"

@@ -20,6 +20,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+//? if neoforge {
+import net.neoforged.fml.ModList;
+//?} else {
+/*import net.fabricmc.loader.api.FabricLoader;
+*///?}
 
 /** Exercise both installed mods through the same key, without linking against Workshop. */
 final class SharedWheelsPlaytest {
@@ -31,9 +36,27 @@ final class SharedWheelsPlaytest {
     *///?}
 
     static void steps(Playtest t) {
+        t.client("Identify the loaded mods before using either tool", mc -> {
+            //? if neoforge {
+            var mods = ModList.get();
+            for (String id : new String[]{"minecraft", "neoforge", "hammer", "builders_workshop", "florafauna", "frenchies"}) {
+                if (!mods.isLoaded(id) && (id.equals("florafauna") || id.equals("frenchies"))) continue;
+                var version = mods.getModContainerById(id).orElseThrow().getModInfo().getVersion();
+                com.mojang.logging.LogUtils.getLogger().info("PLAYTEST_PROVIDER {} {}", id, version);
+            }
+            //?} else {
+            /*var mods = FabricLoader.getInstance();
+            for (String id : new String[]{"minecraft", "fabricloader", "hammer", "builders_workshop", "florafauna", "frenchies"}) {
+                if (!mods.isModLoaded(id) && (id.equals("florafauna") || id.equals("frenchies"))) continue;
+                var version = mods.getModContainer(id).orElseThrow().getMetadata().getVersion();
+                com.mojang.logging.LogUtils.getLogger().info("PLAYTEST_PROVIDER {} {}", id, version.getFriendlyString());
+            }
+            *///?}
+        });
         t.server("Equip the Tempest Hammer in the test plot", HammerPlaytest::prepare);
         t.client("Select the first hotbar slot", mc -> mc.player.getInventory().setSelectedSlot(0));
-        t.awaitClient("Receive the Hammer", mc -> HammerItem.isHammer(mc.player.getMainHandItem()));
+        t.awaitClient("Receive the Hammer in Single mode", mc -> HammerItem.isHammer(mc.player.getMainHandItem())
+                && mc.player.getMainHandItem().get(HammerRegistry.MULTI_BLOCK_MINING.get()).shape() == MiningShape.SINGLE);
         holdC(t, "Hammer");
         t.awaitClient("Show the Hammer wheels", mc -> Playtest.screen(mc) instanceof HammerMenuScreen);
         t.client("Click Walkable", mc -> HammerRadialPlaytest.select(mc, "shape.walkable_tunnel"));
@@ -49,6 +72,8 @@ final class SharedWheelsPlaytest {
         t.server("Park the Hammer and equip the Workshop Mallet in the same slot", p -> {
             var mallet = BuiltInRegistries.ITEM.getOptional(MALLET)
                     .orElseThrow(() -> new AssertionError("Workshop did not register " + MALLET));
+            Playtest.require(p.getMainHandItem().get(HammerRegistry.MULTI_BLOCK_MINING.get()).shape() == MiningShape.WALKABLE_TUNNEL,
+                    "Hammer lost Walkable mode before swapping tools");
             parked[0] = p.getMainHandItem().copy();
             p.getInventory().setItem(1, p.getMainHandItem());
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(mallet));
