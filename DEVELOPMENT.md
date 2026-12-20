@@ -1,6 +1,6 @@
 # Hammer development
 
-[Player guide](README.md) · [Build and test](#build-and-test) · [Player action checks](#player-action-checks)
+[Player guide](docs/player-guide.md) · [Build and test](#build-and-test) · [Player action checks](#player-action-checks)
 
 ## Commands
 
@@ -135,3 +135,7 @@ Start with the [Hammer agent guide](AGENTS.md) in the active checkout for tool c
 - Use [minecraft-model-iteration](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/skills/minecraft-model-iteration/SKILL.md) for item models and textures and [minecraft-item-custody](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/skills/minecraft-item-custody/SKILL.md) for thrown-Hammer recovery, mining drops, and item components.
 - Use [minecraft-mod-playtest](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/skills/minecraft-mod-playtest/SKILL.md) for mining, controls, and abilities. Use [minecraft-scenario-authoring](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/skills/minecraft-scenario-authoring/SKILL.md) when a regression needs a repeatable player-action check.
 - Use [minecraft-mod-compatibility](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/skills/minecraft-mod-compatibility/SKILL.md) for cross-mod interactions. Use [minecraft-version-parity](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/skills/minecraft-version-parity/SKILL.md) for behavior across Stonecutter targets and loaders.
+
+## Engineering context
+
+[Architecture](ARCHITECTURE.md) · [Integrations](INTEGRATIONS.md) · [Testing](docs/testing.md) · [Ecosystem](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/ARCHITECTURE.md)
