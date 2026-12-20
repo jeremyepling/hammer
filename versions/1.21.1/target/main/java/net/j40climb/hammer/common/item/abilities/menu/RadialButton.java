@@ -1,13 +1,12 @@
 package net.j40climb.hammer.common.item.abilities.menu;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.j40climb.hammer.internal.toolkit.radial.RadialMesh;
 import net.j40climb.hammer.internal.toolkit.radial.RadialWedge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
 /** A focusable widget whose pointer target follows its annular sector. */
@@ -83,24 +82,8 @@ final class RadialButton extends Button {
                                    double start, double end, int face, int rim) {
         var vertices = gui.bufferSource().getBuffer(RenderType.gui());
         var pose = gui.pose().last().pose();
-        int segments = Math.max(2, (int) Math.ceil((end - start) * outer / 5));
-        double x = Math.cos(start), y = Math.sin(start);
-        for (int i = 1; i <= segments; i++) {
-            double angle = start + (end - start) * i / segments;
-            double nx = Math.cos(angle), ny = Math.sin(angle);
-            band(vertices, pose, cx, cy, x, y, nx, ny, inner, outer - 2, face);
-            band(vertices, pose, cx, cy, x, y, nx, ny, outer - 2, outer, rim);
-            x = nx;
-            y = ny;
-        }
+        RadialMesh.solid(cx, cy, inner, outer, start, end, face, rim,
+                (x, y, color) -> vertices.addVertex(pose, x, y, 0).setColor(color));
         gui.flush();
-    }
-
-    private static void band(VertexConsumer out, Matrix4f pose, int cx, int cy, double x, double y,
-                             double nx, double ny, int from, int to, int color) {
-        out.addVertex(pose, (float) (cx + x * from), (float) (cy + y * from), 0).setColor(color);
-        out.addVertex(pose, (float) (cx + nx * from), (float) (cy + ny * from), 0).setColor(color);
-        out.addVertex(pose, (float) (cx + nx * to), (float) (cy + ny * to), 0).setColor(color);
-        out.addVertex(pose, (float) (cx + x * to), (float) (cy + y * to), 0).setColor(color);
     }
 }

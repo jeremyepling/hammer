@@ -7,6 +7,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 *///?}
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.j40climb.hammer.internal.toolkit.radial.RadialMesh;
 import net.j40climb.hammer.internal.toolkit.radial.RadialWedge;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -113,27 +114,8 @@ final class RadialButton extends Button {
 
         @Override
         public void buildVertices(VertexConsumer out) {
-            int segments = Math.max(2, (int)Math.ceil((end - start) * outer / 5));
-            double x = Math.cos(start), y = Math.sin(start);
-            for (int i = 1; i <= segments; i++) {
-                double angle = start + (end - start) * i / segments;
-                double nx = Math.cos(angle), ny = Math.sin(angle);
-                band(out, x, y, nx, ny, inner, outer - 2, face);
-                band(out, x, y, nx, ny, outer - 2, outer, rim);
-                x = nx;
-                y = ny;
-            }
-        }
-
-        private void band(VertexConsumer out, double x, double y, double nx, double ny, int from, int to, int color) {
-            vertex(out, x, y, from, color);
-            vertex(out, nx, ny, from, color);
-            vertex(out, nx, ny, to, color);
-            vertex(out, x, y, to, color);
-        }
-
-        private void vertex(VertexConsumer out, double x, double y, int radius, int color) {
-            out.addVertexWith2DPose(pose, (float)(cx + x * radius), (float)(cy + y * radius)).setColor(color);
+            RadialMesh.solid(cx, cy, inner, outer, start, end, face, rim,
+                    (x, y, color) -> out.addVertexWith2DPose(pose, x, y).setColor(color));
         }
     }
 }
