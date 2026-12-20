@@ -144,6 +144,11 @@ public class KeyInputEvents {
         gesture.reset();
     }
 
+    public static boolean supportsWheel(ItemStack held) {
+        return held.has(HammerRegistry.MULTI_BLOCK_MINING.get()) || held.has(HammerRegistry.HAMMER_ACTION.get())
+                || held.has(HammerRegistry.TOOL_CONFIG.get());
+    }
+
     private static void updateControl(Minecraft mc) {
         var key = HammerKey.CYCLE_MINING_MODE.mapping();
         var player = mc.player;
@@ -162,8 +167,7 @@ public class KeyInputEvents {
         var held = player == null ? ItemStack.EMPTY : player.getMainHandItem();
         boolean changed = held != gestureTool && !HammerItem.matchesIgnoringCharge(gestureTool, held);
         gestureTool = held;
-        boolean usable = held.has(HammerRegistry.MULTI_BLOCK_MINING.get()) || held.has(HammerRegistry.HAMMER_ACTION.get())
-                || held.has(HammerRegistry.TOOL_CONFIG.get());
+        boolean usable = supportsWheel(held);
         //? if <26.3 {
         if (player != gesturePlayer || slot != gestureSlot || changed || mc.screen != null || !usable) {
         //?} else {

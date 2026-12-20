@@ -5,6 +5,7 @@
   "client": [
     "HammerClientMiningMixin",
     "HammerKeyboardMixin",
+    "LegacyControlMixin",
     "HammerMouseMixin"
   ],
   "injectors": {

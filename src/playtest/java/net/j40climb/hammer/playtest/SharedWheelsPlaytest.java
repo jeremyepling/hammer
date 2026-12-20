@@ -5,6 +5,8 @@ import java.util.List;
 import net.j40climb.hammer.common.item.abilities.data.MiningShape;
 import net.j40climb.hammer.common.item.abilities.menu.HammerMenuScreen;
 import net.j40climb.hammer.common.item.hammer.HammerItem;
+import net.j40climb.hammer.setup.ClientSetup;
+import net.j40climb.hammer.setup.HammerKey;
 import net.j40climb.hammer.setup.HammerRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -122,6 +124,20 @@ final class SharedWheelsPlaytest {
             Playtest.require(Playtest.screen(mc) == null, "Unexpected screen before pressing C");
             KeyMapping.set(C, true);
             KeyMapping.click(C);
+            if ("Hammer".equals(tool)) {
+                var mapping = HammerKey.CYCLE_MINING_MODE.mapping();
+                Playtest.require(C.equals(ClientSetup.boundKey(mapping)), "Hammer is not bound to default C");
+                // Opening the wheel clears key state, so inspect dispatch before the next tick.
+                if (!mapping.isDown()) {
+                    String details = "";
+                    //? if <26.1 {
+                    /*details = "; C mappings: " + java.util.Arrays.stream(mc.options.keyMappings)
+                            .filter(key -> C.equals(ClientSetup.boundKey(key)))
+                            .map(key -> key.getName() + "=" + key.isDown()).toList();
+                    *///?}
+                    throw new AssertionError("C press did not reach the held Hammer's mining mode mapping" + details);
+                }
+            }
         });
     }
 
