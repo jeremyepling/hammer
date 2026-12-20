@@ -1,33 +1,53 @@
 # Hammer
 
-**Hammer** adds an unbreakable mining tool that grows with you, from your first branch mine to a lightning-wielding Tempest Hammer. Change how you mine with a click on the tool wheel.
+**Hammer** gives you one unbreakable mining tool that grows with you. Start by cutting a staircase into a mountainside. Upgrade it to scan for buried ore and throw it across a lava lake to bring the diamonds home.
 
-- **Cut ten different shapes.** Dig a walkable tunnel, carve a staircase across a gap, or clear a 7×7 wall.
-- **See trouble before you swing.** Preview every cut and spot the faces touching lava.
-- **Mine across a ravine.** Scan for deposits and throw your Hammer to bring a vein’s worth of drops back to you.
-- **Keep Fortune and Silk Touch on one tool.** Earn both enchantments and switch whenever you like.
+- **Pick the shape of your next swing.** Switch between ten breaking modes, from a single block to a 7×7 wall.
+- **See the cut before you make it.** Preview which blocks will break and watch for orange faces where the cut would touch lava.
+- **Leave a trail of light.** Dig five blocks ahead at a time and let the Hammer place torches as you go.
+- **Follow the vein.** Mine up to 64 connected ore blocks, even around corners.
+- **Keep Fortune and Silk Touch on the same tool.** Once you’ve earned both, switch between them on the wheel.
+- **Bring down the storm.** Call in lightning, scatter a crowd with a ground slam, or teleport to the first safe space overhead.
 
-## Make the shot
+## Eight diamonds and a long way down
 
-There’s a diamond vein halfway up the far wall. Charge a strike with your Resonant Hammer, aim at the exposed ore, and let fly. The Hammer brings the diamonds back. The XP stays on the far wall, in case you still want to build a bridge.
+You spot a glint of blue on the far side of a lava pool. You could build a bridge. Or you could wind up and throw.
 
-## Cut your own way down
+![A charged Hammer aimed at diamond ore across a lava ravine, with amethyst crystals growing on the ledges.](docs/images/diamonds-across-the-ravine.jpg)
 
-Four iron ingots, a diamond, and two sticks get you an unbreakable **Forged Hammer**. Preview a tunnel before you swing. Orange outlines warn you where the cut would touch lava. Carve five steps down at a time, bridging gaps with cobblestone stairs as you go.
+## One wall, six ways to break it
 
-Turn on **Auto torches** and the Hammer lights dark tunnels on your right. When it’s time to head home, keep the torches on your left.
+Aim at the wall, hold **C**, and click a shape on the left wheel. **Walkable** cuts a passage three blocks high and five deep. **Stairs Up** shows where your next five steps will land. And if you’re wondering what’s behind the *whole* wall, try **7×7**.
 
-## Follow the vein around corners
+![The same stone wall previews Single Block, Walkable, Stairs Up, 3×3, 5×5 and 7×7 before the largest cut reveals gold.](docs/media/breaking-modes.gif)
 
-Upgrade to **Resonant** to scan for deposits through solid rock and unlock charged ore strikes. Switch to **Vein** to follow up to 64 connected blocks, even where stone gives way to deepslate. Or open a whole chamber with a 7×7 cut.
+[Watch the six previews in MP4](docs/media/breaking-modes.mp4?raw=true) · [Explore all ten mining shapes](docs/player-guide.md#pick-a-shape-for-the-job)
 
-You can earn **Fortune** and **Silk Touch** on the same Hammer. Switch between them mid-trip to collect extra diamonds from one vein and bring the next one home intact.
+## Take the stairs, follow the torches
 
-## Bring down the storm
+Four iron ingots, a diamond, and two sticks get you a **Forged Hammer**. It can carve a staircase through rock and lay cobblestone steps across gaps. Turn on **Auto torches** and pack a few torches before you head underground. The Hammer puts them on the right wall as you dig. To find your way home, keep them on your left.
 
-The **Tempest Hammer** can call lightning, send hostile mobs flying with a ground slam, and teleport you to the first safe spot overhead. Sometimes that’s daylight. Sometimes it’s a whole new cave.
+| Five steps across the gap · [MP4](docs/media/staircase.mp4?raw=true) | A tunnel that lights up as you dig · [MP4](docs/media/auto-torches.mp4?raw=true) |
+| --- | --- |
+| ![A teal stair preview becomes a cobblestone staircase across a gap in the cave.](docs/media/staircase.gif) | ![A Hammer cuts a wide tunnel in three passes and places torches on the right wall.](docs/media/auto-torches.gif) |
 
-[Craft your Hammer](docs/player-guide.md#craft-your-hammer) · [Explore all ten mining shapes](docs/player-guide.md#pick-a-shape-for-the-job) · [Controls](docs/player-guide.md#controls)
+## About those diamonds
+
+Upgrade to a **Resonant Hammer** and use **Seismic Scan** to spot deposits through solid rock. Once you can see a block of ore, charge a throw and let go. Your Hammer comes back with the drops. The XP stays on the far side, just in case you still want to build that bridge.
+
+| Nine deposits behind the rock · [MP4](docs/media/seismic-scan.mp4?raw=true) | Eight diamonds, one throw · [MP4](docs/media/ore-strike.mp4?raw=true) |
+| --- | --- |
+| ![Violet markers reveal nine hidden ore deposits as the player looks across a deepslate wall.](docs/media/seismic-scan.gif) | ![The Hammer flies across lava, breaks a diamond vein and returns with eight diamonds in the hotbar.](docs/media/ore-strike.gif) |
+
+## When the cave gets crowded
+
+Five husks have you cornered. Jump, trigger **Kinetic Ground Slam** with your **Tempest Hammer**, and make a little room when you land.
+
+![The player lands between five husks and sends them flying in a ring of violet sparks.](docs/media/ground-slam.gif)
+
+[Watch the ground slam in MP4](docs/media/ground-slam.mp4?raw=true) · [Craft your Hammer](docs/player-guide.md#craft-your-hammer) · [Controls](docs/player-guide.md#controls)
+
+*Captured with Hammer 0.0.7 on Minecraft 26.3 Fabric. The clips are edited for timing, with labels added to the breaking mode previews.*
 
 ## Installation
 
