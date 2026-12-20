@@ -1,8 +1,15 @@
 # Hammer
 
-There’s a diamond vein halfway up the ravine. You could build a bridge. **Or you could throw your Hammer.**
+**Hammer** adds an unbreakable mining tool that grows with you, from your first branch mine to a lightning-wielding Tempest Hammer. Change how you mine with a click on the tool wheel.
 
-Charge a strike, aim at the exposed ore, and let fly. The Hammer mines the connected vein and brings the drops back to you. The XP stays on the far wall, in case you still want to build that bridge.
+- **Cut ten different shapes.** Dig a walkable tunnel, carve a staircase across a gap, or clear a 7×7 wall.
+- **See trouble before you swing.** Preview every cut and spot the faces touching lava.
+- **Mine across a ravine.** Scan for deposits and throw your Hammer to bring a vein’s worth of drops back to you.
+- **Keep Fortune and Silk Touch on one tool.** Earn both enchantments and switch whenever you like.
+
+## Make the shot
+
+There’s a diamond vein halfway up the far wall. Charge a strike with your Resonant Hammer, aim at the exposed ore, and let fly. The Hammer brings the diamonds back. The XP stays on the far wall, in case you still want to build a bridge.
 
 ## Cut your own way down
 
