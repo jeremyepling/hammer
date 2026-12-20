@@ -10,7 +10,7 @@ Start with 26.3 Fabric on JDK 25. In the Minecraft workspace, run `./Invoke-Mine
 
 Check HammerDiagnosticsTest, then the FloraFauna companions fixture on both loaders. For shared controls run `./scripts/test_hammer.ps1 -Scenario shared-wheels -SourceWorld <closed-save> -WorkshopJar <matching-jar>` through the scripted launcher. Verify Hammer selection before switching the same slot to a Mallet.
 
-For [all four mods in Workbench](https://github.com/jeremyepling/florafauna/blob/main/docs/testing.md#all-four-mods-in-workbench), run FloraFauna's `scripts/test_integrations.ps1` with all four checkout paths. It already holds the required locks. The `shared-wheels` case checks that replacing the Hammer closes its wheel, the old hold leaves the Mallet in Wall mode and a fresh press and click select Roof. The server also checks the parked Hammer and its charge.
+For [all four mods in Workbench](https://github.com/jeremyepling/florafauna/blob/main/docs/testing.md#all-four-mods-in-workbench), run FloraFauna's `scripts/test_integrations.ps1` with all four checkout paths. It already holds the required locks. The `shared-wheels` case checks that replacing the Hammer closes its wheel, the old hold leaves the Mallet in Outline mode and a fresh press and click select Roof. The server also checks the parked Hammer and its charge.
 
 [Integration contracts](../INTEGRATIONS.md) · [Workspace verification](https://github.com/jeremyepling/minecraft-workspace/blob/main/workspace/docs/testing.md)
 

@@ -29,6 +29,8 @@ import net.neoforged.fml.ModList;
 /** Exercise both installed mods through the same key, without linking against Workshop. */
 final class SharedWheelsPlaytest {
     private static final Identifier MALLET = Identifier.fromNamespaceAndPath("builders_workshop", "mallet");
+    private static final String OUTLINE = "line"; // Workshop's server ID for a fresh Mallet's Outline mode.
+    private static final String ROOF_CONFIRMATION = "mallet · roof";
     //? if <26.3 {
     private static final InputConstants.Key C = InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_C);
     //?} else {
@@ -78,12 +80,12 @@ final class SharedWheelsPlaytest {
             p.getInventory().setItem(1, p.getMainHandItem());
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(mallet));
             p.inventoryMenu.broadcastChanges();
-            checkTools(p, parked[0], "wall");
+            checkTools(p, parked[0], OUTLINE);
         });
         t.awaitClient("Receive the Mallet", mc ->
                 MALLET.equals(BuiltInRegistries.ITEM.getKey(mc.player.getMainHandItem().getItem())));
         HammerRadialPlaytest.releaseCanceledHold(t, C);
-        t.server("The old Hammer hold must leave the Mallet in Wall mode", p -> checkTools(p, parked[0], "wall"));
+        t.server("The old Hammer hold must leave the Mallet in Outline mode", p -> checkTools(p, parked[0], OUTLINE));
         t.client("No Roof confirmation before fresh input", mc ->
                 Playtest.require(!roofConfirmed(mc), "Roof was selected by the previous gesture"));
         holdC(t, "Mallet");
@@ -91,7 +93,7 @@ final class SharedWheelsPlaytest {
                 && Playtest.screen(mc).getTitle().equals(mc.player.getMainHandItem().getHoverName()));
         t.client("Click Roof", mc -> HammerPlaytest.click(mc,
                 HammerPlaytest.button(mc, Component.translatable("wheel.builders_workshop.roof"))));
-        t.awaitClient("Receive the server's Roof mode confirmation", SharedWheelsPlaytest::roofConfirmed);
+        t.awaitClient("See the server's Roof confirmation only in the action bar", SharedWheelsPlaytest::roofConfirmed);
         t.screenshot("shared-wheels-mallet");
         releaseC(t, "Mallet");
         t.server("Only the fresh Mallet gesture selected Roof", p -> checkTools(p, parked[0], "roof"));
@@ -142,13 +144,20 @@ final class SharedWheelsPlaytest {
             var field = ChatComponent.class.getDeclaredField("allMessages");
             field.setAccessible(true);
             //? if <26.3 {
-            var chat = mc.gui.getChat();
+            var hud = mc.gui;
             //?} else {
-            /*var chat = mc.gui.hud.getChat();
+            /*var hud = mc.gui.hud;
             *///?}
             @SuppressWarnings("unchecked")
-            var messages = (List<GuiMessage>) field.get(chat);
-            return messages.stream().anyMatch(message -> message.content().getString().equals("mallet · roof"));
+            var messages = (List<GuiMessage>) field.get(hud.getChat());
+            Playtest.require(messages.stream().noneMatch(message -> ROOF_CONFIRMATION.equals(message.content().getString())),
+                    "Workshop sent the Roof confirmation to chat");
+            var text = hud.getClass().getDeclaredField("overlayMessageString");
+            var time = hud.getClass().getDeclaredField("overlayMessageTime");
+            text.setAccessible(true);
+            time.setAccessible(true);
+            var message = (Component) text.get(hud);
+            return message != null && time.getInt(hud) > 0 && ROOF_CONFIRMATION.equals(message.getString());
         } catch (ReflectiveOperationException e) {
             throw new AssertionError("Could not inspect Workshop's mode confirmation", e);
         }
