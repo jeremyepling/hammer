@@ -93,11 +93,9 @@ Stonecutter discovers each target from its `versions/<game>-<loader>/gradle.prop
 ./gradlew :1.21.1-neoforge:build :1.21.1-neoforge:runGameTestServer
 ./gradlew :26.1.2-fabric:build :26.1.2-fabric:runGameTestServer
 ./gradlew :26.3-fabric:build :26.3-fabric:runGameTestServer
-./gradlew :26.4-fabric:build :26.4-fabric:runGameTestServer
 ./gradlew :26.4.1-fabric:build :26.4.1-fabric:runGameTestServer
 ./gradlew :26.1.2-neoforge:build :26.1.2-neoforge:runGameTestServer
 ./gradlew :26.3-neoforge:build :26.3-neoforge:runGameTestServer
-./gradlew :26.4-neoforge:build :26.4-neoforge:runGameTestServer
 ./gradlew :26.4.1-neoforge:build :26.4.1-neoforge:runGameTestServer
 ```
 

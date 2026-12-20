@@ -84,4 +84,4 @@ Prefer the keyboard? Use **Tab** to switch wheels, the **arrow keys** to move an
 
 Install the Hammer file matching your Minecraft version and loader on both the client and server. **Fabric** also needs **Fabric API**. **NeoForge** needs no additional mods.
 
-Use Java 21 for Minecraft 1.21.1 and Java 25 for 26.1.2, 26.3, 26.4 and 26.4.1. If you're on 26.1 or 26.1.1, update to 26.1.2 first. Back up older worlds before upgrading from a version that predates the `hammer` namespace.
+Use Java 21 for Minecraft 1.21.1 and Java 25 for 26.1.2, 26.3, 26.4.1. If you're on 26.1 or 26.1.1, update to 26.1.2 first. Back up older worlds before upgrading from a version that predates the `hammer` namespace.
