@@ -8,6 +8,6 @@ HammerRegistry registers item components. HammerStage describes progression from
 
 ## World and item ownership
 
-Mining and right-click actions use the world’s tool rules. Preserve drops, enchantments and permission checks. ThrownItemRecovery is the recovery boundary for a thrown stack. Track the original components and count across throw, pickup and recovery. Never turn a mining action into a Workshop material exchange.
+Mining and right-click actions use the world’s tool rules. Preserve drops, enchantments and permission checks. ThrownItemRecovery is the recovery boundary for a thrown stack. Track the original components and count across throw, pickup and recovery. Never turn a mining action into a Block & Brush material exchange.
 
 The diagnostic callback reads the current stack on the client. It may append display lines but cannot change tool state or unlock abilities. Keep platform registration separate from the formatter and test the locked and unlocked cases.

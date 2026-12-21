@@ -28,10 +28,10 @@ import net.neoforged.fml.ModList;
 /*import net.fabricmc.loader.api.FabricLoader;
 *///?}
 
-/** Exercise both installed mods through the same key, without linking against Workshop. */
+/** Exercise both installed mods through the same key, without linking against Block & Brush. */
 final class SharedWheelsPlaytest {
-    private static final Identifier MALLET = Identifier.fromNamespaceAndPath("builders_workshop", "mallet");
-    private static final String OUTLINE = "line"; // Workshop's server ID for a fresh Mallet's Outline mode.
+    private static final Identifier MALLET = Identifier.fromNamespaceAndPath("block_and_brush", "mallet");
+    private static final String OUTLINE = "line"; // Block & Brush's server ID for a fresh Mallet's Outline mode.
     private static final String ROOF_CONFIRMATION = "mallet · roof";
     //? if <26.3 {
     private static final InputConstants.Key C = InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_C);
@@ -43,14 +43,14 @@ final class SharedWheelsPlaytest {
         t.client("Identify the loaded mods before using either tool", mc -> {
             //? if neoforge {
             var mods = ModList.get();
-            for (String id : new String[]{"minecraft", "neoforge", "hammer", "builders_workshop", "florafauna", "frenchies"}) {
+            for (String id : new String[]{"minecraft", "neoforge", "hammer", "block_and_brush", "florafauna", "frenchies"}) {
                 if (!mods.isLoaded(id) && (id.equals("florafauna") || id.equals("frenchies"))) continue;
                 var version = mods.getModContainerById(id).orElseThrow().getModInfo().getVersion();
                 com.mojang.logging.LogUtils.getLogger().info("PLAYTEST_PROVIDER {} {}", id, version);
             }
             //?} else {
             /*var mods = FabricLoader.getInstance();
-            for (String id : new String[]{"minecraft", "fabricloader", "hammer", "builders_workshop", "florafauna", "frenchies"}) {
+            for (String id : new String[]{"minecraft", "fabricloader", "hammer", "block_and_brush", "florafauna", "frenchies"}) {
                 if (!mods.isModLoaded(id) && (id.equals("florafauna") || id.equals("frenchies"))) continue;
                 var version = mods.getModContainer(id).orElseThrow().getMetadata().getVersion();
                 com.mojang.logging.LogUtils.getLogger().info("PLAYTEST_PROVIDER {} {}", id, version.getFriendlyString());
@@ -73,9 +73,9 @@ final class SharedWheelsPlaytest {
         t.awaitClient("Reopen the Hammer wheels before swapping tools", mc -> Playtest.screen(mc) instanceof HammerMenuScreen);
         t.client("Keep C down across the swap without a new press", mc -> KeyMapping.set(C, true));
         ItemStack[] parked = {ItemStack.EMPTY};
-        t.server("Park the Hammer and equip the Workshop Mallet in the same slot", p -> {
+        t.server("Park the Hammer and equip the Block & Brush Mallet in the same slot", p -> {
             var mallet = BuiltInRegistries.ITEM.getOptional(MALLET)
-                    .orElseThrow(() -> new AssertionError("Workshop did not register " + MALLET));
+                    .orElseThrow(() -> new AssertionError("Block & Brush did not register " + MALLET));
             Playtest.require(p.getMainHandItem().get(HammerRegistry.MULTI_BLOCK_MINING.get()).shape() == MiningShape.WALKABLE_TUNNEL,
                     "Hammer lost Walkable mode before swapping tools");
             parked[0] = p.getMainHandItem().copy();
@@ -94,7 +94,7 @@ final class SharedWheelsPlaytest {
         t.awaitClient("Show the Mallet wheel", mc -> Playtest.screen(mc) != null
                 && Playtest.screen(mc).getTitle().equals(mc.player.getMainHandItem().getHoverName()));
         t.client("Click Roof", mc -> HammerPlaytest.click(mc,
-                HammerPlaytest.button(mc, Component.translatable("wheel.builders_workshop.roof"))));
+                HammerPlaytest.button(mc, Component.translatable("wheel.block_and_brush.roof"))));
         t.awaitClient("See the server's Roof confirmation only in the action bar", SharedWheelsPlaytest::roofConfirmed);
         t.screenshot("shared-wheels-mallet");
         releaseC(t, "Mallet");
@@ -109,13 +109,13 @@ final class SharedWheelsPlaytest {
                 && inventory.countItem(hammer.getItem()) == 1 && ItemStack.matches(hammer, inventory.getItem(1)),
                 "Changed hotbar slot, Mallet, parked Hammer or charge");
         try {
-            // Workshop keeps this choice per player, outside the Mallet stack.
+            // Block & Brush keeps this choice per player, outside the Mallet stack.
             var mode = held.getItem().getClass().getDeclaredMethod("mode", ServerPlayer.class);
             mode.setAccessible(true);
             var actual = mode.invoke(held.getItem(), player);
             Playtest.require(expectedMode.equals(actual), "Expected Mallet " + expectedMode + ", got " + actual);
         } catch (ReflectiveOperationException e) {
-            throw new AssertionError("Could not inspect Workshop's server mode", e);
+            throw new AssertionError("Could not inspect Block & Brush's server mode", e);
         }
     }
 
@@ -167,7 +167,7 @@ final class SharedWheelsPlaytest {
             @SuppressWarnings("unchecked")
             var messages = (List<GuiMessage>) field.get(hud.getChat());
             Playtest.require(messages.stream().noneMatch(message -> ROOF_CONFIRMATION.equals(message.content().getString())),
-                    "Workshop sent the Roof confirmation to chat");
+                    "Block & Brush sent the Roof confirmation to chat");
             var text = hud.getClass().getDeclaredField("overlayMessageString");
             var time = hud.getClass().getDeclaredField("overlayMessageTime");
             text.setAccessible(true);
@@ -175,7 +175,7 @@ final class SharedWheelsPlaytest {
             var message = (Component) text.get(hud);
             return message != null && time.getInt(hud) > 0 && ROOF_CONFIRMATION.equals(message.getString());
         } catch (ReflectiveOperationException e) {
-            throw new AssertionError("Could not inspect Workshop's mode confirmation", e);
+            throw new AssertionError("Could not inspect Block & Brush's mode confirmation", e);
         }
     }
 }

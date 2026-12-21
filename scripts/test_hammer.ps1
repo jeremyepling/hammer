@@ -41,7 +41,7 @@ if (!$SourceWorld -or [IO.Path]::GetExtension($SourceWorld) -eq '.zip') {
     }
     if (!$resolver) { throw 'Install minecraft-workspace or pass -SourceWorld with a closed save.' }
     $fieldDayMods = @('hammer')
-    if ($WorkshopJar) { $fieldDayMods += 'builders_workshop' }
+    if ($WorkshopJar) { $fieldDayMods += 'block_and_brush' }
     $SourceWorld = & $resolver -Target $Target -Loader $Loader -Mods $fieldDayMods `
         -SourceWorld $SourceWorld -Destination (Join-Path $runRoot 'baseline')
     if (!$SourceWorld) {
