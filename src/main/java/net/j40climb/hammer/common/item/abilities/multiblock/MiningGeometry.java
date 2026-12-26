@@ -25,17 +25,8 @@ final class MiningGeometry {
             case SINGLE -> new Plan(List.of(center), List.of(), face);
             case FLAT_3X3, FLAT_5X5, FLAT_7X7 -> {
                 List<BlockPos> blocks = new ArrayList<>();
-                int radius = mode.radius();
-                for (int a = -radius; a <= radius; a++) {
-                    for (int b = -radius; b <= radius; b++) {
-                        BlockPos pos = switch (face.getAxis()) {
-                            case X -> center.offset(0, b, a);
-                            case Y -> center.offset(a, 0, b);
-                            case Z -> center.offset(a, b, 0);
-                        };
-                        blocks.add(pos);
-                    }
-                }
+                FlatMining.forEach(mode.radius(), face.getStepX(), face.getStepY(),
+                        (x, y, z) -> blocks.add(center.offset(x, y, z)));
                 yield new Plan(List.copyOf(blocks), List.of(), face);
             }
             case SHAPELESS -> throw new IllegalArgumentException("A vein requires a matching predicate");

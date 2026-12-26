@@ -1,0 +1,45 @@
+plugins { id 'java' }
+repositories { mavenCentral() }
+configurations { teaVM }
+dependencies {
+    implementation 'org.teavm:teavm-jso:0.14.1'
+    teaVM 'org.teavm:teavm-cli:0.14.1'
+    teaVM 'org.teavm:teavm-classlib:0.14.1'
+}
+sourceSets.main.java {
+    srcDirs 'src', '../src/main/java'
+    include 'HammerBridge.java', 'net/j40climb/hammer/common/item/abilities/multiblock/FlatMining.java'
+}
+compileJava.options.release = 17
+
+tasks.register('geometry', JavaExec) {
+    dependsOn classes
+    classpath = configurations.teaVM + sourceSets.main.runtimeClasspath
+    mainClass = 'org.teavm.cli.TeaVMRunner'
+    args '-d', 'build/scripts', '-f', 'geometry.js', '--js-module-type', 'es2015', 'HammerBridge'
+}
+
+def icon = '../src/main/resources/assets/hammer/textures/gui/wheel/forged.png'
+tasks.register('behavior', Zip) {
+    dependsOn geometry
+    archiveFileName = 'Hammer_BP.mcpack'
+    destinationDirectory = layout.buildDirectory
+    from 'BP'
+    from('build/scripts/geometry.js') { into 'scripts' }
+    from(icon) { rename { 'pack_icon.png' } }
+}
+tasks.register('resourcesPack', Zip) {
+    archiveFileName = 'Hammer_RP.mcpack'
+    destinationDirectory = layout.buildDirectory
+    from 'RP'
+    from(icon) { rename { 'pack_icon.png' } }
+    from(icon) {
+        into 'textures/items'
+        rename { 'hammer_forged.png' }
+    }
+}
+tasks.register('addon', Zip) {
+    archiveFileName = 'Hammer.mcaddon'
+    destinationDirectory = layout.buildDirectory
+    from behavior, resourcesPack
+}

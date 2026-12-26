@@ -1,0 +1,54 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Hammer 3x3 Prototype",
+    "description": "Creative mode • Break stone with the Hammer to mine a 3x3 square. Sneak for one block.",
+    "uuid": "84886c40-70f3-48bf-8be4-d53f37f56a65",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "440147b4-4285-4740-88e5-97d5db93dce4",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "9942e15e-064a-4e81-9907-5c1ec978eef3",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "59b52620-67e6-4c18-9930-d53e477718d0",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    }
+  ]
+}

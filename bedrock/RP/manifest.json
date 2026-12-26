@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Hammer 3x3 Resources",
+    "description": "Creative mode • Break stone with the Hammer to mine a 3x3 square. Sneak for one block.",
+    "uuid": "59b52620-67e6-4c18-9930-d53e477718d0",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "b7bc8733-7dd1-4a24-8262-543a50b49022",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
