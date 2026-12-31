@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import net.j40climb.hammer.HammerMod;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
@@ -160,6 +161,25 @@ public final class Playtest {
         //?} else {
         return mc.screen;
         //?}
+    }
+
+    /** Deliver a client-local mouse event. Screen rendering reads MouseHandler coordinates each frame. */
+    static void pointAt(Minecraft mc, double guiX, double guiY) {
+        var window = mc.getWindow();
+        double x = guiX * window.getScreenWidth() / window.getGuiScaledWidth();
+        double y = guiY * window.getScreenHeight() / window.getGuiScaledHeight();
+        //? if >=26.3 {
+        /*mc.mouseHandler.onMove(window.handle(), x, y, 0, 0);*/
+        //?} else {
+        try {
+            var move = MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
+            move.setAccessible(true);
+            move.invoke(mc.mouseHandler, window.handle(), x, y);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("Cannot dispatch the playtest mouse movement", e);
+        }
+        //?}
+        Playtest.screen(mc).mouseMoved(guiX, guiY);
     }
 
     static void showHud(Minecraft mc) {

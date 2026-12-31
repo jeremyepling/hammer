@@ -109,6 +109,7 @@ public final class HammerPlaytest {
         openSettings(t);
         t.client("Verify the persisted speed label and release the menu key", mc -> {
             configButton(mc, "speed.instabreak");
+            Playtest.pointAt(mc, Playtest.screen(mc).width / 2.0, Playtest.screen(mc).height / 2.0);
             releaseWheel(mc);
         });
         t.client("Tap the mapped mining key", mc -> KeyMapping.click(ClientSetup.boundKey(HammerKey.CYCLE_MINING_MODE.mapping())));

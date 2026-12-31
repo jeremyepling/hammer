@@ -20,6 +20,7 @@ import net.j40climb.hammer.common.item.hammer.HammerEnchantments;
 import net.j40climb.hammer.common.item.abilities.networking.SelectHammerActionPayload;
 import net.j40climb.hammer.common.item.abilities.networking.SelectMiningModePayload;
 import net.j40climb.hammer.common.item.abilities.networking.UpdateToolConfigPayload;
+import net.j40climb.hammer.internal.toolkit.radial.RadialSelection;
 import net.j40climb.hammer.internal.toolkit.radial.RadialWheel;
 import net.j40climb.hammer.setup.HammerRegistry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -65,6 +66,7 @@ public final class HammerMenuScreen extends Screen {
     private MiningModeData mining;
     private HammerAction action;
     private ToolConfig config;
+    private final RadialSelection selection = new RadialSelection();
     private boolean settingsOpen;
     private RadialWheel leftRing, rightRing;
     private Button rightHub;
@@ -160,7 +162,13 @@ public final class HammerMenuScreen extends Screen {
                                Button.OnPress select, Runnable alternate) {
         var ring = wheel == leftWheel ? leftRing : rightRing;
         var slice = new RadialButton(ring.wedge(wheel.size(), count), count,
-                label, caption, icon, select, alternate);
+                label, caption, icon, button -> {
+                    selection.choseExplicitly();
+                    select.onPress(button);
+                }, alternate == null ? null : () -> {
+                    selection.choseExplicitly();
+                    alternate.run();
+                });
         wheel.add(addRenderableWidget(slice));
         return slice;
     }
@@ -282,7 +290,8 @@ public final class HammerMenuScreen extends Screen {
         }
         if (!settingsOpen && action != null) g.centeredText(font, action.label(), rightX, headingY + 11, 0xffffd17e);
         var pointed = pointedWedge(rightWheel, mouseX, mouseY);
-        var release = Component.translatable(MENU + "release_hint", HammerKey.CYCLE_MINING_MODE.mapping().getTranslatedKeyMessage());
+        var release = Component.translatable(MENU + (selection.consumed() ? "close_hint" : "release_hint"),
+                HammerKey.CYCLE_MINING_MODE.mapping().getTranslatedKeyMessage());
         g.centeredText(font, hints.getOrDefault(pointed, release), rightX, detailY + 12, 0xffdedede);
         Component detail = details.get(pointed);
         if (detail == null && !settingsOpen && isHammer(tool)) {
@@ -349,6 +358,11 @@ public final class HammerMenuScreen extends Screen {
         }
     }
 
+    public void releaseAt(double x, double y) {
+        if (stillHoldingTool()) selection.release(children(), x, y);
+        onClose();
+    }
+
     @Override
     public void mouseMoved(double x, double y) {
         keyboardNavigation = false;
@@ -378,11 +392,12 @@ public final class HammerMenuScreen extends Screen {
     //? if >=26.1 {
     public boolean mouseReleased(MouseButtonEvent event) {
         if (HammerKey.CYCLE_MINING_MODE.mapping().matchesMouse(event)) {
+            KeyInputEvents.releaseMenuHold(minecraft, event.x(), event.y());
     //?} else {
     /*public boolean mouseReleased(double x, double y, int button) {
         if (HammerKey.CYCLE_MINING_MODE.mapping().matchesMouse(button)) {
+            KeyInputEvents.releaseMenuHold(minecraft, x, y);
     *///?}
-            KeyInputEvents.releaseMenuHold(minecraft);
             return true;
         }
         //? if >=26.1 {

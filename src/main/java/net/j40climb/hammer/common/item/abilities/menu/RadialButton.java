@@ -8,6 +8,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.j40climb.hammer.internal.toolkit.radial.RadialMesh;
+import net.j40climb.hammer.internal.toolkit.radial.RadialSelection;
 import net.j40climb.hammer.internal.toolkit.radial.RadialWedge;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -28,7 +29,8 @@ import org.joml.Matrix3x2fc;
 import org.jspecify.annotations.Nullable;
 
 /** A focusable widget whose pointer target follows its annular sector. */
-final class RadialButton extends Button {
+final class RadialButton extends Button implements RadialSelection.Target {
+    private final OnPress select;
     private final RadialWedge wedge;
     private final WheelIcon icon;
     private final boolean compact;
@@ -39,6 +41,7 @@ final class RadialButton extends Button {
     RadialButton(RadialWedge wedge, int count, Component label,
                  @Nullable Component caption, WheelIcon icon, OnPress press, @Nullable Runnable alternate) {
         super(wedge.labelX() - 8, wedge.labelY() - 8, 16, 16, label, press, DEFAULT_NARRATION);
+        this.select = press;
         this.wedge = wedge;
         this.caption = caption;
         this.icon = icon;
@@ -58,6 +61,11 @@ final class RadialButton extends Button {
 
     boolean contains(double x, double y) {
         return wedge.contains(x, y);
+    }
+
+    @Override
+    public void selectOnRelease() {
+        select.onPress(this);
     }
 
     @Override

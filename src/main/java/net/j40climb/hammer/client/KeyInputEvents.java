@@ -127,11 +127,25 @@ public class KeyInputEvents {
 
     /** Opening a Screen clears KeyMapping.isDown. Its keyboard/mouse release is the authoritative edge. */
     public static void releaseMenuHold(Minecraft mc) {
-        //? if <26.3 {
-        if (mc.screen instanceof HammerMenuScreen screen) screen.onClose();
+        var window = mc.getWindow();
+        var mouse = mc.mouseHandler;
+        //? if >=26.1 {
+        releaseMenuHold(mc, mouse.getScaledXPos(window), mouse.getScaledYPos(window));
         //?} else {
-        /*if (mc.gui.screen() instanceof HammerMenuScreen screen) screen.onClose();
+        /*releaseMenuHold(mc, mouse.xpos() * window.getGuiScaledWidth() / window.getScreenWidth(),
+                mouse.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
         *///?}
+    }
+
+    public static void releaseMenuHold(Minecraft mc, double x, double y) {
+        //? if <26.3 {
+        if (mc.screen instanceof HammerMenuScreen screen) {
+        //?} else {
+        /*if (mc.gui.screen() instanceof HammerMenuScreen screen) {
+        *///?}
+            if (menuHold && mc.player == gesturePlayer) screen.releaseAt(x, y);
+            else screen.onClose();
+        }
         resetMenuHold();
         var key = HammerKey.CYCLE_MINING_MODE.mapping();
         key.setDown(false);

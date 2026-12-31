@@ -15,7 +15,6 @@ import net.j40climb.hammer.test.HammerSurvivalFixture;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -147,7 +146,7 @@ final class HammerProgressionPlaytest {
             var lightning = HammerPlaytest.button(mc, HammerRadialPlaytest.actionLabel(HammerAction.LIGHTNING));
             Playtest.require(five.active == advanced && scan.active == advanced && lightning.active == late, "Incorrect " + stage + " wheel locks");
             var hovered = advanced ? lightning : five;
-            pointAt(mc, hovered.getX() + hovered.getWidth() / 2.0, hovered.getY() + hovered.getHeight() / 2.0);
+            Playtest.pointAt(mc, hovered.getX() + hovered.getWidth() / 2.0, hovered.getY() + hovered.getHeight() / 2.0);
             //? if >=26.3 {
             /*mc.gui.toastManager().clear();*/
             //?} else {
@@ -155,7 +154,10 @@ final class HammerProgressionPlaytest {
             //?}
         });
         t.screenshot(stem + "-wheels");
-        t.client("Release the wheel", HammerPlaytest::releaseWheel);
+        t.client("Release over empty space after inspecting the wheel", mc -> {
+            Playtest.pointAt(mc, Playtest.screen(mc).width / 2.0, Playtest.screen(mc).height / 2.0);
+            HammerPlaytest.releaseWheel(mc);
+        });
         if (stage == HammerStage.FORGED) verifyLockedPackets(t);
 
         t.awaitClient("Aim at the mining test surface", mc -> mc.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(TARGET));
@@ -202,25 +204,6 @@ final class HammerProgressionPlaytest {
             t.client("Use minimal particles", mc -> mc.options.particles().set(ParticleStatus.MINIMAL));
             t.screenshot("tempest-first-minimal-particles");
         }
-    }
-
-    /** Deliver a client-local mouse event. Screen rendering reads MouseHandler coordinates each frame. */
-    private static void pointAt(Minecraft mc, double guiX, double guiY) {
-        var window = mc.getWindow();
-        double x = guiX * window.getScreenWidth() / window.getGuiScaledWidth();
-        double y = guiY * window.getScreenHeight() / window.getGuiScaledHeight();
-        //? if >=26.3 {
-        /*mc.mouseHandler.onMove(window.handle(), x, y, 0, 0);*/
-        //?} else {
-        try {
-            var move = MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
-            move.setAccessible(true);
-            move.invoke(mc.mouseHandler, window.handle(), x, y);
-        } catch (ReflectiveOperationException e) {
-            throw new AssertionError("Cannot dispatch the playtest mouse movement", e);
-        }
-        //?}
-        Playtest.screen(mc).mouseMoved(guiX, guiY);
     }
 
     private static void waitTicks(Playtest t, int ticks) {

@@ -36,6 +36,8 @@ final class HammerRadialPlaytest {
         HammerPlaytest.openMenu(t);
         t.client("Verify ten mining choices on the left and eight abilities on the right", HammerRadialPlaytest::checkBothWheels);
         t.client("Releasing the default C key leaves the remapped V hold active", mc -> {
+            var mapped = ClientSetup.boundKey(HammerKey.CYCLE_MINING_MODE.mapping());
+            Playtest.require(mapped.equals(InputConstants.getKey("key.keyboard.v")), "Test wheel is not remapped to V");
             //? if >=26.1 {
             Playtest.screen(mc).keyReleased(Playtest.keyEvent(InputConstants.KEY_C));
             //?} else {
@@ -67,11 +69,18 @@ final class HammerRadialPlaytest {
         releaseOver(t, "ability then mining", shapeLabel(MiningShape.SINGLE), MiningShape.LARGE_TUNNEL, HammerAction.THROW);
 
         HammerPlaytest.openMenu(t);
-        releaseOver(t, "hover only", shapeLabel(MiningShape.BORE), MiningShape.LARGE_TUNNEL, HammerAction.THROW);
+        releaseOver(t, "V release over Bore", shapeLabel(MiningShape.BORE), MiningShape.BORE, HammerAction.THROW);
+
+        HammerPlaytest.openMenu(t);
+        t.client("Hover Single before moving out of the wheel", mc -> pointAt(mc, shapeLabel(MiningShape.SINGLE)));
+        releaseOver(t, "release in the space between wheels", null, MiningShape.BORE, HammerAction.THROW);
 
         HammerPlaytest.openMenu(t);
         t.client("Choose only Walkable", mc -> select(mc, "shape.walkable_tunnel"));
         releaseOver(t, "mining only", actionLabel(HammerAction.STRIP), MiningShape.WALKABLE_TUNNEL, HammerAction.THROW);
+
+        HammerPlaytest.openMenu(t);
+        releaseOver(t, "V release over Strip", actionLabel(HammerAction.STRIP), MiningShape.WALKABLE_TUNNEL, HammerAction.STRIP);
 
         HammerPlaytest.openMenu(t);
         t.client("Choose only Scan", mc -> HammerPlaytest.click(mc, HammerPlaytest.button(mc, actionLabel(HammerAction.SCAN))));
@@ -82,21 +91,31 @@ final class HammerRadialPlaytest {
             var mode = p.getMainHandItem().get(HammerRegistry.MULTI_BLOCK_MINING.get());
             return mode.shape() == MiningShape.WALKABLE_TUNNEL && mode.isFavorite(MiningShape.WALKABLE_TUNNEL);
         });
-        t.client("Left-click Walkable", mc -> select(mc, "shape.walkable_tunnel"));
-        t.awaitServer("Persist Walkable as the mining shape", p ->
-                p.getMainHandItem().get(HammerRegistry.MULTI_BLOCK_MINING.get()).shape() == MiningShape.WALKABLE_TUNNEL);
-        t.client("Move keyboard focus clockwise and favorite the focused Large wedge", mc -> {
-            key(mc, InputConstants.KEY_RIGHT);
+        releaseOver(t, "right-click favorite", shapeLabel(MiningShape.SINGLE), MiningShape.WALKABLE_TUNNEL, HammerAction.SCAN);
+
+        HammerPlaytest.openMenu(t);
+        t.client("Use F to favorite the hovered Large wedge", mc -> {
+            pointAt(mc, shapeLabel(MiningShape.LARGE_TUNNEL));
             key(mc, InputConstants.KEY_F);
         });
         t.awaitServer("F favorites Large without switching the selected shape", p -> {
             var mode = p.getMainHandItem().get(HammerRegistry.MULTI_BLOCK_MINING.get());
             return mode.shape() == MiningShape.WALKABLE_TUNNEL && mode.isFavorite(MiningShape.LARGE_TUNNEL);
         });
-        t.client("Apply the focused Large wedge with Enter", mc -> key(mc, InputConstants.KEY_RETURN));
+        releaseOver(t, "F favorite", actionLabel(HammerAction.THROW), MiningShape.WALKABLE_TUNNEL, HammerAction.SCAN);
+
+        HammerPlaytest.openMenu(t);
+        t.client("Move keyboard focus to Large and select it with Enter", mc -> {
+            Playtest.screen(mc).clearFocus();
+            for (int step = 0; step < 5; step++) key(mc, InputConstants.KEY_LEFT);
+            key(mc, InputConstants.KEY_RETURN);
+        });
         t.awaitServer("Persist Large Tunnel from the keyboard", p ->
                 p.getMainHandItem().get(HammerRegistry.MULTI_BLOCK_MINING.get()).shape() == MiningShape.LARGE_TUNNEL);
         t.screenshot("hammer-wheels-selected");
+        releaseOver(t, "Enter selection", shapeLabel(MiningShape.SINGLE), MiningShape.LARGE_TUNNEL, HammerAction.SCAN);
+
+        HammerPlaytest.openMenu(t);
         t.client("Open settings from the right hub", mc -> select(mc, "settings"));
         t.screenshot("hammer-wheels-settings");
         t.client("Change the left wheel while Settings stays open", mc -> select(mc, "shape.bore"));
@@ -134,6 +153,16 @@ final class HammerRadialPlaytest {
         t.client("Select Throw at narrow width", mc -> HammerPlaytest.click(mc, HammerPlaytest.button(mc, actionLabel(HammerAction.THROW))));
         t.awaitServer("Apply Throw from the narrow right wheel", p -> p.getMainHandItem().get(HammerRegistry.HAMMER_ACTION.get()) == HammerAction.THROW);
         releaseOver(t, "narrow layout", shapeLabel(MiningShape.SINGLE), MiningShape.BORE, HammerAction.THROW);
+
+        HammerPlaytest.openMenu(t);
+        t.client("Open Settings without choosing a wedge", mc -> select(mc, "settings"));
+        releaseOver(t, "V release over the mining speed setting", Component.translatable("gui.hammer.tool_config.speed.instabreak"),
+                MiningShape.BORE, HammerAction.THROW);
+        t.server("Release cycles the speed setting once to Standard", p ->
+                Playtest.require(p.getMainHandItem().get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == MiningSpeed.STANDARD,
+                        "Settings hub navigation blocked the release selection, or release cycled speed more than once"));
+
+        mouseRelease(t);
     }
 
     private static void replaceWhileOpen(Playtest t) {
@@ -141,7 +170,10 @@ final class HammerRadialPlaytest {
         var name = Component.literal("Second Tempest");
         ItemStack[] original = {ItemStack.EMPTY};
         HammerPlaytest.openMenu(t);
-        t.client("Keep the remapped key down without a second press", mc -> KeyMapping.set(key, true));
+        t.client("Hover Bore and keep the remapped key down without a second press", mc -> {
+            pointAt(mc, shapeLabel(MiningShape.BORE));
+            KeyMapping.set(key, true);
+        });
         t.server("Replace a Tempest with another in the same slot while held", p -> {
             original[0] = p.getMainHandItem().copy();
             var replacement = original[0].copy();
@@ -202,23 +234,61 @@ final class HammerRadialPlaytest {
 
     private static void releaseOver(Playtest t, String gesture, Component hovered, MiningShape shape, HammerAction action) {
         long[] released = {0};
-        t.client("Release over a different wedge after " + gesture, mc -> {
-            var wedge = HammerPlaytest.button(mc, hovered);
-            Playtest.screen(mc).mouseMoved(wedge.getX() + wedge.getWidth() / 2.0, wedge.getY() + wedge.getHeight() / 2.0);
+        t.client("Move the pointer and release V for " + gesture, mc -> {
+            if (hovered == null) {
+                Playtest.pointAt(mc, Playtest.screen(mc).width / 2.0, Playtest.screen(mc).height / 2.0);
+            } else {
+                pointAt(mc, hovered);
+            }
             HammerPlaytest.releaseWheel(mc);
             released[0] = System.nanoTime();
         });
+        checkRelease(t, gesture, released, shape, action);
+    }
+
+    private static void mouseRelease(Playtest t) {
+        var binding = InputConstants.getKey("key.mouse.5");
+        t.client("Remap the Hammer wheel to mouse button five", mc -> {
+            HammerKey.CYCLE_MINING_MODE.mapping().setKey(binding);
+            KeyMapping.resetMapping();
+        });
+        HammerPlaytest.openMenu(t);
+        long[] released = {0};
+        t.client("Release the mapped mouse button over Scan without clicking a wedge", mc -> {
+            pointAt(mc, shapeLabel(MiningShape.SINGLE));
+            var wedge = HammerPlaytest.button(mc, actionLabel(HammerAction.SCAN));
+            double x = wedge.getX() + wedge.getWidth() / 2.0;
+            double y = wedge.getY() + wedge.getHeight() / 2.0;
+            // Give the release its own coordinates to catch a selection from stale mouse motion.
+            //? if >=26.1 {
+            var release = new MouseButtonEvent(x, y, new MouseButtonInfo(binding.getValue(), 0));
+            Playtest.require(Playtest.screen(mc).mouseReleased(release), "Wheel ignored the mapped mouse release");
+            //?} else {
+            /*Playtest.require(Playtest.screen(mc).mouseReleased(x, y, binding.getValue()), "Wheel ignored the mapped mouse release");
+            *///?}
+            KeyInputEvents.onControlMouse(binding.getValue(), InputConstants.RELEASE);
+            released[0] = System.nanoTime();
+        });
+        checkRelease(t, "mouse release over Scan", released, MiningShape.BORE, HammerAction.SCAN);
+    }
+
+    private static void checkRelease(Playtest t, String gesture, long[] released, MiningShape shape, HammerAction action) {
         t.awaitClient("Keep the wheel closed beyond the tap and hold windows after " + gesture, mc -> {
             Playtest.require(Playtest.screen(mc) == null, "Wheel reopened after " + gesture);
             return System.nanoTime() - released[0] >= 500_000_000L;
         });
-        t.server("Preserve exactly the clicked choices after " + gesture, player -> {
+        t.server("Verify exactly the intended choices after " + gesture, player -> {
             var tool = player.getMainHandItem();
             var actualShape = tool.get(HammerRegistry.MULTI_BLOCK_MINING.get()).shape();
             var actualAction = tool.get(HammerRegistry.HAMMER_ACTION.get());
             Playtest.require(actualShape == shape && actualAction == action,
                     gesture + " expected " + shape + "/" + action + ", got " + actualShape + "/" + actualAction);
         });
+    }
+
+    private static void pointAt(Minecraft mc, Component label) {
+        var wedge = HammerPlaytest.button(mc, label);
+        Playtest.pointAt(mc, wedge.getX() + wedge.getWidth() / 2.0, wedge.getY() + wedge.getHeight() / 2.0);
     }
 
     private static void checkBothWheels(Minecraft mc) {

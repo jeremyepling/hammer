@@ -17,7 +17,7 @@ You spot a glint of blue on the far side of a lava pool. You could build a bridg
 
 ## One wall, six ways to break it
 
-Aim at the wall, hold **C**, and click a shape on the left wheel. **Walkable** cuts a passage three blocks high and five deep. **Stairs Up** shows where your next five steps will land. And if you’re wondering what’s behind the *whole* wall, try **7×7**.
+Aim at the wall, hold **C**, point to a shape on the left wheel, and release **C** to choose it. The same gesture works for abilities and settings. To change several options in one hold, click each one and release to close. **Walkable** cuts a passage three blocks high and five deep. **Stairs Up** shows where your next five steps will land. And if you’re wondering what’s behind the *whole* wall, try **7×7**.
 
 ![The same stone wall previews Single Block, Walkable, Stairs Up, 3×3, 5×5 and 7×7 before the largest cut reveals gold.](docs/media/breaking-modes.gif)
 
