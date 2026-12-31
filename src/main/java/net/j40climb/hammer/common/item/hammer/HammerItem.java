@@ -34,6 +34,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 //?}
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.state.BlockState;
 //? if neoforge && <26.3 {
 import net.neoforged.neoforge.common.ItemAbilities;
@@ -268,6 +269,10 @@ public class HammerItem extends Item {
         if (capacity == 0) {
             if (stack.has(HammerRegistry.HAMMER_CHARGE.get())) stack.remove(HammerRegistry.HAMMER_CHARGE.get());
             return;
+        }
+        // Smithing and old saves can leave Efficiency active on a Hammer with built-in speeds.
+        if (HammerEnchantments.level(stack.getEnchantments(), Enchantments.EFFICIENCY) > 0) {
+            HammerEnchantments.normalize(stack);
         }
         int charge = charge(stack);
         if (owner instanceof Player && (slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND)

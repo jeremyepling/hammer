@@ -337,6 +337,12 @@ final class HammerAbilityGameTests {
             checkAdaptiveProgress(helper, player, "Legacy " + item + " before any settings update");
             helper.assertTrue(HammerEnchantments.all(hammer).getLevel(efficiency) == 5, item + " lost its old book");
 
+            player.getInventory().tick();
+            var migrated = hammer.get(HammerRegistry.INACTIVE_ENCHANTMENTS.get());
+            helper.assertTrue(hammer.getEnchantments().getLevel(efficiency) == 0
+                    && migrated != null && migrated.getLevel(efficiency) == 5, item + " did not move its old book on inventory tick");
+            checkAdaptiveProgress(helper, player, "Migrated " + item + " before any settings update");
+
             selectSpeed(player, MiningSpeed.STANDARD);
             helper.assertTrue(miningProgress(helper, player, Blocks.STONE) < 0.5F
                     && hammer.getEnchantments().getLevel(efficiency) == 0, item + " kept the old book active in Standard");
