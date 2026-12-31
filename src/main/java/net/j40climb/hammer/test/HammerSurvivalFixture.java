@@ -126,15 +126,20 @@ public final class HammerSurvivalFixture {
                             && upgraded.get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == speed,
                     "Fortune book changed " + stage + " selected speed");
 
+            var expectedItem = upgraded.getItem();
             var upgradedGrindstone = new GrindstoneMenu(6, player.getInventory(), access(player));
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             place(player, upgradedGrindstone, 0, upgraded);
             upgradedGrindstone.clicked(2, 0, ContainerInput.PICKUP, player);
             var result = takeCursor(upgradedGrindstone);
-            check(result.is(upgraded.getItem()) && result.getCount() == 1
-                            && HammerEnchantments.all(result).isEmpty() && config.equals(HammerEnchantments.current(result))
-                            && !upgradedGrindstone.getSlot(0).hasItem() && !upgradedGrindstone.getSlot(2).hasItem(),
-                    "Grindstone did not return one clean " + stage + " with its selected speed");
+            check(result.is(expectedItem) && result.getCount() == 1, "Grindstone did not return exactly one " + expectedItem);
+            check(HammerStage.of(result) == stage, "Grindstone changed the " + stage + " stage");
+            check(NAME.equals(result.get(DataComponents.CUSTOM_NAME)), "Grindstone changed the " + stage + " name");
+            check(HammerEnchantments.all(result).isEmpty(), "Grindstone left enchantments on " + stage);
+            check(config.equals(result.get(HammerRegistry.TOOL_CONFIG.get())) && config.equals(HammerEnchantments.current(result)),
+                    "Grindstone did not retain " + speed + " on " + stage);
+            check(!upgradedGrindstone.getSlot(0).hasItem() && !upgradedGrindstone.getSlot(2).hasItem(),
+                    "Grindstone left an input or result slot occupied for " + stage);
         }
     }
 
