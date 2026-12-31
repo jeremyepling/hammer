@@ -111,6 +111,31 @@ public final class HammerSurvivalFixture {
         player.setItemInHand(InteractionHand.MAIN_HAND, clean);
         UpdateToolConfigPayload.applyToHeldItem(player, new ToolConfig(true, false, MiningSpeed.STANDARD));
         check(HammerEnchantments.all(clean).isEmpty(), "Wheel restored Fortune after grinding");
+
+        for (var stage : java.util.List.of(HammerStage.RESONANT, HammerStage.TEMPEST)) {
+            var upgraded = stage.createStack();
+            upgraded.set(DataComponents.CUSTOM_NAME, NAME);
+            player.setItemInHand(InteractionHand.MAIN_HAND, upgraded);
+            var speed = stage == HammerStage.RESONANT ? MiningSpeed.EFFICIENCY : MiningSpeed.INSTABREAK;
+            var config = ToolConfig.DEFAULT.withMiningSpeed(speed);
+            UpdateToolConfigPayload.applyToHeldItem(player, config);
+            applyBook(player, efficiency, 5, 0);
+            applyBook(player, fortune, 1, 1);
+            upgraded = player.getMainHandItem();
+            check(upgraded.getEnchantments().getLevel(fortune) == 1
+                            && upgraded.get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == speed,
+                    "Fortune book changed " + stage + " selected speed");
+
+            var upgradedGrindstone = new GrindstoneMenu(6, player.getInventory(), access(player));
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            place(player, upgradedGrindstone, 0, upgraded);
+            upgradedGrindstone.clicked(2, 0, ContainerInput.PICKUP, player);
+            var result = takeCursor(upgradedGrindstone);
+            check(result.is(upgraded.getItem()) && result.getCount() == 1
+                            && HammerEnchantments.all(result).isEmpty() && config.equals(HammerEnchantments.current(result))
+                            && !upgradedGrindstone.getSlot(0).hasItem() && !upgradedGrindstone.getSlot(2).hasItem(),
+                    "Grindstone did not return one clean " + stage + " with its selected speed");
+        }
     }
 
     private static void applyBook(ServerPlayer player, Holder<Enchantment> enchantment, int level, int expectedLevel) {
@@ -139,7 +164,7 @@ public final class HammerSurvivalFixture {
             return;
         }
         var result = takeCursor(menu);
-        check(result.is(HammerRegistry.HAMMER.get()) && result.getCount() == 1 && NAME.equals(result.get(DataComponents.CUSTOM_NAME))
+        check(result.is(originalHammer.getItem()) && result.getCount() == 1 && NAME.equals(result.get(DataComponents.CUSTOM_NAME))
                         && HammerEnchantments.all(result).getLevel(enchantment) == expectedLevel,
                 "Anvil did not return a named Hammer with " + enchantment + " level " + expectedLevel);
         check(cost > 0 && player.experienceLevel == before - cost && !menu.getSlot(0).hasItem()

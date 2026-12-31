@@ -120,9 +120,9 @@ public final class HammerMenuScreen extends Screen {
                 details.put(drops, label(!drops.active ? "drops_locked" : earned.silk() ? "fortune_locked" : "silk_locked"));
                 hints.put(drops, label("enchant_hint"));
             }
-            var speed = setting("mining_speed", WheelIcon.MINING_SPEED, () -> config.miningSpeed() == MiningSpeed.EFFICIENCY
-                    ? "speed.efficiency." + earned.efficiency() : "speed." + config.miningSpeed().getSerializedName(), earned::nextSpeed);
-            speed.active = earned.efficiency() > 0;
+            var speed = setting("mining_speed", WheelIcon.MINING_SPEED,
+                    () -> "speed." + earned.speedLabel(config.miningSpeed()), earned::nextSpeed);
+            speed.active = earned.allowsSpeed(MiningSpeed.EFFICIENCY);
             if (!earned.allowsSpeed(MiningSpeed.INSTABREAK)) details.put(speed, label("speed_locked"));
             if (!speed.active) hints.put(speed, label("efficiency_locked"));
             var vein = setting("vein_matching", WheelIcon.VEIN_MATCHING, () -> config.exactVein() ? "vein.exact" : "vein.same_ore",

@@ -26,7 +26,9 @@ On the way home, keep those torches on your left.
 Want extra diamonds today and intact ore blocks for a build tomorrow? Enchant your Hammer at an **enchanting table** or use **enchanted books at an anvil**. Add the other drop enchantment with a book, then hold **C** and open **Settings** in the center of the right wheel.
 
 - **Enchantment** cycles through Normal, your earned **Fortune I–III** and **Silk Touch**. Only one drop effect applies at a time, including on charged throws.
-- **Mining Speed** switches between Standard and your earned **Efficiency I–V**. A **Tempest Hammer with Efficiency V** also unlocks **Instabreak**.
+- **Mining Speed** starts on **Standard**. A **Forged Hammer** can switch to **Efficiency I–V** once you earn it.
+- **Resonant** and **Tempest** Hammers have **Adaptive** built in. It gives you the speed of Efficiency V on hard blocks and takes at least two game ticks (about 0.1 seconds) on soft blocks like dirt. That gives you time to let go before you dig another layer.
+- **Tempest** also has **Instabreak** for clearing ground quickly. Neither built-in speed needs an enchantment.
 
 The wheel skips effects you haven't earned. Switching an effect off keeps it for later. A grindstone removes even the enchantments you've switched off. The Hammer never wears out, so it doesn't accept Mending or Unbreaking.
 
@@ -42,7 +44,7 @@ Tap right-click for a free quick throw at any tier. A charged strike costs **1 c
 
 ## Unleash the Tempest
 
-The **Tempest Hammer** adds three abilities. Pair it with **Efficiency V** for the fastest mining setting, **Instabreak**. Hard blocks can still take a few swings.
+The **Tempest Hammer** adds three abilities. Choose **Instabreak** in Settings for the fastest mining speed. Hard blocks can still take a few swings.
 
 - **Lightning** calls down a bolt where you aim.
 - **Kinetic Ground Slam** sends nearby hostile mobs flying without damaging your build. Right-click in midair and keep the Hammer equipped until you land. It costs 12 charge, has a five-second cooldown and cushions only two blocks of fall distance.
@@ -58,7 +60,7 @@ Use a crafting table for all three recipes. A single ingredient in a row goes in
 | **Resonance Core** | Amethyst shard | Redstone dust · Diamond · Redstone dust | Nether quartz |
 | **Tempest Core** | Blaze rod | Eye of Ender · Netherite ingot · Eye of Ender | Blaze rod |
 
-At a **smithing table**, leave the template slot empty. Put your Hammer in the middle and the core on the right. Your Hammer keeps its name, enchantments, favorites and settings.
+At a **smithing table**, leave the template slot empty. Put your Hammer in the middle and the core on the right. Your Hammer keeps its name, enchantments, favorites and settings. If you had Efficiency selected, the upgraded Hammer uses Adaptive. The old enchantment stays on the tool without adding a second speed bonus.
 
 - **Forged + Resonance Core** gives you a Resonant Hammer with **64/64 charge**.
 - **Resonant + Tempest Core** raises capacity to **96** and keeps your remaining charge.

@@ -33,6 +33,14 @@ public class ToolAbilityEventHandlers {
     public static float breakSpeed(ItemStack tool, float original) {
         ToolConfig config = tool.get(HammerRegistry.TOOL_CONFIG.get());
         if (config == null) return original;
+        if (HammerEnchantments.hasBuiltInSpeed(tool)) {
+            return switch (config.miningSpeed()) {
+                case STANDARD -> original;
+                // The progress cap is applied after Minecraft accounts for hardness and tool suitability.
+                case EFFICIENCY -> original + 26.0F;
+                case INSTABREAK -> HammerStage.of(tool).allows(MiningSpeed.INSTABREAK) ? 100.0F : original;
+            };
+        }
         int level = Math.min(5, HammerEnchantments.level(tool.getEnchantments(), Enchantments.EFFICIENCY));
         if (level == 0) return original;
         if (level == 5 && config.miningSpeed() == MiningSpeed.INSTABREAK && HammerStage.of(tool) == HammerStage.TEMPEST) {

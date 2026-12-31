@@ -18,6 +18,7 @@ import net.j40climb.hammer.common.item.abilities.networking.SelectMiningModePayl
 import net.j40climb.hammer.common.item.abilities.networking.ThrowItemPayload;
 import net.j40climb.hammer.common.item.abilities.networking.UpdateToolConfigPayload;
 import net.j40climb.hammer.common.item.projectile.ThrownItemEntity;
+import net.j40climb.hammer.common.item.hammer.HammerEnchantments;
 import net.j40climb.hammer.common.item.hammer.HammerStage;
 import net.j40climb.hammer.setup.HammerRegistry;
 import net.minecraft.core.BlockPos;
@@ -42,6 +43,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 //? if >=26.1 {
@@ -59,6 +61,8 @@ final class HammerAbilityGameTests {
     static void register(HammerGameTests.Registrar tests) {
         HammerGameTests.registerTest(tests, "hammer_namespaced_saved_stack", HammerAbilityGameTests::namespacedSavedStack);
         HammerGameTests.registerTest(tests, "hammer_fresh_and_configured_loot", HammerAbilityGameTests::checkConfigurations);
+        HammerGameTests.registerTest(tests, "hammer_adaptive_mining_progress", HammerAbilityGameTests::adaptiveMiningProgress);
+        HammerGameTests.registerTest(tests, "hammer_adaptive_saved_stack", HammerAbilityGameTests::adaptiveSavedStack);
         HammerGameTests.registerTest(tests, "hammer_block_action_dispatch", HammerAbilityGameTests::checkBlockActions);
         HammerGameTests.registerTest(tests, "hammer_restricted_block_actions", HammerAbilityGameTests::restrictedBlockActions);
         HammerGameTests.registerTest(tests, "hammer_spectator_throw", HammerAbilityGameTests::spectatorThrow);
@@ -236,7 +240,7 @@ final class HammerAbilityGameTests {
 
     private static void checkConfigurations(GameTestHelper helper) {
         ServerPlayer player = player(helper);
-        ItemStack hammer = HammerStage.TEMPEST.createStack(player.registryAccess());
+        ItemStack hammer = HammerStage.FORGED.createStack(player.registryAccess());
         player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
         var fortune = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
         var silk = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
@@ -244,17 +248,16 @@ final class HammerAbilityGameTests {
         helper.assertTrue(hammer.getEnchantments().isEmpty(), "Fresh Hammer has free enchantments");
         var stone = Blocks.STONE.defaultBlockState();
         var pos = player.blockPosition();
-        var speedWithoutConfig = hammer.copy();
-        speedWithoutConfig.remove(HammerRegistry.TOOL_CONFIG.get());
-        player.setItemInHand(InteractionHand.MAIN_HAND, speedWithoutConfig);
         float originalSpeed = TestPlatform.destroySpeed(player, stone, pos);
-        player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
         for (int level = 1; level <= 5; level++) {
             hammer.enchant(efficiency, level);
             UpdateToolConfigPayload.applyToHeldItem(player, ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.EFFICIENCY));
             helper.assertTrue(TestPlatform.destroySpeed(player, stone, pos) == originalSpeed + 1 + level * level,
                     "Wrong mining bonus for Efficiency " + level);
         }
+        hammer = HammerStage.TEMPEST.createStack(player.registryAccess());
+        player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
+        originalSpeed = TestPlatform.destroySpeed(player, stone, pos);
         hammer.enchant(fortune, 3);
         hammer.enchant(silk, 1);
         for (MiningShape shape : MiningShape.values()) {
@@ -269,17 +272,104 @@ final class HammerAbilityGameTests {
                     helper.assertTrue(mode.equals(hammer.get(HammerRegistry.MULTI_BLOCK_MINING.get())), "Config changed shape: " + description);
                     helper.assertTrue(hammer.getEnchantments().getLevel(fortune) == (useFortune ? 3 : 0)
                             && hammer.getEnchantments().getLevel(silk) == (useFortune ? 0 : 1)
-                            && hammer.getEnchantments().getLevel(efficiency) == (speed == MiningSpeed.STANDARD ? 0 : 5), description);
-                    float expected = switch (speed) {
+                            && HammerEnchantments.all(hammer).getLevel(efficiency) == 0, description);
+                    float expectedSpeed = switch (speed) {
                         case STANDARD -> originalSpeed;
                         case EFFICIENCY -> originalSpeed + 26;
                         case INSTABREAK -> 100;
                     };
-                    helper.assertTrue(TestPlatform.destroySpeed(player, stone, pos) == expected, "Effective speed: " + description);
+                    helper.assertTrue(TestPlatform.destroySpeed(player, stone, pos) == expectedSpeed, "Raw speed: " + description);
                 }
             }
         }
         helper.succeed();
+    }
+
+    private static void adaptiveMiningProgress(GameTestHelper helper) {
+        var player = player(helper);
+        for (var stage : List.of(HammerStage.RESONANT, HammerStage.TEMPEST)) {
+            var hammer = stage.createStack(player.registryAccess());
+            player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
+            float standard = miningProgress(helper, player, Blocks.STONE);
+            helper.assertTrue(standard > 0 && standard < 0.5F, stage + " must start in Standard");
+
+            selectSpeed(player, MiningSpeed.EFFICIENCY);
+            helper.assertTrue(hammer.getEnchantments().isEmpty()
+                    && hammer.get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == MiningSpeed.EFFICIENCY,
+                    stage + " did not select Adaptive without a book");
+            checkAdaptiveProgress(helper, player, stage.toString());
+
+            selectSpeed(player, MiningSpeed.INSTABREAK);
+            if (stage == HammerStage.RESONANT) {
+                helper.assertTrue(hammer.get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == MiningSpeed.EFFICIENCY,
+                        "Resonant accepted Instabreak");
+                checkAdaptiveProgress(helper, player, "Resonant after denied Instabreak");
+            } else {
+                helper.assertTrue(hammer.get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == MiningSpeed.INSTABREAK
+                        && miningProgress(helper, player, Blocks.STONE) > 1F,
+                        "Tempest did not retain Instabreak without Efficiency");
+            }
+            selectSpeed(player, MiningSpeed.STANDARD);
+            helper.assertTrue(miningProgress(helper, player, Blocks.STONE) == standard,
+                    stage + " did not recover Standard progress");
+        }
+        helper.succeed();
+    }
+
+    private static void adaptiveSavedStack(GameTestHelper helper) {
+        var player = player(helper);
+        var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        var efficiency = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY);
+        for (String item : List.of("resonant_hammer", "tempest_hammer")) {
+            //? if >=26.1 {
+            String enchantments = "{\"minecraft:efficiency\":5}";
+            //?} else {
+            /*String enchantments = "{\"levels\":{\"minecraft:efficiency\":5}}";
+            *///?}
+            var saved = JsonParser.parseString("""
+                    {"id":"hammer:%s","count":1,"components":{
+                      "minecraft:enchantments":%s,
+                      "hammer:tool_config":{"fortune":false,"silkTouch":false,"miningSpeed":"efficiency"}
+                    }}
+                    """.formatted(item, enchantments));
+            var hammer = ItemStack.CODEC.parse(ops, saved).getOrThrow();
+            player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
+            checkAdaptiveProgress(helper, player, "Legacy " + item + " before any settings update");
+            helper.assertTrue(HammerEnchantments.all(hammer).getLevel(efficiency) == 5, item + " lost its old book");
+
+            selectSpeed(player, MiningSpeed.STANDARD);
+            helper.assertTrue(miningProgress(helper, player, Blocks.STONE) < 0.5F
+                    && hammer.getEnchantments().getLevel(efficiency) == 0, item + " kept the old book active in Standard");
+            selectSpeed(player, MiningSpeed.EFFICIENCY);
+            var reloaded = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, hammer).getOrThrow()).getOrThrow();
+            player.setItemInHand(InteractionHand.MAIN_HAND, reloaded);
+            checkAdaptiveProgress(helper, player, "Resaved " + item);
+            var inactive = reloaded.get(HammerRegistry.INACTIVE_ENCHANTMENTS.get());
+            helper.assertTrue(reloaded.getEnchantments().getLevel(efficiency) == 0
+                    && inactive != null && inactive.getLevel(efficiency) == 5, item + " did not store its old book inactive");
+        }
+        helper.succeed();
+    }
+
+    private static void checkAdaptiveProgress(GameTestHelper helper, ServerPlayer player, String detail) {
+        helper.assertTrue(miningProgress(helper, player, Blocks.DIRT) == 0.5F, detail + " dirt should take two ticks");
+        helper.assertTrue(miningProgress(helper, player, Blocks.STONE) == 0.5F, detail + " stone should take two ticks");
+        float deepslate = miningProgress(helper, player, Blocks.DEEPSLATE);
+        helper.assertTrue(deepslate * 3 < 1 && deepslate * 4 >= 1, detail + " deepslate should take four ticks: " + deepslate);
+        helper.assertTrue(miningProgress(helper, player, Blocks.SLIME_BLOCK) >= 1F, detail + " zero-hardness slime was slowed");
+        helper.assertTrue(miningProgress(helper, player, Blocks.BEDROCK) == 0, detail + " bedrock became mineable");
+    }
+
+    private static float miningProgress(GameTestHelper helper, ServerPlayer player, Block block) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(pos, block.defaultBlockState());
+        return level.getBlockState(pos).getDestroyProgress(player, level, pos);
+    }
+
+    private static void selectSpeed(ServerPlayer player, MiningSpeed speed) {
+        UpdateToolConfigPayload.onServerReceived(new UpdateToolConfigPayload(player.getInventory().getSelectedSlot(),
+                ToolConfig.DEFAULT.withMiningSpeed(speed)), player);
     }
 
     private static void checkThrowFailure(GameTestHelper helper) {

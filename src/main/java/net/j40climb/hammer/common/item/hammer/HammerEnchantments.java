@@ -15,8 +15,19 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 public final class HammerEnchantments {
     private HammerEnchantments() {}
 
-    public static boolean supported(Holder<Enchantment> key) {
-        return key.is(Enchantments.FORTUNE) || key.is(Enchantments.SILK_TOUCH) || key.is(Enchantments.EFFICIENCY);
+    public static boolean supported(ItemStack stack, Holder<Enchantment> key) {
+        return key.is(Enchantments.FORTUNE) || key.is(Enchantments.SILK_TOUCH)
+                || (key.is(Enchantments.EFFICIENCY) && !hasBuiltInSpeed(stack));
+    }
+
+    public static boolean hasBuiltInSpeed(ItemStack stack) {
+        return HammerItem.isHammer(stack) && HammerStage.of(stack) != HammerStage.FORGED;
+    }
+
+    // Preserve the saved Efficiency slot and wire ID across upgrades and existing worlds.
+    public static boolean isAdaptive(ItemStack stack) {
+        return hasBuiltInSpeed(stack)
+                && stack.getOrDefault(HammerRegistry.TOOL_CONFIG.get(), ToolConfig.DEFAULT).miningSpeed() == MiningSpeed.EFFICIENCY;
     }
 
     public static ItemEnchantments all(ItemStack stack) {
@@ -35,7 +46,16 @@ public final class HammerEnchantments {
         return 0;
     }
 
-    public record Unlocks(int fortune, boolean silk, int efficiency, HammerStage stage) {
+    public record Unlocks(int fortune, boolean silk, int efficiency, HammerStage stage, boolean builtInSpeed) {
+        public Unlocks(int fortune, boolean silk, int efficiency, HammerStage stage) {
+            this(fortune, silk, efficiency, stage, stage != HammerStage.FORGED);
+        }
+
+        public String speedLabel(MiningSpeed speed) {
+            if (speed != MiningSpeed.EFFICIENCY) return speed.getSerializedName();
+            return builtInSpeed ? "adaptive" : "efficiency." + efficiency;
+        }
+
         public boolean allows(ToolConfig config) {
             return allowsDrops(config) && allowsSpeed(config.miningSpeed());
         }
@@ -43,8 +63,8 @@ public final class HammerEnchantments {
         public boolean allowsSpeed(MiningSpeed speed) {
             return stage.allows(speed) && switch (speed) {
                 case STANDARD -> true;
-                case EFFICIENCY -> efficiency > 0;
-                case INSTABREAK -> efficiency >= 5;
+                case EFFICIENCY -> builtInSpeed || efficiency > 0;
+                case INSTABREAK -> builtInSpeed || efficiency >= 5;
             };
         }
 
@@ -68,7 +88,7 @@ public final class HammerEnchantments {
     public static Unlocks unlocks(ItemStack stack) {
         var all = all(stack);
         return new Unlocks(Math.min(3, level(all, Enchantments.FORTUNE)), level(all, Enchantments.SILK_TOUCH) > 0,
-                Math.min(5, level(all, Enchantments.EFFICIENCY)), HammerStage.of(stack));
+                Math.min(5, level(all, Enchantments.EFFICIENCY)), HammerStage.of(stack), hasBuiltInSpeed(stack));
     }
 
     // Enchanting tables and commands change vanilla levels without sending a wheel packet.
@@ -81,10 +101,16 @@ public final class HammerEnchantments {
             silk = config.silkTouch();
             fortune = !silk;
         }
-        int efficiency = level(active, Enchantments.EFFICIENCY);
-        var speed = efficiency == 0 ? MiningSpeed.STANDARD
-                : efficiency >= 5 && config.miningSpeed() == MiningSpeed.INSTABREAK && HammerStage.of(stack) == HammerStage.TEMPEST
-                ? MiningSpeed.INSTABREAK : MiningSpeed.EFFICIENCY;
+        MiningSpeed speed = config.miningSpeed();
+        if (hasBuiltInSpeed(stack)) {
+            if (!HammerStage.of(stack).allows(speed)) speed = MiningSpeed.STANDARD;
+        } else {
+            int efficiency = level(active, Enchantments.EFFICIENCY);
+            if (efficiency == 0) speed = MiningSpeed.STANDARD;
+            else if (speed != MiningSpeed.INSTABREAK || efficiency < 5 || !HammerStage.of(stack).allows(speed)) {
+                speed = MiningSpeed.EFFICIENCY;
+            }
+        }
         return new ToolConfig(fortune, silk, speed, config.exactVein(), config.tunnelLighting());
     }
 
@@ -99,7 +125,7 @@ public final class HammerEnchantments {
             fortune = before.fortune() == 0 && after.fortune() > 0;
             silk = !fortune && !before.silk() && after.silk();
         }
-        var speed = before.efficiency() == 0 && after.efficiency() > 0
+        var speed = !after.builtInSpeed() && before.efficiency() == 0 && after.efficiency() > 0
                 ? MiningSpeed.EFFICIENCY : previous.miningSpeed();
         select(result, new ToolConfig(fortune, silk, speed, previous.exactVein(), previous.tunnelLighting()));
     }
@@ -116,7 +142,7 @@ public final class HammerEnchantments {
         for (var key : earned.keySet()) {
             if ((key.is(Enchantments.FORTUNE) && !config.fortune())
                     || (key.is(Enchantments.SILK_TOUCH) && !config.silkTouch())
-                    || (key.is(Enchantments.EFFICIENCY) && config.miningSpeed() == MiningSpeed.STANDARD)) {
+                    || (key.is(Enchantments.EFFICIENCY) && (hasBuiltInSpeed(stack) || config.miningSpeed() == MiningSpeed.STANDARD))) {
                 inactive.set(key, earned.getLevel(key));
                 active.set(key, 0);
             }

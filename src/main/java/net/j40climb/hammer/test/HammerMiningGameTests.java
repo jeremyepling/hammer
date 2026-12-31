@@ -225,7 +225,6 @@ final class HammerMiningGameTests {
         var hammer = player.getMainHandItem();
         hammer.enchant(enchantments.getOrThrow(Enchantments.FORTUNE), 3);
         hammer.enchant(enchantments.getOrThrow(Enchantments.SILK_TOUCH), 1);
-        hammer.enchant(enchantments.getOrThrow(Enchantments.EFFICIENCY), 5);
         for (boolean silk : new boolean[]{false, true}) {
             var center = h.absolutePos(new BlockPos(silk ? 14 : 5, 10, 5));
             UpdateToolConfigPayload.applyToHeldItem(player, new ToolConfig(!silk, silk, MiningSpeed.INSTABREAK));

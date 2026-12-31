@@ -125,8 +125,9 @@ final class HammerProgressionGameTests {
                 for (var key : java.util.List.of(Enchantments.FORTUNE, Enchantments.SILK_TOUCH, Enchantments.EFFICIENCY)) {
                     var enchantment = registry.getOrThrow(key);
                     int cost = enchantment.value().getMinCost(1);
-                    h.assertTrue(!EnchantmentHelper.getAvailableEnchantmentResults(cost, given, Stream.of(enchantment)).isEmpty(),
-                            "No enchanting table offer for " + key + " on " + itemId);
+                    boolean expected = key != Enchantments.EFFICIENCY || stage == HammerStage.FORGED;
+                    h.assertTrue(!EnchantmentHelper.getAvailableEnchantmentResults(cost, given, Stream.of(enchantment)).isEmpty() == expected,
+                            "Wrong enchanting table offer for " + key + " on " + itemId);
                 }
                 for (var key : java.util.List.of(Enchantments.MENDING, Enchantments.UNBREAKING)) {
                     var enchantment = registry.getOrThrow(key);
@@ -170,22 +171,21 @@ final class HammerProgressionGameTests {
                 h.assertTrue(HammerItem.charge(hammer) == expectedCapacity, "Incorrect " + stage + " recharge cap");
             }
             for (var request : java.util.List.of(new ToolConfig(true, false, MiningSpeed.STANDARD),
-                    new ToolConfig(false, true, MiningSpeed.STANDARD), ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.EFFICIENCY),
-                    ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.INSTABREAK))) {
+                    new ToolConfig(false, true, MiningSpeed.STANDARD))) {
                 UpdateToolConfigPayload.onServerReceived(new UpdateToolConfigPayload(p.getInventory().getSelectedSlot(), request), p);
                 h.assertTrue(ToolConfig.DEFAULT.equals(hammer.get(HammerRegistry.TOOL_CONFIG.get()))
                                 && HammerEnchantments.all(hammer).isEmpty(), "Unearned setting accepted on " + stage + ": " + request);
             }
-            var efficiency = p.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY);
-            hammer.enchant(efficiency, 4);
-            UpdateToolConfigPayload.applyToHeldItem(p, ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.EFFICIENCY));
-            UpdateToolConfigPayload.applyToHeldItem(p, ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.INSTABREAK));
-            h.assertTrue(hammer.get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == MiningSpeed.EFFICIENCY,
-                    "Instabreak available with only Efficiency IV on " + stage);
-            hammer.enchant(efficiency, 5);
-            UpdateToolConfigPayload.applyToHeldItem(p, ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.INSTABREAK));
-            h.assertTrue((hammer.get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == MiningSpeed.INSTABREAK) == (stage == HammerStage.TEMPEST),
-                    "Instabreak tier bypass on " + stage);
+            int slot = p.getInventory().getSelectedSlot();
+            var fast = ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.EFFICIENCY);
+            var instant = ToolConfig.DEFAULT.withMiningSpeed(MiningSpeed.INSTABREAK);
+            UpdateToolConfigPayload.onServerReceived(new UpdateToolConfigPayload(slot, fast), p);
+            var expectedFast = stage == HammerStage.FORGED ? ToolConfig.DEFAULT : fast;
+            h.assertTrue(expectedFast.equals(hammer.get(HammerRegistry.TOOL_CONFIG.get())),
+                    "Wrong speed after an unenchanted Adaptive request on " + stage);
+            UpdateToolConfigPayload.onServerReceived(new UpdateToolConfigPayload(slot, instant), p);
+            h.assertTrue((stage == HammerStage.TEMPEST ? instant : expectedFast).equals(hammer.get(HammerRegistry.TOOL_CONFIG.get())),
+                    "Wrong selection after an unenchanted Instabreak request on " + stage);
             h.assertTrue(HammerAction.SCAN.availableOn(hammer) == (stage != HammerStage.FORGED)
                     && HammerAction.LIGHTNING.availableOn(hammer) == (stage == HammerStage.TEMPEST)
                     && HammerAction.TELEPORT.availableOn(hammer) == (stage == HammerStage.TEMPEST), "Wrong action availability on " + stage);

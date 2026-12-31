@@ -23,7 +23,7 @@ public final class HammerDiagnostics {
             lines.add("Mining: " + mining.shape().name() + ", radius=" + mining.radius());
         }
         if (stack.has(HammerRegistry.TOOL_CONFIG.get())) {
-            lines.add(describeConfig(HammerEnchantments.current(stack)));
+            lines.add(describeConfig(HammerEnchantments.current(stack), HammerEnchantments.isAdaptive(stack)));
         }
         if (HammerAction.LIGHTNING.availableOn(stack)) lines.add("Lightning: Yes");
         if (HammerAction.TELEPORT.availableOn(stack)) lines.add("Teleport: Yes");
@@ -35,8 +35,12 @@ public final class HammerDiagnostics {
     }
 
     static String describeConfig(ToolConfig config) {
+        return describeConfig(config, false);
+    }
+
+    private static String describeConfig(ToolConfig config, boolean adaptive) {
         String drops = config.fortune() ? "Fortune" : config.silkTouch() ? "Silk Touch" : "Normal";
-        return "Tool Config: " + drops + ", " + config.miningSpeed().name();
+        return "Tool Config: " + drops + ", " + (adaptive ? "ADAPTIVE" : config.miningSpeed().name());
     }
 
     private HammerDiagnostics() {}

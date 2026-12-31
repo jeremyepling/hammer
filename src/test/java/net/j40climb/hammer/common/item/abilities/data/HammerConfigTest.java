@@ -116,15 +116,15 @@ class HammerConfigTest {
 
     @ParameterizedTest
     @EnumSource(HammerStage.class)
-    void wheelSkipsUnearnedEffectsAndEnforcesBothInstabreakGates(HammerStage stage) {
+    void wheelUnlocksSpeedByStageAndReservesBooksForForged(HammerStage stage) {
         var normal = ToolConfig.DEFAULT;
         var fast = normal.withMiningSpeed(MiningSpeed.EFFICIENCY);
         var instant = normal.withMiningSpeed(MiningSpeed.INSTABREAK);
         for (int level = 0; level <= 5; level++) {
             var earned = new Unlocks(0, false, level, stage);
             assertEquals(normal, earned.nextDrops(normal));
-            assertEquals(level > 0 ? fast : normal, earned.nextSpeed(normal));
-            boolean max = stage == HammerStage.TEMPEST && level == 5;
+            assertEquals(stage != HammerStage.FORGED || level > 0 ? fast : normal, earned.nextSpeed(normal));
+            boolean max = stage == HammerStage.TEMPEST;
             assertEquals(max, earned.allows(instant));
             assertEquals(max ? instant : normal, earned.nextSpeed(fast));
         }

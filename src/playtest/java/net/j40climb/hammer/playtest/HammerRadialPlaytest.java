@@ -30,7 +30,7 @@ final class HammerRadialPlaytest {
     private static final String MENU = "gui.hammer.hammer_menu.";
 
     static void steps(Playtest t) {
-        t.server("Equip a Tempest Hammer with Efficiency V in the test plot", HammerPlaytest::prepare);
+        t.server("Equip an unenchanted Tempest Hammer in the test plot", HammerPlaytest::prepare);
         t.awaitClient("Receive the Hammer", mc -> isHammer(mc.player.getMainHandItem()));
         replaceWhileOpen(t);
         HammerPlaytest.openMenu(t);
@@ -120,7 +120,7 @@ final class HammerRadialPlaytest {
         t.screenshot("hammer-wheels-settings");
         t.client("Change the left wheel while Settings stays open", mc -> select(mc, "shape.bore"));
         t.client("Cycle the right wheel's speed setting", mc -> HammerPlaytest.click(mc, HammerPlaytest.button(mc,
-                Component.translatable("gui.hammer.tool_config.speed.efficiency.5"))));
+                Component.translatable("gui.hammer.tool_config.speed.adaptive"))));
         t.awaitServer("Keep Bore, Scan and Instabreak together", p -> {
             var tool = p.getMainHandItem();
             return tool.get(HammerRegistry.TOOL_CONFIG.get()).miningSpeed() == MiningSpeed.INSTABREAK

@@ -107,6 +107,8 @@ For client checks, run `./scripts/test_hammer.ps1 -Target 26.3 -SourceWorld <clo
 
 ### Player action checks
 
+Run `hammer:hammer_adaptive_*` for unenchanted speed choices, actual block progress and saved Efficiency stacks. Dirt and stone should take two ticks on Adaptive, deepslate four. Only Tempest can switch to Instabreak.
+
 Run `hammer:hammer_progression_enchantments` for Survival anvil costs, switching earned levels and grinding an inactive Hammer. Use `hammer:hammer_give_stages` for table eligibility and `hammer:hammer_progression_locks` for server-side unlock checks.
 
 Use the [client runner](#build-and-test) with the indicated `-Scenario`, target, loader and a closed save for that Minecraft version.

@@ -46,6 +46,7 @@
   "gui.hammer.tool_config.speed.efficiency.5": "Efficiency V",
   "gui.hammer.tool_config.speed.standard": "Standard",
   "gui.hammer.tool_config.speed.efficiency": "Efficiency",
+  "gui.hammer.tool_config.speed.adaptive": "Adaptive",
   "gui.hammer.tool_config.speed.instabreak": "Instabreak",
   "ability.hammer.teleport_surface.success": "Teleported to surface!",
   "ability.hammer.slam.invalid": "Ground Slam needs a clear drop.",
@@ -102,5 +103,5 @@
   "gui.hammer.hammer_menu.silk_locked": "Locked: Silk Touch",
   "gui.hammer.hammer_menu.enchant_hint": "Use a table or anvil book",
   "gui.hammer.hammer_menu.efficiency_locked": "Enchant with Efficiency",
-  "gui.hammer.hammer_menu.speed_locked": "Instabreak: Tempest + Efficiency V"
+  "gui.hammer.hammer_menu.speed_locked": "Instabreak requires Tempest"
 }

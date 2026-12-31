@@ -129,14 +129,14 @@ public class HammerItem extends Item {
     //? if neoforge {
     @Override
     public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-        return HammerEnchantments.supported(enchantment);
+        return HammerEnchantments.supported(stack, enchantment);
     }
 
     //?} else {
     /*@Override
     public boolean canBeEnchantedWith(ItemStack stack, Holder<Enchantment> enchantment,
                                       net.fabricmc.fabric.api.item.v1.EnchantingContext context) {
-        return HammerEnchantments.supported(enchantment);
+        return HammerEnchantments.supported(stack, enchantment);
     }
     *///?}
 
@@ -206,7 +206,7 @@ public class HammerItem extends Item {
         HammerStage stage = HammerStage.of(itemStack);
         MiningModeData miningModeData = MiningModeData.effective(itemStack);
         tooltipComponents.accept(miningModeData.modeDescription());
-        tooltipComponents.accept(HammerEnchantments.current(itemStack).speedDescription());
+        tooltipComponents.accept(HammerEnchantments.current(itemStack).speedDescription(HammerEnchantments.isAdaptive(itemStack)));
         if (stage.capacity() > 0) {
             tooltipComponents.accept(Component.translatable("tooltip.hammer.hammer.charge", charge(itemStack), stage.capacity()));
             tooltipComponents.accept(Component.translatable("tooltip.hammer.hammer.ore_strike", Component.keybind("key.use")));

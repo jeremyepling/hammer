@@ -99,8 +99,8 @@ public record ToolConfig(boolean fortune, boolean silkTouch, MiningSpeed miningS
         return withMiningSpeed(prev);
     }
 
-    public Component speedDescription() {
+    public Component speedDescription(boolean adaptive) {
         return Component.translatable("tooltip.hammer.hammer.speed",
-                Component.translatable("gui.hammer.tool_config.speed." + miningSpeed.getSerializedName()));
+                Component.translatable("gui.hammer.tool_config.speed." + (adaptive ? "adaptive" : miningSpeed.getSerializedName())));
     }
 }
