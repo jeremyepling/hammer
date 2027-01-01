@@ -7,8 +7,8 @@ param(
     [switch]$Offline,
     [switch]$PrepareOnly,
     [ref]$OutputRoot,
-    [ValidateSet('1.21.1','26.1.2','26.3','26.4.1')][string]$Target = '26.3',
-    [ValidateSet('neoforge','fabric')][string]$Loader = 'fabric',
+    [ValidateSet('1.21.1','26.1.2','26.3','26.4.1')][string]$Target = '1.21.1',
+    [ValidateSet('neoforge','fabric')][string]$Loader = 'neoforge',
     [string]$WorkshopJar,
     [string[]]$ExtraModJar = @()
 )

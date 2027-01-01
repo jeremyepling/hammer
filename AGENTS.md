@@ -2,7 +2,7 @@
 
 Use a fresh matching Field Day save for save-based playtests. See [testing instructions](docs/testing.md) for `scripts/test_hammer.ps1` and rebuild missing baselines with the workspace recipe. Keep generated saves out of Git.
 
-Start integration on **26.3 Fabric**. Every feature, control, UI change and fix must reach every supported version and both loaders in this checkout. Keep one shared implementation and regression case. Limit version-specific adapters to API, resource format and provider differences. After focused checks, run `./Invoke-MinecraftParity.ps1 -Checkout <this-checkout>` from the Minecraft workspace to test, assemble and compile scripted fixtures for every declared target. Verify affected gameplay paths on the applicable targets. Report build, server and client coverage separately.
+Start integration on **1.21.1 NeoForge**. Every feature, control, UI change and fix must reach every supported version and both loaders in this checkout. Keep one shared implementation and regression case. Limit version-specific adapters to API, resource format and provider differences. After focused checks, run `./Invoke-MinecraftParity.ps1 -Checkout <this-checkout>` from the Minecraft workspace to test, assemble and compile scripted fixtures for every declared target. Verify affected gameplay paths on the applicable targets. Report build, server and client coverage separately.
 
 CI runs in the background. Never wait for CI or the automatic patch workflow to merge, package or finish a task. Follow the workspace publishing rules after focused local checks. Report CI failures with the affected commit and run link, then defer repairs until requested.
 
@@ -14,9 +14,9 @@ Test the behavior affected by each edit. JUnit, headless GameTests and the scrip
 
 For wheel input or stair mining across gaps, use the matching [player action check](DEVELOPMENT.md#player-action-checks) and its selector.
 
-- For shape cycling or configuration, use `./gradlew :26.3-fabric:test --tests '*HammerConfigTest'` or the relevant JUnit class.
-- For world behavior, run one GameTest or group, for example `./gradlew "-PgameTestFilter=hammer:hammer_tunnel_gaps" :26.3-fabric:runGameTestServer`.
-- For controls, rendering and save/reload, run `./scripts/test_hammer.ps1 -Target 26.3 -SourceWorld <closed-save-directory>` under PowerShell 7. After a headless test you can use its generated `versions/26.1.2-neoforge/run/gameTestServer/gametestserver/gametestworld`. The runner makes a disposable copy.
+- For shape cycling or configuration, use `./gradlew :1.21.1-neoforge:test --tests '*HammerConfigTest'` or the relevant JUnit class.
+- For world behavior, run one GameTest or group, for example `./gradlew "-PgameTestFilter=hammer:hammer_tunnel_gaps" :1.21.1-neoforge:runGameTestServer`.
+- For controls, rendering and save/reload, run `./scripts/test_hammer.ps1 -Target 1.21.1 -Loader neoforge -SourceWorld <closed-save-directory>` under PowerShell 7. After a headless test you can use its generated `versions/26.1.2-neoforge/run/gameTestServer/gametestserver/gametestworld`. The runner makes a disposable copy.
 - For an explicitly requested wider pass, check the requested targets and report test names and counts.
 - Keep worlds, screenshots, generated test output and local settings out of source control. Commit models, tags and other shipped resources under `src/main/resources`. The client quarry fixture and automation belong to `src/playtest`.
 
