@@ -6,7 +6,6 @@ import net.j40climb.hammer.common.item.hammer.HammerStage;
 import net.j40climb.hammer.setup.ClientSetup;
 import net.j40climb.hammer.setup.HammerCreativeItems;
 import net.j40climb.hammer.setup.HammerRegistry;
-import net.j40climb.hammer.test.NeoForgeHammerGameTests;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -26,7 +25,6 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.Arrays;
 import java.util.function.BiConsumer;
 
 @Mod(HammerMod.MOD_ID)
@@ -50,8 +48,6 @@ public final class NeoForgeHammer {
         bus.addListener(NeoForgeHammer::creativeTab);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> HammerCommands.register(event.getDispatcher()));
         if (FMLLoader.getCurrent().getDist().isClient()) ClientSetup.init(bus);
-        var namespaces = System.getProperty("neoforge.enabledGameTestNamespaces", "").split(",");
-        if (Arrays.asList(namespaces).contains(HammerMod.MOD_ID)) bus.addListener(NeoForgeHammerGameTests::registerTests);
     }
 
     private static void creativeTab(BuildCreativeModeTabContentsEvent event) {

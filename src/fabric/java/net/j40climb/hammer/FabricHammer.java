@@ -17,7 +17,6 @@ import net.j40climb.hammer.common.item.abilities.networking.HammerPackets;
 import net.j40climb.hammer.common.item.hammer.HammerStage;
 import net.j40climb.hammer.setup.HammerCreativeItems;
 import net.j40climb.hammer.setup.HammerRegistry;
-import net.j40climb.hammer.test.FabricHammerGameTests;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -55,7 +54,6 @@ public final class FabricHammer implements ModInitializer {
                         .icon(HammerStage.FORGED::createStack)
                         .displayItems((parameters, output) -> HammerCreativeItems.acceptAll(output::accept))
                         .build());
-        if (System.getProperty("fabric-api.gametest") != null) FabricHammerGameTests.initialize();
         HammerPackets.register(new HammerPackets.Registrar() {
             @Override
             public <T extends CustomPacketPayload> void clientbound(Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec) {

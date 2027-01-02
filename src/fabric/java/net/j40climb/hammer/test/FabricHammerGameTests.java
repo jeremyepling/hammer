@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 
 public final class FabricHammerGameTests {
     public static void initialize() {
+        if (System.getProperty("fabric-api.gametest") == null) return;
         HammerGameTests.registerTests((id, structure, maxTicks, setupTicks, run) ->
                 Registry.register(BuiltInRegistries.TEST_FUNCTION, id, run));
         DynamicRegistrySetupCallback.EVENT.register(registries -> registries.getOptional(Registries.TEST_INSTANCE).ifPresent(instances -> {

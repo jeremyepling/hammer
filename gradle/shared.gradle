@@ -131,3 +131,5 @@ stonecutter.replacements.string {
     replace('net.minecraft.Util', 'net.minecraft.util.Util')
 
 }
+
+apply from: rootProject.file('gradle/game-tests.gradle')

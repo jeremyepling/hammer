@@ -60,3 +60,16 @@ processResources {
     inputs.properties metadata
     filesMatching('fabric.mod.json') { expand metadata }
 }
+
+// Keep the extra Fabric initializer on the development classpath and in combined test runs.
+def testInitializer = ', "net.j40climb.hammer.test.FabricHammerGameTests::initialize"'
+tasks.named('processResources') {
+    inputs.property 'testInitializer', testInitializer
+    filesMatching('fabric.mod.json') {
+        filter { line -> line.replace('"net.j40climb.hammer.FabricHammer"', '"net.j40climb.hammer.FabricHammer"' + testInitializer) }
+    }
+}
+tasks.named('jar') {
+    inputs.property 'testInitializer', testInitializer
+    filesMatching('fabric.mod.json') { filter { line -> line.replace(testInitializer, '') } }
+}
